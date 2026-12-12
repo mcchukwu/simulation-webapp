@@ -1,20 +1,6 @@
-import type { SimulationDefinition } from '../../src/engine/contract';
+import type { SimContext, SimulationDefinition } from '../../src/engine/contract';
 import { mount } from '../../src/engine/host';
-
-interface ProbeOptions {
-  width: number;
-  height: number;
-  padding: string;
-}
-
-interface ProbeResult {
-  canvasWidth: number;
-  canvasHeight: number;
-  bufferWidth: number;
-  bufferHeight: number;
-  stageWidth: number;
-  stageHeight: number;
-}
+import type { ProbeSnapshot, ProbeWindow, ResizeCall } from './probe-types';
 
 const definition: SimulationDefinition = {
   meta: {
@@ -25,23 +11,48 @@ const definition: SimulationDefinition = {
     difficulty: 'beginner',
   },
   controls: [],
-  create() {
+  create(ctx) {
+    currentContext = ctx;
     return {
       update() {},
       setParam() {},
       reset() {},
+      resize(width, height) {
+        resizes.push({ width, height, cameraAspect: ctx.camera.aspect });
+      },
       dispose() {},
     };
   },
 };
 
-declare global {
-  interface Window {
-    __probeHost: (options: ProbeOptions) => Promise<ProbeResult>;
-  }
+let currentStage: HTMLDivElement | null = null;
+let currentContext: SimContext | null = null;
+let resizes: ResizeCall[] = [];
+
+function snapshot(): ProbeSnapshot {
+  if (!currentStage || !currentContext) throw new Error('no probe mounted');
+
+  const canvas = currentStage.querySelector('canvas');
+  if (!canvas) throw new Error('missing canvas');
+  const rect = canvas.getBoundingClientRect();
+
+  return {
+    width: currentContext.width,
+    height: currentContext.height,
+    cameraAspect: currentContext.camera.aspect,
+    canvasWidth: rect.width,
+    canvasHeight: rect.height,
+    bufferWidth: canvas.width,
+    bufferHeight: canvas.height,
+    stageWidth: currentStage.clientWidth,
+    stageHeight: currentStage.clientHeight,
+    resizes: resizes.map((call) => ({ ...call })),
+  };
 }
 
-window.__probeHost = async ({ width, height, padding }) => {
+const probeWindow = window as unknown as ProbeWindow;
+
+probeWindow.__probeHost = async ({ width, height, padding }) => {
   const root = document.getElementById('root');
   if (!root) throw new Error('missing root');
 
@@ -52,18 +63,18 @@ window.__probeHost = async ({ width, height, padding }) => {
   stage.style.boxSizing = 'border-box';
   root.append(stage);
 
+  currentStage = stage;
+  currentContext = null;
+  resizes = [];
+
   await mount(stage, definition);
+  return snapshot();
+};
 
-  const canvas = stage.querySelector('canvas');
-  if (!canvas) throw new Error('missing canvas');
-  const rect = canvas.getBoundingClientRect();
+probeWindow.__probeSnapshot = snapshot;
 
-  return {
-    canvasWidth: rect.width,
-    canvasHeight: rect.height,
-    bufferWidth: canvas.width,
-    bufferHeight: canvas.height,
-    stageWidth: stage.clientWidth,
-    stageHeight: stage.clientHeight,
-  };
+probeWindow.__probeResize = (width, height) => {
+  if (!currentStage) throw new Error('no probe mounted');
+  currentStage.style.width = `${width}px`;
+  currentStage.style.height = `${height}px`;
 };

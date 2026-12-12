@@ -27,10 +27,23 @@ Each one is a small, self-contained folder, so adding another is easy.
 ```bash
 pnpm install
 pnpm dev      # http://localhost:5173
-pnpm check    # format, lint, typecheck, tests and build
+pnpm check    # format, lint, typecheck, unit tests and build
 ```
 
-`pnpm check` runs the whole gate: formatting, lint, typecheck, tests and build.
+`pnpm check` runs the whole gate: formatting, lint, typecheck, unit tests and build.
+
+Browser tests use Playwright and are a separate command:
+
+```bash
+pnpm exec playwright install chromium   # once
+pnpm test:e2e
+```
+
+On a machine with a system Chromium, skip the install and point at it:
+
+```bash
+PW_CHROMIUM=/usr/bin/chromium pnpm test:e2e
+```
 
 How the app is put together, the layout rules, the performance budget and the simulation
 contract: [docs/architecture.md](docs/architecture.md).
