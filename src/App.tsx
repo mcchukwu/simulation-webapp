@@ -1,39 +1,24 @@
+import { Route, Routes } from 'react-router';
 import './App.css';
+import { Layout } from './app/Layout';
+import { Category } from './pages/Category';
+import { Explore } from './pages/Explore';
+import { Home } from './pages/Home';
+import { NotFound } from './pages/NotFound';
+import { Simulation } from './pages/Simulation';
+import { Styleguide } from './pages/Styleguide';
 
-function App() {
+export default function App() {
   return (
-    <main className="preview">
-      <p className="preview__eyebrow">Simulation Lab</p>
-      <h1 className="preview__title">Play with how the world works.</h1>
-      <p className="preview__lede">
-        A free library of interactive 3D simulations. This page is a temporary preview of the design
-        tokens and base styles while the real layout is built.
-      </p>
-
-      <section className="glass preview__panel" aria-labelledby="panel-title">
-        <h2 id="panel-title">Glass panel</h2>
-        <p>
-          Translucent surface with a thin light border and a soft blur. Buttons use the same
-          spacing, radius and motion tokens.
-        </p>
-        <div className="preview__row">
-          <button type="button" className="btn btn-primary">
-            Primary
-          </button>
-          <button type="button" className="btn btn-secondary">
-            Secondary
-          </button>
-          <button type="button" className="btn btn-ghost">
-            Ghost
-          </button>
-        </div>
-      </section>
-
-      <p className="sr-only">
-        This paragraph is hidden visually but stays available to screen readers.
-      </p>
-    </main>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Home />} />
+        <Route path="explore" element={<Explore />} />
+        <Route path="category/:slug" element={<Category />} />
+        <Route path="sim/:slug" element={<Simulation />} />
+        <Route path="styleguide" element={<Styleguide />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
   );
 }
-
-export default App;
