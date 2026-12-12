@@ -5,7 +5,7 @@ import { Explore } from './pages/Explore';
 import { Home } from './pages/Home';
 import { NotFound } from './pages/NotFound';
 import { Simulation } from './pages/Simulation';
-import { Styleguide } from './pages/Styleguide';
+import { Styleguide } from './pages/styleguide/Styleguide';
 
 export default function App() {
   return (
