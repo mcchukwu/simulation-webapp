@@ -1,5 +1,4 @@
 import { Route, Routes } from 'react-router';
-import './App.css';
 import { Layout } from './app/Layout';
 import { Category } from './pages/Category';
 import { Explore } from './pages/Explore';

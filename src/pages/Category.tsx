@@ -6,7 +6,7 @@ export function Category() {
 
   return (
     <Page eyebrow="Category" title={slug}>
-      <p className="page__lede">
+      <p className="max-w-[60ch] text-lg text-muted-foreground">
         This category page will describe the field and list its simulations. Nothing is registered
         yet.
       </p>

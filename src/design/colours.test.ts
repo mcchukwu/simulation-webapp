@@ -32,7 +32,7 @@ describe('colour sources', () => {
   it('scans the source tree', () => {
     const files = checked.map(([path]) => path.split('/').pop());
     expect(files).toEqual(
-      expect.arrayContaining(['App.css', 'main.tsx', 'base.css', 'button.tsx']),
+      expect.arrayContaining(['main.tsx', 'Layout.tsx', 'button.tsx', 'Styleguide.tsx']),
     );
   });
 

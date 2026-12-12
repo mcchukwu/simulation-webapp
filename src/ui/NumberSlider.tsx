@@ -1,6 +1,7 @@
-import { useId, useState, type ChangeEvent } from 'react';
+import { useId, useState } from 'react';
+import { Input } from '@/components/ui/input';
+import { Slider } from '@/components/ui/slider';
 import { clampToStep, formatSliderValue, parseSliderInput } from './slider';
-import './NumberSlider.css';
 
 export interface NumberSliderProps {
   label: string;
@@ -44,39 +45,40 @@ export function NumberSlider({
     }
   }
 
-  function handleRange(event: ChangeEvent<HTMLInputElement>) {
-    setDraft(null);
-    onChange(clampToStep(Number(event.target.value), min, max, step));
-  }
-
   return (
-    <div className="number-slider">
-      <label className="number-slider__label" htmlFor={`${id}-range`}>
+    <div className="grid min-w-0 gap-2">
+      <label className="text-sm font-semibold" htmlFor={`${id}-value`}>
         {label}
       </label>
 
-      <div className="number-slider__row">
-        <div className="number-slider__track">
-          <input
-            id={`${id}-range`}
-            className="number-slider__range"
-            type="range"
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div className="min-w-[220px] max-w-[300px] flex-1 basis-[220px]">
+          <Slider
+            className="h-11"
             min={min}
             max={max}
             step={step}
-            value={value}
-            aria-valuetext={unit ? `${formatSliderValue(value, step)} ${unit}` : undefined}
-            onChange={handleRange}
+            value={[value]}
+            thumbLabel={label}
+            thumbValueText={unit ? `${formatSliderValue(value, step)} ${unit}` : undefined}
+            onValueChange={([next]) => {
+              setDraft(null);
+              onChange(clampToStep(next, min, max, step));
+            }}
           />
-          <div className="number-slider__bounds" aria-hidden="true">
+          <div
+            className="flex justify-between text-xs tabular-nums text-muted-foreground"
+            aria-hidden="true"
+          >
             <span>{formatSliderValue(min, step)}</span>
             <span>{formatSliderValue(max, step)}</span>
           </div>
         </div>
 
-        <div className="number-slider__box">
-          <input
-            className="number-slider__number"
+        <div className="flex items-center gap-1">
+          <Input
+            id={`${id}-value`}
+            className="w-20 text-right tabular-nums"
             type="text"
             inputMode="decimal"
             autoComplete="off"
@@ -96,7 +98,7 @@ export function NumberSlider({
             }}
           />
           {unit ? (
-            <span className="number-slider__unit" aria-hidden="true">
+            <span className="text-xs text-muted-foreground" aria-hidden="true">
               {unit}
             </span>
           ) : null}

@@ -4,7 +4,7 @@ For any agent working on this repo. Read it before changing code.
 
 ## Stack
 
-Vite, React 19, TypeScript, plain three.js (never React Three Fiber), pnpm.
+Vite, React 19, TypeScript, plain three.js (never React Three Fiber), Tailwind CSS v4, shadcn/ui, pnpm.
 Tests: Vitest for logic, Playwright for the browser. Lint: oxlint.
 
 ## Layout
@@ -13,7 +13,7 @@ Tests: Vitest for logic, Playwright for the browser. Lint: oxlint.
 src/categories/<category-slug>.ts                  one file per category
 src/simulations/<category-slug>/<simulation-slug>/ meta.ts, index.ts, model.ts, index.test.ts
 src/engine/                                        render loop, HUD, quality governor
-src/design/                                        tokens.css and base styles
+src/index.css, src/components/ui/                  theme tokens and shadcn components
 ```
 
 The registry finds simulations with `import.meta.glob`. Adding one must never edit a shared file.
@@ -31,7 +31,7 @@ pnpm test
 
 ## Rules
 
-- Colour, spacing, radii and motion come from tokens only. No raw hex, rgb or hsl outside `src/design/tokens.css`; a test enforces this.
+- Colour, spacing, radii and motion come from tokens in `src/index.css`. No raw hex, rgb, hsl, palette utility or arbitrary colour class elsewhere under `src`; a test enforces this.
 - Any logic that can be pure lives in `model.ts`, with tests first. Never weaken or delete a test to get green.
 - Commit small and focused, in the `type(scope): message` style (`feat(engine):`, `fix(hud):`, `docs:`).
 - Import only what you use from `three` and `three/addons`. Stay inside the performance budget.

@@ -238,6 +238,20 @@
   }
 }
 
+@utility page-gutter {
+  padding-inline: max(1.5rem, env(safe-area-inset-left)) max(1.5rem, env(safe-area-inset-right));
+}
+
+@keyframes sg-slide {
+  from {
+    transform: translateX(8px);
+  }
+
+  to {
+    transform: translateX(calc(100cqw - 32px));
+  }
+}
+
 @utility glass {
   border: 1px solid color-mix(in srgb, var(--border) var(--border-opacity), transparent);
   border-radius: var(--radius-lg);
@@ -245,6 +259,21 @@
   box-shadow: 0 18px 50px color-mix(in srgb, var(--shadow) 45%, transparent);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
   backdrop-filter: blur(18px) saturate(140%);
+}
+
+@utility glass-stage {
+  background:
+    radial-gradient(
+      circle at 18% 24%,
+      color-mix(in srgb, var(--glow) 38%, transparent),
+      transparent 58%
+    ),
+    radial-gradient(
+      circle at 82% 76%,
+      color-mix(in srgb, var(--glow-warm) 30%, transparent),
+      transparent 58%
+    ),
+    var(--surface);
 }
 
 @utility glow {

@@ -8,9 +8,11 @@ interface PageProps {
 
 export function Page({ eyebrow, title, children }: PageProps) {
   return (
-    <article className="page">
-      <p className="page__eyebrow">{eyebrow}</p>
-      <h1>{title}</h1>
+    <article className="grid gap-6">
+      <p className="font-display text-sm font-semibold tracking-[0.12em] text-primary uppercase">
+        {eyebrow}
+      </p>
+      <h1 className="text-3xl">{title}</h1>
       {children}
     </article>
   );
