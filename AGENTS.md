@@ -36,4 +36,4 @@ pnpm test
 - Import only what you use from `three` and `three/addons`. Stay inside the performance budget.
 - No backend, no accounts, no tracking. Do not add a dependency without asking.
 - `pnpm check` passes before you claim work is done.
-- Architecture, layout rules and the performance budget: `docs/architecture.md` (not written yet).
+- Architecture, layout rules and the performance budget: `docs/architecture.md`.

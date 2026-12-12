@@ -30,7 +30,10 @@ pnpm dev      # http://localhost:5173
 pnpm check    # format, lint, typecheck, tests and build
 ```
 
-`pnpm check` runs the whole gate. Before it exists, use `pnpm lint` and `pnpm build`.
+`pnpm check` runs the whole gate: formatting, lint, typecheck, tests and build.
+
+How the app is put together, the layout rules, the performance budget and the simulation
+contract: [docs/architecture.md](docs/architecture.md).
 
 ## Contributing
 
