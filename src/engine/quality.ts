@@ -30,14 +30,14 @@ export const QUALITY_TIERS: readonly QualityTier[] = [
     id: 'minimal-detail-2',
     label: 'Minimal, fewest particles',
     pixelRatio: 0.75,
-    detail: 0.35,
+    detail: 0.2,
     effects: true,
   },
   {
     id: 'no-effects',
     label: 'Minimal, no effects',
     pixelRatio: 0.75,
-    detail: 0.35,
+    detail: 0.2,
     effects: false,
   },
 ];
