@@ -23,6 +23,7 @@ The registry finds simulations with `import.meta.glob`. Adding one must never ed
 ```bash
 pnpm dev            # local server
 pnpm check          # format, lint, typecheck, test, build
+pnpm test:e2e       # browser tests; set PW_CHROMIUM or run playwright install
 pnpm lint
 pnpm build
 pnpm test
