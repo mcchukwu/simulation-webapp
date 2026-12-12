@@ -1,0 +1,101 @@
+import type { PerspectiveCamera, Scene, WebGLRenderer } from 'three';
+import type { QualityTier } from './quality';
+
+export type ParamValue = number | string | boolean;
+
+/** One control the engine builds for a simulation. Defaults live on the spec. */
+export type ControlSpec =
+  | {
+      kind: 'range';
+      id: string;
+      label: string;
+      min: number;
+      max: number;
+      step: number;
+      default: number;
+      unit?: string;
+    }
+  | {
+      kind: 'choice';
+      id: string;
+      label: string;
+      options: { value: string; label: string }[];
+      default: string;
+    }
+  | {
+      kind: 'toggle';
+      id: string;
+      label: string;
+      default: boolean;
+    };
+
+export type AmbientProfile = 'space' | 'water' | 'wind' | 'electric' | 'swarm' | 'none';
+
+export type Difficulty = 'beginner' | 'intermediate' | 'advanced';
+
+export interface SimMeta {
+  slug: string;
+  title: string;
+  summary: string;
+  category: string;
+  difficulty: Difficulty;
+  about?: string;
+  howToPlay?: string;
+  assumptions?: string[];
+}
+
+/** A pointer event in CSS pixels from the canvas top left, plus normalised coordinates. */
+export interface PointerInfo {
+  type: 'down' | 'move' | 'up' | 'leave' | 'cancel';
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  ndcX: number;
+  ndcY: number;
+}
+
+/**
+ * Everything the engine owns and lends to a simulation. The scene, camera and
+ * renderer are shared for the life of the mount. `quality` is updated when the
+ * governor changes tier.
+ */
+export interface SimContext {
+  scene: Scene;
+  camera: PerspectiveCamera;
+  renderer: WebGLRenderer;
+  rng: () => number;
+  quality: QualityTier;
+  width: number;
+  height: number;
+}
+
+export interface SimInstance {
+  /** Called with a fixed dt in seconds. Never reads the clock itself. */
+  update(dt: number): void;
+  setParam(id: string, value: ParamValue): void;
+  reset(seed: number): void;
+  pointer?(event: PointerInfo): void;
+  resize?(width: number, height: number): void;
+  /** Called when the quality governor changes tier. */
+  setQuality?(tier: QualityTier): void;
+  /** 0 to 1, drives ambient sound intensity. */
+  energy?(): number;
+  dispose(): void;
+}
+
+export interface Preset {
+  id: string;
+  label: string;
+  params: Record<string, ParamValue>;
+}
+
+export interface SimulationDefinition {
+  meta: SimMeta;
+  controls: ControlSpec[];
+  presets?: Preset[];
+  ambient?: AmbientProfile;
+  /** Seconds per fixed update. Defaults to 1/60. */
+  fixedStep?: number;
+  create(ctx: SimContext): SimInstance | Promise<SimInstance>;
+}
