@@ -44,8 +44,6 @@ function snapshot(): ProbeSnapshot {
     canvasHeight: rect.height,
     bufferWidth: canvas.width,
     bufferHeight: canvas.height,
-    stageWidth: currentStage.clientWidth,
-    stageHeight: currentStage.clientHeight,
     resizes: resizes.map((call) => ({ ...call })),
   };
 }

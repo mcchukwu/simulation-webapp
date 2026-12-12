@@ -18,8 +18,6 @@ export interface ProbeSnapshot {
   canvasHeight: number;
   bufferWidth: number;
   bufferHeight: number;
-  stageWidth: number;
-  stageHeight: number;
   resizes: ResizeCall[];
 }
 
