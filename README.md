@@ -1,32 +1,43 @@
-# React + TypeScript + Vite
+# Simulation Lab
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A free, open source library of interactive 3D simulations that feel like toys you can play with.
+Pick a category, open a scene, move the pointer, drag the sliders, and watch the system respond.
+Every simulation explains what it shows and how it works underneath.
 
-Currently, two official plugins are available:
+Made for phones as much as for desktops, and built in the open.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## What is planned
 
-## React Compiler
+Eight categories, one or two simulations each:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Chaos**: Lorenz attractor, double pendulum
+- **Life and swarms**: 3D flocking, slime mold
+- **Waves and light**: ripple tank, double slit
+- **Gravity and space**: orbit sandbox, black hole lensing
+- **Fluids and particles**: curl-noise smoke, sand pour
+- **Electricity and magnetism**: charged particles, field lines
+- **Crowds and traffic**: phantom traffic jam, evacuation
+- **Math and probability**: Galton board, 3D random walks
 
-## Expanding the Oxlint configuration
+The first three are being built now: the Lorenz attractor, 3D flocking and the ripple tank.
+Each one is a small, self-contained folder, so adding another is easy.
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+## Run it locally
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+pnpm install
+pnpm dev      # http://localhost:5173
+pnpm check    # format, lint, typecheck, tests and build
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+`pnpm check` runs the whole gate. Before it exists, use `pnpm lint` and `pnpm build`.
+
+## Contributing
+
+Contributions are very welcome, and the structure is designed for them: one folder per
+simulation, no shared file to edit, no conflicts. The contributor guide is coming soon, in
+`CONTRIBUTING.md`. Until then, open an issue and say what you would like to build.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

@@ -1,0 +1,39 @@
+# Notes for coding agents
+
+For any agent working on this repo. Read it before changing code.
+
+## Stack
+
+Vite, React 19, TypeScript, plain three.js (never React Three Fiber), pnpm.
+Tests: Vitest for logic, Playwright for the browser. Lint: oxlint.
+
+## Layout
+
+```
+src/categories/<category-slug>.ts                  one file per category
+src/simulations/<category-slug>/<simulation-slug>/ meta.ts, index.ts, model.ts, index.test.ts
+src/engine/                                        render loop, HUD, quality governor
+src/design/                                        tokens.css and base styles
+```
+
+The registry finds simulations with `import.meta.glob`. Adding one must never edit a shared file.
+
+## Commands
+
+```bash
+pnpm dev            # local server
+pnpm check          # format, lint, typecheck, test, build
+pnpm lint
+pnpm build
+pnpm test
+```
+
+## Rules
+
+- Colour, spacing, radii and motion come from tokens only. No raw hex, rgb or hsl outside `src/design/tokens.css`; a test enforces this.
+- Any logic that can be pure lives in `model.ts`, with tests first. Never weaken or delete a test to get green.
+- Commit small and focused, in the `type(scope): message` style (`feat(engine):`, `fix(hud):`, `docs:`).
+- Import only what you use from `three` and `three/addons`. Stay inside the performance budget.
+- No backend, no accounts, no tracking. Do not add a dependency without asking.
+- `pnpm check` passes before you claim work is done.
+- Architecture, layout rules and the performance budget: `docs/architecture.md` (not written yet).
