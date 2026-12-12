@@ -31,7 +31,7 @@ pnpm test
 
 ## Rules
 
-- Colour, spacing, radii and motion come from tokens in `src/index.css`. No raw hex, rgb, hsl, palette utility or arbitrary colour class elsewhere under `src`; a test enforces this.
+- Colour, spacing, radii and motion come from tokens in `src/index.css`. No raw hex, rgb, hsl, palette utility, arbitrary colour class or literal inline colour style elsewhere under `src`; a test enforces this.
 - Any logic that can be pure lives in `model.ts`, with tests first. Never weaken or delete a test to get green.
 - Commit small and focused, in the `type(scope): message` style (`feat(engine):`, `fix(hud):`, `docs:`).
 - Import only what you use from `three` and `three/addons`. Stay inside the performance budget.

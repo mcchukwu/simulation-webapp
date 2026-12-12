@@ -32,7 +32,7 @@ Wheel zoom works only after the canvas is clicked or focused; before that the wh
 
 Tailwind CSS v4 and shadcn/ui do the ordinary UI. Tailwind generates only the classes the app uses, with no runtime. shadcn copies its accessible components into `src/components/ui`, built on Radix primitives, so we own and restyle them instead of importing a component kit. Use a shadcn component before writing one, and add a component only when a step needs it.
 
-Colours, type, radii and easing live in `src/index.css` as CSS variables mapped to Tailwind's theme. Dark is the default, applied with the `dark` class on `<html>` before first paint. No raw colour value (hex, rgb, hsl, palette utility or arbitrary colour class) belongs anywhere else under `src`; a test enforces that. The 3D canvas is separate: the engine reads tokens, not Tailwind classes.
+Colours, type, radii and easing live in `src/index.css` as CSS variables mapped to Tailwind's theme. Dark is the default, applied with the `dark` class on `<html>` before first paint. No raw colour value (hex, rgb, hsl, palette utility, arbitrary colour class or literal inline style) belongs anywhere else under `src`; a test enforces that. The 3D canvas is separate: the engine reads tokens, not Tailwind classes.
 
 ## Performance budget
 
@@ -78,7 +78,7 @@ Rules that keep contributions reviewable:
 
 - Anything pure lives in `model.ts`, with tests first.
 - `index.ts` imports only what it uses from `three` and `three/addons`.
-- Colour, spacing, radii and motion come from tokens; no raw colour values outside `src/index.css`.
+- Colour, spacing, radii and motion come from tokens; no raw colour values or literal inline colour styles outside `src/index.css`.
 - A simulation owns no page, no layout and no HUD. It declares, the engine renders.
 
 ## Simulation contract
