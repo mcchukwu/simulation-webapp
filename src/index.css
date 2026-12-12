@@ -40,6 +40,8 @@
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --default-transition-duration: var(--duration-fast);
+  --default-transition-timing-function: var(--ease-out);
 }
 
 @theme inline {
@@ -102,28 +104,6 @@
 
   --glass-opacity: 86%;
   --border-opacity: 80%;
-
-  --font-body: system-ui, 'Segoe UI', Roboto, sans-serif;
-
-  --type-xs: var(--text-xs);
-  --type-sm: var(--text-sm);
-  --type-base: var(--text-base);
-  --type-lg: var(--text-lg);
-  --type-xl: var(--text-xl);
-  --type-2xl: var(--text-2xl);
-  --type-3xl: var(--text-3xl);
-  --type-display: var(--text-display);
-
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.5rem;
-  --space-6: 2rem;
-  --space-8: 3rem;
-  --space-10: 4rem;
-  --space-12: 5rem;
-  --space-16: 6rem;
 
   --content-width: 1200px;
   --reading-width: 720px;

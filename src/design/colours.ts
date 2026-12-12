@@ -1,7 +1,4 @@
-/**
- * Colour roles defined in tokens.css, in the order the style guide shows them.
- * The token test checks that every name here exists in both themes.
- */
+/** Colour roles in src/index.css, in the order the style guide shows them. */
 export const COLOUR_TOKENS = [
   'bg',
   'surface',
@@ -20,5 +17,3 @@ export const COLOUR_TOKENS = [
   'glow-warm',
   'shadow',
 ] as const;
-
-export type ColourToken = (typeof COLOUR_TOKENS)[number];

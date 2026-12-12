@@ -15,10 +15,7 @@ export interface NumberSliderProps {
   onChange: (value: number) => void;
 }
 
-/**
- * A labelled range slider with an editable number box. The slider is easy for
- * broad changes; the box is for exact values, which a long track cannot give.
- */
+/** Fine control is hard on a long track, so exact values get an editable box. */
 export function NumberSlider({
   label,
   value,

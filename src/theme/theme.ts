@@ -10,7 +10,7 @@ export interface ThemeStorage {
 }
 
 /** The subset of DOMTokenList the theme needs, so tests can pass a fake. */
-export interface ThemeClassList {
+interface ThemeClassList {
   toggle(token: string, force?: boolean): void;
 }
 

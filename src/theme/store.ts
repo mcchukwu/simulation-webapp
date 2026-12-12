@@ -20,7 +20,7 @@ export function subscribeToTheme(listener: () => void): () => void {
   };
 }
 
-/** Apply and remember a theme. One store keeps the header and the page in step. */
+/** One store keeps the header and any page control in step. */
 function applyTheme(theme: Theme): void {
   current = theme;
   applyThemeClass(document.documentElement, theme);
