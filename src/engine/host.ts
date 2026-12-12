@@ -1,5 +1,4 @@
 import { PerspectiveCamera, Scene, WebGLRenderer } from 'three';
-import { pixelRatioFor } from './budget';
 import type {
   ParamValue,
   PointerInfo,
@@ -8,7 +7,7 @@ import type {
   SimInstance,
 } from './contract';
 import { MAX_FRAME_DT, advance } from './loop';
-import { QualityGovernor } from './quality';
+import { QualityGovernor, effectiveRatioFor, type QualityTier } from './quality';
 import { makeRng } from './rng';
 
 export interface HostOptions {
@@ -75,7 +74,6 @@ export async function mount(
       ? definition.fixedStep
       : DEFAULT_FIXED_STEP;
   const maxSteps = Math.max(1, Math.round(MAX_FRAME_DT / fixedStep));
-  const governor = new QualityGovernor();
   const reduceMotion =
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -94,6 +92,12 @@ export async function mount(
   let raf = 0;
   let lastFrameMs = 0;
   let accumulator = 0;
+
+  function ratioForTier(tier: QualityTier): number {
+    return effectiveRatioFor(tier, width, height, window.devicePixelRatio || 1);
+  }
+
+  const governor = new QualityGovernor({ effectiveRatio: ratioForTier });
 
   const context: SimContext = {
     scene,
@@ -122,8 +126,7 @@ export async function mount(
     width = Math.max(1, Math.round(canvas.clientWidth));
     height = Math.max(1, Math.round(canvas.clientHeight));
 
-    const requested = Math.min(window.devicePixelRatio || 1, governor.tier.pixelRatio);
-    const ratio = pixelRatioFor(width, height, requested);
+    const ratio = ratioForTier(governor.tier);
     const ratioChanged = ratio !== appliedRatio;
 
     if (ratioChanged) {

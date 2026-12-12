@@ -1,3 +1,5 @@
+import { pixelRatioFor } from './budget';
+
 export type QualityTierId =
   'high' | 'medium' | 'low' | 'minimal' | 'minimal-detail' | 'minimal-detail-2' | 'no-effects';
 
@@ -40,6 +42,16 @@ export const QUALITY_TIERS: readonly QualityTier[] = [
   },
 ];
 
+/** The ratio a tier actually renders at, after the device ratio and pixel budget win. */
+export function effectiveRatioFor(
+  tier: QualityTier,
+  cssWidth: number,
+  cssHeight: number,
+  deviceRatio: number,
+): number {
+  return pixelRatioFor(cssWidth, cssHeight, Math.min(deviceRatio, tier.pixelRatio));
+}
+
 export interface GovernorOptions {
   initialTier?: QualityTierId;
   /** Frames in an average. */
@@ -50,6 +62,8 @@ export interface GovernorOptions {
   upFrameMs?: number;
   /** Minimum delay before stepping up after any change, in ms. Down steps are immediate. */
   upCooldownMs?: number;
+  /** Resolves the ratio a tier actually renders at. Defaults to the tier's own cap. */
+  effectiveRatio?: (tier: QualityTier) => number;
 }
 
 const DEFAULT_WINDOW = 30;
@@ -67,7 +81,9 @@ function tierAt(index: number): QualityTier {
  *
  * It averages the last 30 frames. A slow average drops one step immediately.
  * A fast average raises one step, but never sooner than ten seconds after the
- * last change, so the scene cannot oscillate.
+ * last change, so the scene cannot oscillate. Steps that would not change the
+ * rendered ratio, detail or effects are skipped, so a capped screen does not
+ * spend several windows on invisible reductions.
  */
 export class QualityGovernor {
   private index = 0;
@@ -75,6 +91,7 @@ export class QualityGovernor {
   private readonly downFrameMs: number;
   private readonly upFrameMs: number;
   private readonly upCooldownMs: number;
+  private readonly effectiveRatio: (tier: QualityTier) => number;
   private samples: number[] = [];
   private lastChangeMs: number | null = null;
 
@@ -85,6 +102,7 @@ export class QualityGovernor {
     this.downFrameMs = options.downFrameMs ?? DEFAULT_DOWN_MS;
     this.upFrameMs = options.upFrameMs ?? DEFAULT_UP_MS;
     this.upCooldownMs = Math.max(0, options.upCooldownMs ?? DEFAULT_UP_COOLDOWN_MS);
+    this.effectiveRatio = options.effectiveRatio ?? ((tier) => tier.pixelRatio);
   }
 
   get tier(): QualityTier {
@@ -114,19 +132,47 @@ export class QualityGovernor {
     }
     const average = total / this.windowSize;
 
-    if (average > this.downFrameMs && this.index < QUALITY_TIERS.length - 1) {
-      this.index += 1;
-      this.startWindow(nowMs);
-      return this.tier;
+    if (average > this.downFrameMs) {
+      const next = this.nextStep(1);
+      if (next !== null) {
+        this.index = next;
+        this.startWindow(nowMs);
+        return this.tier;
+      }
     }
 
     const cooledDown = nowMs - (this.lastChangeMs ?? nowMs) >= this.upCooldownMs;
-    if (average < this.upFrameMs && this.index > 0 && cooledDown) {
-      this.index -= 1;
-      this.startWindow(nowMs);
+    if (average < this.upFrameMs && cooledDown) {
+      const next = this.nextStep(-1);
+      if (next !== null) {
+        this.index = next;
+        this.startWindow(nowMs);
+      }
     }
 
     return this.tier;
+  }
+
+  private nextStep(direction: 1 | -1): number | null {
+    for (
+      let index = this.index + direction;
+      index >= 0 && index < QUALITY_TIERS.length;
+      index += direction
+    ) {
+      if (!this.isEquivalent(QUALITY_TIERS[index] as QualityTier)) {
+        return index;
+      }
+    }
+    return null;
+  }
+
+  private isEquivalent(tier: QualityTier): boolean {
+    const current = this.tier;
+    return (
+      tier.detail === current.detail &&
+      tier.effects === current.effects &&
+      this.effectiveRatio(tier) === this.effectiveRatio(current)
+    );
   }
 
   private startWindow(nowMs: number): void {

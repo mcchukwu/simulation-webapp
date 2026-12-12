@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { QUALITY_TIERS, QualityGovernor } from './quality';
+import { QUALITY_TIERS, QualityGovernor, effectiveRatioFor } from './quality';
 
 function feed(
   governor: QualityGovernor,
@@ -14,6 +14,23 @@ function feed(
     now += stepMs;
   }
   return now;
+}
+
+function firstChangeAt(
+  governor: QualityGovernor,
+  frames: number,
+  frameMs: number,
+  startMs = 0,
+  stepMs = frameMs,
+): number {
+  const initial = governor.tier.id;
+  let now = startMs;
+  for (let i = 0; i < frames; i += 1) {
+    governor.sample(frameMs, now);
+    if (governor.tier.id !== initial) return now;
+    now += stepMs;
+  }
+  return -1;
 }
 
 describe('QUALITY_TIERS', () => {
@@ -74,6 +91,33 @@ describe('QualityGovernor', () => {
       'no-effects',
       'no-effects',
     ]);
+  });
+
+  it('makes its first effective change on the first slow window at 1080p 1x', () => {
+    const governor = new QualityGovernor({
+      effectiveRatio: (tier) => effectiveRatioFor(tier, 1920, 1080, 1),
+    });
+
+    expect(firstChangeAt(governor, 30, 25)).toBe(725);
+    expect(governor.tier.id).toBe('minimal');
+  });
+
+  it('makes its first effective change on the first slow window on 4K', () => {
+    const governor = new QualityGovernor({
+      effectiveRatio: (tier) => effectiveRatioFor(tier, 3840, 2160, 2),
+    });
+
+    expect(firstChangeAt(governor, 30, 25)).toBe(725);
+    expect(governor.tier.id).toBe('minimal-detail');
+  });
+
+  it('skips only the ratio steps the pixel budget flattens at 1080p 2x', () => {
+    const governor = new QualityGovernor({
+      effectiveRatio: (tier) => effectiveRatioFor(tier, 1920, 1080, 2),
+    });
+
+    feed(governor, 30, 25, 0, 25);
+    expect(governor.tier.id).toBe('low');
   });
 
   it('does not step up at 9,999 ms but does at 10,000 ms', () => {
