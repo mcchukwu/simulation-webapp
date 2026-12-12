@@ -43,13 +43,16 @@ export function NumberSlider({
   }
 
   return (
-    <div className="grid min-w-0 gap-2">
+    <div className="grid min-w-0 gap-2" data-slot="number-slider">
       <label className="text-sm font-semibold" htmlFor={`${id}-value`}>
         {label}
       </label>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <div className="min-w-[220px] max-w-[300px] flex-1 basis-[220px]">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-2" data-slot="number-slider-row">
+        <div
+          className="min-w-[220px] max-w-[300px] flex-1 basis-[220px]"
+          data-slot="number-slider-track"
+        >
           <Slider
             className="h-11"
             min={min}
@@ -72,10 +75,10 @@ export function NumberSlider({
           </div>
         </div>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-0.5">
           <Input
             id={`${id}-value`}
-            className="w-20 text-right tabular-nums"
+            className="w-16 text-right tabular-nums"
             type="text"
             inputMode="decimal"
             autoComplete="off"
