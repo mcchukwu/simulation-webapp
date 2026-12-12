@@ -79,11 +79,12 @@ function tierAt(index: number): QualityTier {
 /**
  * Watches frame times and moves the scene between quality steps.
  *
- * It averages the last 30 frames. A slow average drops one step immediately.
- * A fast average raises one step, but never sooner than ten seconds after the
- * last change, so the scene cannot oscillate. Steps that would not change the
- * rendered ratio, detail or effects are skipped, so a capped screen does not
- * spend several windows on invisible reductions.
+ * It averages the last 30 frames. A slow average drops one step immediately,
+ * skipping any steps that would not change the rendered ratio, detail or
+ * effects, so a capped screen does not spend several windows on invisible
+ * reductions. A fast average raises one nominal step, even where two tiers
+ * render alike, but never sooner than ten seconds after the last change, so
+ * the scene can climb back to high without oscillating.
  */
 export class QualityGovernor {
   private index = 0;
@@ -133,7 +134,7 @@ export class QualityGovernor {
     const average = total / this.windowSize;
 
     if (average > this.downFrameMs) {
-      const next = this.nextStep(1);
+      const next = this.nextLowerStep();
       if (next !== null) {
         this.index = next;
         this.startWindow(nowMs);
@@ -142,23 +143,16 @@ export class QualityGovernor {
     }
 
     const cooledDown = nowMs - (this.lastChangeMs ?? nowMs) >= this.upCooldownMs;
-    if (average < this.upFrameMs && cooledDown) {
-      const next = this.nextStep(-1);
-      if (next !== null) {
-        this.index = next;
-        this.startWindow(nowMs);
-      }
+    if (average < this.upFrameMs && cooledDown && this.index > 0) {
+      this.index -= 1;
+      this.startWindow(nowMs);
     }
 
     return this.tier;
   }
 
-  private nextStep(direction: 1 | -1): number | null {
-    for (
-      let index = this.index + direction;
-      index >= 0 && index < QUALITY_TIERS.length;
-      index += direction
-    ) {
+  private nextLowerStep(): number | null {
+    for (let index = this.index + 1; index < QUALITY_TIERS.length; index += 1) {
       if (!this.isEquivalent(QUALITY_TIERS[index] as QualityTier)) {
         return index;
       }

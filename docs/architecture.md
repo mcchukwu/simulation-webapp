@@ -39,7 +39,7 @@ Hard limits, not goals, because the audience includes mid-range phones on slow n
 - Frame rate: aim for 60, never accept under 30.
 - Per scene: under 100 draw calls, under 150,000 triangles, no shadows by default, no image textures where a shader will do.
 
-The quality governor watches average frame time over 30 frames. It steps down one step at a time: pixel ratio first (1.75, 1.25, 1.0, 0.75), then particle count, then optional effects such as bloom. It steps back up in reverse, no faster than one step every ten seconds, so the scene does not oscillate.
+The quality governor watches average frame time over 30 frames. A slow average steps down to the next tier that actually changes the render: pixel ratio first (1.75, 1.25, 1.0, 0.75), then particle count, then optional effects such as bloom. A fast average steps up one nominal tier, even where the pixel budget makes two tiers render alike, so a capped screen still returns to high. Steps up wait at least ten seconds, so the scene does not oscillate.
 
 Everything pauses when the tab is hidden or the canvas is off screen. Under `prefers-reduced-motion` a simulation starts paused with a visible play button. A lost WebGL context shows a calm message and a reload button, never a blank canvas.
 

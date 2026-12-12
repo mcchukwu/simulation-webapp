@@ -33,6 +33,18 @@ function firstChangeAt(
   return -1;
 }
 
+function climb(governor: QualityGovernor, steps: number): string[] {
+  const seen: string[] = [];
+  let now = 0;
+  for (let step = 1; step <= steps; step += 1) {
+    feed(governor, 30, 10, now, 20);
+    governor.sample(10, step * 10_000);
+    seen.push(governor.tier.id);
+    now = step * 10_000 + 20;
+  }
+  return seen;
+}
+
 describe('QUALITY_TIERS', () => {
   it('steps pixel ratio down before detail and effects', () => {
     expect(QUALITY_TIERS.map((tier) => tier.id)).toEqual([
@@ -118,6 +130,31 @@ describe('QualityGovernor', () => {
 
     feed(governor, 30, 25, 0, 25);
     expect(governor.tier.id).toBe('low');
+  });
+
+  it('climbs back to high from minimal at 1080p 1x despite equal ratios', () => {
+    const governor = new QualityGovernor({
+      initialTier: 'minimal',
+      effectiveRatio: (tier) => effectiveRatioFor(tier, 1920, 1080, 1),
+    });
+
+    expect(climb(governor, 3)).toEqual(['low', 'medium', 'high']);
+  });
+
+  it('climbs back to high from no-effects at 1080p 1x', () => {
+    const governor = new QualityGovernor({
+      initialTier: 'no-effects',
+      effectiveRatio: (tier) => effectiveRatioFor(tier, 1920, 1080, 1),
+    });
+
+    expect(climb(governor, 6)).toEqual([
+      'minimal-detail-2',
+      'minimal-detail',
+      'minimal',
+      'low',
+      'medium',
+      'high',
+    ]);
   });
 
   it('does not step up at 9,999 ms but does at 10,000 ms', () => {
