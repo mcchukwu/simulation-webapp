@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!--
-      Choose the theme before first paint, so a stored light choice never flashes dark.
+      Apply the dark class before first paint, so a stored light choice never flashes dark.
       The storage key must match THEME_STORAGE_KEY in src/theme/theme.ts.
     -->
     <script>
@@ -17,9 +17,9 @@
           if (!theme) {
             theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
           }
-          document.documentElement.dataset.theme = theme;
+          document.documentElement.classList.toggle('dark', theme === 'dark');
         } catch (error) {
-          document.documentElement.dataset.theme = 'dark';
+          document.documentElement.classList.add('dark');
         }
       })();
     </script>

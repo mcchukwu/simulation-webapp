@@ -1,27 +1,11 @@
-import {
-  isTheme,
-  otherTheme,
-  readStoredTheme,
-  resolveTheme,
-  storeTheme,
-  type Theme,
-} from './theme';
+import { applyThemeClass, otherTheme, storeTheme, type Theme } from './theme';
 
 let current: Theme | null = null;
 const listeners = new Set<() => void>();
 
-function systemPrefersLight(): boolean {
-  return window.matchMedia('(prefers-color-scheme: light)').matches;
-}
-
-/** The inline script in index.html has already chosen a theme before React runs. */
+/** The inline script in index.html has already applied the class before React runs. */
 function readAppliedTheme(): Theme {
-  const applied = document.documentElement.dataset.theme;
-  if (isTheme(applied)) {
-    return applied;
-  }
-
-  return resolveTheme(readStoredTheme(window.localStorage), systemPrefersLight());
+  return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
 }
 
 export function getTheme(): Theme {
@@ -39,7 +23,7 @@ export function subscribeToTheme(listener: () => void): () => void {
 /** Apply and remember a theme. One store keeps the header and the page in step. */
 function applyTheme(theme: Theme): void {
   current = theme;
-  document.documentElement.dataset.theme = theme;
+  applyThemeClass(document.documentElement, theme);
   storeTheme(window.localStorage, theme);
   for (const listener of listeners) {
     listener();

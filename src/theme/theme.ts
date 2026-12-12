@@ -9,6 +9,16 @@ export interface ThemeStorage {
   setItem(key: string, value: string): void;
 }
 
+/** The subset of DOMTokenList the theme needs, so tests can pass a fake. */
+export interface ThemeClassList {
+  toggle(token: string, force?: boolean): void;
+}
+
+/** shadcn switches themes with the dark class on the root element. */
+export function applyThemeClass(root: { classList: ThemeClassList }, theme: Theme): void {
+  root.classList.toggle('dark', theme === 'dark');
+}
+
 export function isTheme(value: unknown): value is Theme {
   return value === 'dark' || value === 'light';
 }

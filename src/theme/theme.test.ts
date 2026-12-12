@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   THEME_STORAGE_KEY,
+  applyThemeClass,
   isTheme,
   otherTheme,
   readStoredTheme,
@@ -78,6 +79,37 @@ describe('isTheme', () => {
     expect(isTheme('light')).toBe(true);
     expect(isTheme('system')).toBe(false);
     expect(isTheme(null)).toBe(false);
+  });
+});
+
+describe('applyThemeClass', () => {
+  function fakeRoot() {
+    const classes = new Set<string>();
+    const root = {
+      classList: {
+        toggle(token: string, force?: boolean) {
+          if (force) {
+            classes.add(token);
+          } else {
+            classes.delete(token);
+          }
+        },
+      },
+    };
+    return { root, classes };
+  }
+
+  it('adds the dark class for the dark theme', () => {
+    const { root, classes } = fakeRoot();
+    applyThemeClass(root, 'dark');
+    expect(classes.has('dark')).toBe(true);
+  });
+
+  it('removes the dark class for the light theme', () => {
+    const { root, classes } = fakeRoot();
+    classes.add('dark');
+    applyThemeClass(root, 'light');
+    expect(classes.has('dark')).toBe(false);
   });
 });
 
