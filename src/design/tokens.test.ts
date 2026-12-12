@@ -1,23 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { COLOUR_TOKENS } from './colours';
 import tokensCss from './tokens.css?raw';
-
-/** Colour roles that base styles and components are allowed to rely on. */
-const COLOUR_ROLES = [
-  'bg',
-  'surface',
-  'glass',
-  'text',
-  'text-dim',
-  'border',
-  'accent',
-  'accent-ink',
-  'success',
-  'warning',
-  'danger',
-  'info',
-  'focus',
-  'glow',
-];
 
 type Theme = 'dark' | 'light';
 
@@ -67,7 +50,7 @@ const themes: Record<Theme, Map<string, string>> = {
 };
 
 describe('colour roles', () => {
-  it.each(COLOUR_ROLES)('--%s is defined in both themes', (role) => {
+  it.each(COLOUR_TOKENS)('--%s is defined in both themes', (role) => {
     expect(themes.dark.get(role), `dark --${role}`).toMatch(/^#[0-9a-f]{6}$/);
     expect(themes.light.get(role), `light --${role}`).toMatch(/^#[0-9a-f]{6}$/);
   });
