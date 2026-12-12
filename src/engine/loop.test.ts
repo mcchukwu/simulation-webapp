@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_FRAME_DT, advance } from './loop';
+import {
+  DEFAULT_FIXED_STEP,
+  MAX_FRAME_DT,
+  MIN_FIXED_STEP,
+  advance,
+  maxStepsFor,
+  resolveFixedStep,
+} from './loop';
 
 describe('advance', () => {
   it('runs one step for an exact fixed step of time', () => {
@@ -65,5 +72,40 @@ describe('advance', () => {
 
   it('rejects a step cap below one', () => {
     expect(() => advance(0, 0.1, 1 / 60, 0)).toThrow(RangeError);
+  });
+});
+
+describe('resolveFixedStep', () => {
+  it('keeps a valid step', () => {
+    expect(resolveFixedStep(1 / 120)).toBe(1 / 120);
+  });
+
+  it('falls back to one sixtieth for a missing or invalid step', () => {
+    expect(resolveFixedStep(undefined)).toBe(DEFAULT_FIXED_STEP);
+    expect(resolveFixedStep(0)).toBe(DEFAULT_FIXED_STEP);
+    expect(resolveFixedStep(-1 / 60)).toBe(DEFAULT_FIXED_STEP);
+    expect(resolveFixedStep(Number.NaN)).toBe(DEFAULT_FIXED_STEP);
+    expect(resolveFixedStep(Number.POSITIVE_INFINITY)).toBe(DEFAULT_FIXED_STEP);
+  });
+
+  it('never runs faster than one thousand steps per second', () => {
+    expect(resolveFixedStep(1e-6)).toBe(MIN_FIXED_STEP);
+    expect(resolveFixedStep(1e-309)).toBe(MIN_FIXED_STEP);
+  });
+});
+
+describe('maxStepsFor', () => {
+  it('covers a clamped frame at the default step', () => {
+    expect(maxStepsFor(DEFAULT_FIXED_STEP)).toBe(15);
+  });
+
+  it('never asks for more than 250 steps in one frame', () => {
+    expect(maxStepsFor(MIN_FIXED_STEP)).toBe(250);
+    expect(maxStepsFor(resolveFixedStep(1e-6))).toBe(250);
+    expect(maxStepsFor(resolveFixedStep(1e-309))).toBe(250);
+  });
+
+  it('still asks for at least one step on a very slow fixed step', () => {
+    expect(maxStepsFor(1)).toBe(1);
   });
 });

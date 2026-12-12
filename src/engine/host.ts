@@ -6,7 +6,7 @@ import type {
   SimulationDefinition,
   SimInstance,
 } from './contract';
-import { MAX_FRAME_DT, advance } from './loop';
+import { advance, maxStepsFor, resolveFixedStep } from './loop';
 import { QualityGovernor, effectiveRatioFor, type QualityTier } from './quality';
 import { makeRng } from './rng';
 
@@ -28,8 +28,6 @@ export interface SimHostHandle {
   setParam(id: string, value: ParamValue): void;
   dispose(): void;
 }
-
-const DEFAULT_FIXED_STEP = 1 / 60;
 
 /**
  * Creates the canvas, renderer, scene and loop for a simulation.
@@ -67,13 +65,8 @@ export async function mount(
   camera.position.set(0, 0, 5);
 
   const mountSeed = options.seed ?? 1;
-  const fixedStep =
-    definition.fixedStep !== undefined &&
-    Number.isFinite(definition.fixedStep) &&
-    definition.fixedStep > 0
-      ? definition.fixedStep
-      : DEFAULT_FIXED_STEP;
-  const maxSteps = Math.max(1, Math.round(MAX_FRAME_DT / fixedStep));
+  const fixedStep = resolveFixedStep(definition.fixedStep);
+  const maxSteps = maxStepsFor(fixedStep);
   const reduceMotion =
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;

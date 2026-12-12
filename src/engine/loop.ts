@@ -1,6 +1,28 @@
 /** A long frame is clamped to this many seconds before it is turned into steps. */
 export const MAX_FRAME_DT = 0.25;
 
+/** The step used when a simulation does not ask for one. */
+export const DEFAULT_FIXED_STEP = 1 / 60;
+
+/** The smallest step the host will run. Anything smaller turns one long frame into thousands of updates. */
+export const MIN_FIXED_STEP = 1 / 1000;
+
+/**
+ * Returns a usable fixed step: at least one millisecond. Missing, non-finite
+ * and non-positive values fall back to the default.
+ */
+export function resolveFixedStep(fixedStep: number | undefined): number {
+  if (fixedStep === undefined || !Number.isFinite(fixedStep) || fixedStep <= 0) {
+    return DEFAULT_FIXED_STEP;
+  }
+  return Math.max(fixedStep, MIN_FIXED_STEP);
+}
+
+/** The most fixed steps one frame may run, after the frame time is clamped. */
+export function maxStepsFor(fixedStep: number): number {
+  return Math.max(1, Math.round(MAX_FRAME_DT / fixedStep));
+}
+
 export interface AdvanceResult {
   /** Fixed steps to run this frame. */
   steps: number;

@@ -95,7 +95,7 @@ export interface SimulationDefinition {
   controls: ControlSpec[];
   presets?: Preset[];
   ambient?: AmbientProfile;
-  /** Seconds per fixed update. Defaults to 1/60. */
+  /** Seconds per fixed update. Defaults to 1/60; values below 1/1000 are raised to it. */
   fixedStep?: number;
   create(ctx: SimContext): SimInstance | Promise<SimInstance>;
 }
