@@ -119,8 +119,8 @@ export async function mount(
   function applySize(): void {
     if (disposed) return;
 
-    width = Math.max(1, Math.round(container.clientWidth));
-    height = Math.max(1, Math.round(container.clientHeight));
+    width = Math.max(1, Math.round(canvas.clientWidth));
+    height = Math.max(1, Math.round(canvas.clientHeight));
 
     const requested = Math.min(window.devicePixelRatio || 1, governor.tier.pixelRatio);
     const ratio = pixelRatioFor(width, height, requested);
@@ -288,7 +288,7 @@ export async function mount(
   }
 
   const resizeObserver = new ResizeObserver(() => applySize());
-  resizeObserver.observe(container);
+  resizeObserver.observe(canvas);
 
   const intersectionObserver = new IntersectionObserver(
     (entries) => {

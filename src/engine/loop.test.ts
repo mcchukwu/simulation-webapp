@@ -31,10 +31,23 @@ describe('advance', () => {
   });
 
   it('clamps a long frame to a quarter of a second', () => {
-    const result = advance(0, 10, 1 / 60, 15);
-    expect(result.steps).toBe(15);
+    const result = advance(0, 10, 0.05, 15);
+    expect(result.steps).toBe(5);
     expect(result.acc).toBe(0);
     expect(MAX_FRAME_DT).toBe(0.25);
+  });
+
+  it('ignores a non-finite frame time', () => {
+    expect(advance(0, Number.NaN, 1 / 60, 15)).toEqual({ steps: 0, acc: 0 });
+    expect(advance(0, Number.POSITIVE_INFINITY, 1 / 60, 15)).toEqual({ steps: 0, acc: 0 });
+  });
+
+  it('ignores a non-finite accumulator', () => {
+    expect(advance(Number.NaN, 1 / 60, 1 / 60, 15)).toEqual({ steps: 1, acc: 0 });
+    expect(advance(Number.POSITIVE_INFINITY, 1 / 60, 1 / 60, 15)).toEqual({
+      steps: 1,
+      acc: 0,
+    });
   });
 
   it('drops the backlog when the step cap is reached', () => {

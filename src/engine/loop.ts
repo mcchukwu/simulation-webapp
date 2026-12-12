@@ -28,8 +28,9 @@ export function advance(
     throw new RangeError('maxSteps must be at least 1');
   }
 
-  const dt = Math.min(Math.max(frameDt, 0), MAX_FRAME_DT);
-  const total = Math.max(acc, 0) + dt;
+  const safeAcc = Number.isFinite(acc) ? Math.max(acc, 0) : 0;
+  const dt = Number.isFinite(frameDt) ? Math.min(Math.max(frameDt, 0), MAX_FRAME_DT) : 0;
+  const total = safeAcc + dt;
   const steps = Math.floor(total / fixedStep);
 
   if (steps > maxSteps) {

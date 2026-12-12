@@ -1,4 +1,5 @@
-export type QualityTierId = 'high' | 'medium' | 'low' | 'minimal';
+export type QualityTierId =
+  'high' | 'medium' | 'low' | 'minimal' | 'minimal-detail' | 'minimal-detail-2' | 'no-effects';
 
 export interface QualityTier {
   id: QualityTierId;
@@ -13,9 +14,30 @@ export interface QualityTier {
 
 export const QUALITY_TIERS: readonly QualityTier[] = [
   { id: 'high', label: 'High', pixelRatio: 1.75, detail: 1, effects: true },
-  { id: 'medium', label: 'Medium', pixelRatio: 1.25, detail: 0.6, effects: false },
-  { id: 'low', label: 'Low', pixelRatio: 1, detail: 0.35, effects: false },
-  { id: 'minimal', label: 'Minimal', pixelRatio: 0.75, detail: 0.2, effects: false },
+  { id: 'medium', label: 'Medium', pixelRatio: 1.25, detail: 1, effects: true },
+  { id: 'low', label: 'Low', pixelRatio: 1, detail: 1, effects: true },
+  { id: 'minimal', label: 'Minimal', pixelRatio: 0.75, detail: 1, effects: true },
+  {
+    id: 'minimal-detail',
+    label: 'Minimal, fewer particles',
+    pixelRatio: 0.75,
+    detail: 0.6,
+    effects: true,
+  },
+  {
+    id: 'minimal-detail-2',
+    label: 'Minimal, fewest particles',
+    pixelRatio: 0.75,
+    detail: 0.35,
+    effects: true,
+  },
+  {
+    id: 'no-effects',
+    label: 'Minimal, no effects',
+    pixelRatio: 0.75,
+    detail: 0.35,
+    effects: false,
+  },
 ];
 
 export interface GovernorOptions {
@@ -26,14 +48,14 @@ export interface GovernorOptions {
   downFrameMs?: number;
   /** Step up when the average frame time is below this, in ms. */
   upFrameMs?: number;
-  /** Minimum time between tier changes, including upward ones, in ms. */
-  cooldownMs?: number;
+  /** Minimum delay before stepping up after any change, in ms. Down steps are immediate. */
+  upCooldownMs?: number;
 }
 
 const DEFAULT_WINDOW = 30;
 const DEFAULT_DOWN_MS = 20;
 const DEFAULT_UP_MS = 17;
-const DEFAULT_COOLDOWN_MS = 10_000;
+const DEFAULT_UP_COOLDOWN_MS = 10_000;
 
 function tierAt(index: number): QualityTier {
   const safe = Math.min(Math.max(index, 0), QUALITY_TIERS.length - 1);
@@ -41,18 +63,18 @@ function tierAt(index: number): QualityTier {
 }
 
 /**
- * Watches frame times and moves the scene between quality tiers.
+ * Watches frame times and moves the scene between quality steps.
  *
- * It averages the last 30 frames. A slow average drops one tier immediately.
- * A fast average raises one tier, but never sooner than ten seconds after the
- * last change, so the scene cannot oscillate between tiers.
+ * It averages the last 30 frames. A slow average drops one step immediately.
+ * A fast average raises one step, but never sooner than ten seconds after the
+ * last change, so the scene cannot oscillate.
  */
 export class QualityGovernor {
   private index = 0;
   private readonly windowSize: number;
   private readonly downFrameMs: number;
   private readonly upFrameMs: number;
-  private readonly cooldownMs: number;
+  private readonly upCooldownMs: number;
   private samples: number[] = [];
   private lastChangeMs: number | null = null;
 
@@ -62,7 +84,7 @@ export class QualityGovernor {
     this.windowSize = Math.max(1, Math.floor(options.window ?? DEFAULT_WINDOW));
     this.downFrameMs = options.downFrameMs ?? DEFAULT_DOWN_MS;
     this.upFrameMs = options.upFrameMs ?? DEFAULT_UP_MS;
-    this.cooldownMs = Math.max(0, options.cooldownMs ?? DEFAULT_COOLDOWN_MS);
+    this.upCooldownMs = Math.max(0, options.upCooldownMs ?? DEFAULT_UP_COOLDOWN_MS);
   }
 
   get tier(): QualityTier {
@@ -98,7 +120,7 @@ export class QualityGovernor {
       return this.tier;
     }
 
-    const cooledDown = nowMs - (this.lastChangeMs ?? nowMs) >= this.cooldownMs;
+    const cooledDown = nowMs - (this.lastChangeMs ?? nowMs) >= this.upCooldownMs;
     if (average < this.upFrameMs && this.index > 0 && cooledDown) {
       this.index -= 1;
       this.startWindow(nowMs);

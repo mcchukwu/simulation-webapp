@@ -17,9 +17,26 @@ function feed(
 }
 
 describe('QUALITY_TIERS', () => {
-  it('steps pixel ratio down from 1.75 to 0.75', () => {
-    expect(QUALITY_TIERS.map((tier) => tier.id)).toEqual(['high', 'medium', 'low', 'minimal']);
-    expect(QUALITY_TIERS.map((tier) => tier.pixelRatio)).toEqual([1.75, 1.25, 1, 0.75]);
+  it('steps pixel ratio down before detail and effects', () => {
+    expect(QUALITY_TIERS.map((tier) => tier.id)).toEqual([
+      'high',
+      'medium',
+      'low',
+      'minimal',
+      'minimal-detail',
+      'minimal-detail-2',
+      'no-effects',
+    ]);
+
+    expect(QUALITY_TIERS.map((tier) => [tier.pixelRatio, tier.detail, tier.effects])).toEqual([
+      [1.75, 1, true],
+      [1.25, 1, true],
+      [1, 1, true],
+      [0.75, 1, true],
+      [0.75, 0.6, true],
+      [0.75, 0.35, true],
+      [0.75, 0.35, false],
+    ]);
   });
 });
 
@@ -38,46 +55,58 @@ describe('QualityGovernor', () => {
     expect(governor.tier.id).toBe('medium');
   });
 
-  it('steps down one tier per slow window until it reaches the floor', () => {
+  it('steps down one step per slow window and stops at the floor', () => {
     const governor = new QualityGovernor();
+    const seen: string[] = [];
 
-    feed(governor, 30, 25, 0, 25);
-    expect(governor.tier.id).toBe('medium');
+    for (let window = 0; window < 8; window += 1) {
+      feed(governor, 30, 25, window * 750, 25);
+      seen.push(governor.tier.id);
+    }
 
-    feed(governor, 30, 25, 750, 25);
-    expect(governor.tier.id).toBe('low');
-
-    feed(governor, 30, 25, 1500, 25);
-    expect(governor.tier.id).toBe('minimal');
-
-    feed(governor, 30, 25, 2250, 25);
-    expect(governor.tier.id).toBe('minimal');
+    expect(seen).toEqual([
+      'medium',
+      'low',
+      'minimal',
+      'minimal-detail',
+      'minimal-detail-2',
+      'no-effects',
+      'no-effects',
+      'no-effects',
+    ]);
   });
 
-  it('does not step up during the ten second cooldown', () => {
+  it('does not step up at 9,999 ms but does at 10,000 ms', () => {
     const governor = new QualityGovernor({ initialTier: 'minimal' });
 
     feed(governor, 30, 10, 0, 20);
+    governor.sample(10, 9_999);
     expect(governor.tier.id).toBe('minimal');
 
-    feed(governor, 400, 10, 600, 20);
-    expect(governor.tier.id).toBe('minimal');
-  });
-
-  it('steps up one tier every ten seconds of good frames', () => {
-    const governor = new QualityGovernor({ initialTier: 'minimal' });
-
-    feed(governor, 30, 10, 0, 20);
     governor.sample(10, 10_000);
     expect(governor.tier.id).toBe('low');
+  });
+
+  it('steps up through effects and detail before ratio', () => {
+    const governor = new QualityGovernor({ initialTier: 'no-effects' });
+    feed(governor, 30, 10, 0, 20);
+
+    governor.sample(10, 10_000);
+    expect(governor.tier.id).toBe('minimal-detail-2');
 
     feed(governor, 500, 10, 10_020, 20);
-    expect(governor.tier.id).toBe('medium');
+    expect(governor.tier.id).toBe('minimal-detail');
 
     feed(governor, 500, 10, 20_020, 20);
-    expect(governor.tier.id).toBe('high');
+    expect(governor.tier.id).toBe('minimal');
 
     feed(governor, 500, 10, 30_020, 20);
+    expect(governor.tier.id).toBe('low');
+
+    feed(governor, 500, 10, 40_020, 20);
+    expect(governor.tier.id).toBe('medium');
+
+    feed(governor, 500, 10, 50_020, 20);
     expect(governor.tier.id).toBe('high');
   });
 
