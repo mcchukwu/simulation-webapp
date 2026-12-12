@@ -59,6 +59,10 @@ describe('advance', () => {
     expect(() => advance(0, 0.1, -1 / 60, 15)).toThrow(RangeError);
   });
 
+  it('floors a fractional step cap', () => {
+    expect(advance(0, 1, 0.1, 1.5)).toEqual({ steps: 1, acc: 0 });
+  });
+
   it('rejects a step cap below one', () => {
     expect(() => advance(0, 0.1, 1 / 60, 0)).toThrow(RangeError);
   });

@@ -32,9 +32,10 @@ export function advance(
   const dt = Number.isFinite(frameDt) ? Math.min(Math.max(frameDt, 0), MAX_FRAME_DT) : 0;
   const total = safeAcc + dt;
   const steps = Math.floor(total / fixedStep);
+  const stepLimit = Math.floor(maxSteps);
 
-  if (steps > maxSteps) {
-    return { steps: maxSteps, acc: 0 };
+  if (steps > stepLimit) {
+    return { steps: stepLimit, acc: 0 };
   }
 
   return { steps, acc: total - steps * fixedStep };
