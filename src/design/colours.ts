@@ -6,6 +6,7 @@ export const COLOUR_TOKENS = [
   'text',
   'text-dim',
   'border',
+  'control-border',
   'accent',
   'accent-ink',
   'success',

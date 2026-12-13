@@ -64,7 +64,7 @@
   --color-destructive: var(--danger);
   --color-destructive-foreground: var(--bg);
   --color-border: var(--border);
-  --color-input: var(--border);
+  --color-input: var(--control-border);
   --color-ring: var(--focus);
 
   --color-surface: var(--surface);
@@ -92,6 +92,7 @@
   --text: #0a1220;
   --text-dim: #4a5a71;
   --border: #cfd9e6;
+  --control-border: #74839a;
   --accent: #0e7490;
   --accent-ink: #ffffff;
   --success: #157347;
@@ -132,6 +133,7 @@
   --text: #e8f1ff;
   --text-dim: #93a4bf;
   --border: #223047;
+  --control-border: #5a7599;
   --accent: #22d3ee;
   --accent-ink: #04141a;
   --success: #34d399;

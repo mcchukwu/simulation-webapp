@@ -157,6 +157,9 @@ describe('non-text contrast', () => {
     ['focus', 'bg'],
     ['focus', 'surface'],
     ['focus', 'glass'],
+    ['control-border', 'bg'],
+    ['control-border', 'surface'],
+    ['control-border', 'glass'],
   ] as const;
 
   for (const theme of ['dark', 'light'] as const) {
