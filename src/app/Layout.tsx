@@ -17,12 +17,18 @@ function isStagePath(pathname: string): boolean {
   return pathname === '/sim' || pathname.startsWith('/sim/');
 }
 
+/** The home hero is full bleed too; the home page builds its own columns. */
+function isFullBleedPath(pathname: string): boolean {
+  return isStagePath(pathname) || pathname === '/';
+}
+
 export function Layout() {
   const { theme, toggleTheme } = useTheme();
   const { pathname } = useLocation();
   const headerRef = useRef<HTMLElement>(null);
   const nextTheme = theme === 'dark' ? 'light' : 'dark';
   const stage = isStagePath(pathname);
+  const fullBleed = isFullBleedPath(pathname);
   const section = navigationSection(pathname);
 
   useHeaderHeight(headerRef, pathname);
@@ -95,7 +101,11 @@ export function Layout() {
         </header>
       ) : null}
 
-      <main id="main" tabIndex={-1} className={cn('w-full flex-1', stage ? 'p-0' : PAGE_COLUMN)}>
+      <main
+        id="main"
+        tabIndex={-1}
+        className={cn('w-full flex-1', fullBleed ? 'p-0' : PAGE_COLUMN)}
+      >
         <Outlet />
       </main>
 

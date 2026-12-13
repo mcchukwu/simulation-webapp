@@ -106,6 +106,16 @@
   --glow-warm: #d97706;
   --shadow: #0a1220;
 
+  /* The home hero is a fixed night-sky window in both themes. */
+  --hero-bg: #05070d;
+  --hero-text: #e8f1ff;
+  --hero-text-dim: #93a4bf;
+  --hero-border: #223047;
+  --hero-accent: #22d3ee;
+  --hero-glow: #8b5cf6;
+  --hero-warm: #f59e0b;
+  --hero-danger: #f87171;
+
   --glass-opacity: 86%;
   --border-opacity: 80%;
 

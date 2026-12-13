@@ -10,6 +10,7 @@ import { advance, maxStepsFor, resolveFixedStep } from './loop';
 import { QualityGovernor, effectiveRatioFor, type QualityTier } from './quality';
 import { makeRng } from './rng';
 import type { ColorScheme } from './contract';
+import { observeContextLoss } from './contextLoss';
 import { viewOffsetFor, type ViewInsets } from './viewInsets';
 
 export interface AudioIntensity {
@@ -269,15 +270,6 @@ export async function mount(
     }
   }
 
-  function onContextLost(event: Event): void {
-    event.preventDefault();
-    lost = true;
-    stopLoop();
-    if (!disposed) {
-      options.onContextLost?.();
-    }
-  }
-
   function pointerInfo(event: PointerEvent, type: PointerInfo['type']): PointerInfo {
     const rect = canvas.getBoundingClientRect();
     const pointerWidth = Math.max(1, rect.width);
@@ -355,9 +347,16 @@ export async function mount(
   );
   intersectionObserver.observe(container);
 
+  const offContextLoss = observeContextLoss(canvas, () => {
+    lost = true;
+    stopLoop();
+    if (!disposed) {
+      options.onContextLost?.();
+    }
+  });
+
   document.addEventListener('visibilitychange', onVisibilityChange);
   window.addEventListener('resize', applySize);
-  canvas.addEventListener('webglcontextlost', onContextLost);
   canvas.addEventListener('pointerdown', onPointerDown);
   canvas.addEventListener('pointermove', onPointerMove);
   canvas.addEventListener('pointerup', onPointerUp);
@@ -431,11 +430,11 @@ export async function mount(
       if (disposed) return;
       disposed = true;
       stopLoop();
+      offContextLoss();
       document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('resize', applySize);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
-      canvas.removeEventListener('webglcontextlost', onContextLost);
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('pointerup', onPointerUp);

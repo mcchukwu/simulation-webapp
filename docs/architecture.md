@@ -6,6 +6,14 @@ This document explains how the app fits together, why the simulation page is lai
 - Engine: plain three.js. Renderer, render loop, quality governor, camera, input, sound. It loads only when a 3D view mounts.
 - Simulations: one folder each. Pure logic in `model.ts`, the scene in `index.ts`, metadata in `meta.ts`. The playground builds the controls, HUD and page around what a simulation declares.
 
+## The home hero
+
+The home page opens with a full-bleed galaxy. It is a fixed dark window in both themes: the header and footer follow the page theme, the hero does not, because a night sky reads as a window rather than a panel. The headline is ordinary text above a scrim, not part of the canvas.
+
+The galaxy is a particle model, not a video: a warm bulge, a smooth disk and two log-spiral arms, all on a flat rotation curve so inner stars lap outer ones and the arms shear slowly. A soft haze, a multiply-blended dust-lane plane and bright star-forming knots sit on the arms. The pointer parallaxes the camera and a click fires a nova.
+
+The hero module is imported after first paint, so it never delays reading. It shares the engine's quality governor: three tiers scale stars, haze, knots and sky stars, and the no-effects tier hides the two full-disk glow planes. It pauses when off screen or hidden, respects reduced motion with a CSS poster, and falls back to that poster when WebGL is missing or the context is lost. The canvas is decorative; the h1 stays real text.
+
 ## The stage and the HUD
 
 Browsing and reading pages sit in a 1200 px column with the site header and footer. The simulation page does not: the site header and footer are hidden, and the stage is the whole viewport. The stage bar overlays the top edge and the canvas runs behind it; the camera inset keeps the subject below the bar. There is no content section below it.

@@ -49,3 +49,40 @@
 .hud-hidden * {
   pointer-events: none;
 }
+
+/* The home hero's first paint: a token galaxy behind the live canvas. */
+@utility hero-poster {
+  background:
+    radial-gradient(
+      circle at 50% 34%,
+      color-mix(in oklch, var(--hero-warm) 70%, transparent) 0%,
+      color-mix(in oklch, var(--hero-warm) 22%, transparent) 4%,
+      transparent 12%
+    ),
+    radial-gradient(
+      ellipse 62% 28% at 50% 40%,
+      color-mix(in oklch, var(--hero-accent) 24%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 46% 30% at 28% 50%,
+      color-mix(in oklch, var(--hero-glow) 20%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 46% 30% at 72% 50%,
+      color-mix(in oklch, var(--hero-glow) 20%, transparent),
+      transparent 72%
+    ),
+    var(--hero-bg);
+}
+
+/* Keeps the headline readable where it meets the galaxy. */
+@utility hero-scrim {
+  background: linear-gradient(
+    to top,
+    var(--hero-bg) 10%,
+    color-mix(in oklch, var(--hero-bg) 80%, transparent) 44%,
+    transparent 82%
+  );
+}
