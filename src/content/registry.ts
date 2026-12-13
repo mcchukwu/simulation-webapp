@@ -32,6 +32,13 @@ function compare(left: string, right: string): number {
   return left < right ? -1 : left > right ? 1 : 0;
 }
 
+function byCategoryThenSlug(
+  left: { category: string; slug: string },
+  right: { category: string; slug: string },
+): number {
+  return compare(left.category, right.category) || compare(left.slug, right.slug);
+}
+
 function categorySlugFromPath(path: string): string {
   const file = path.split('/').pop() ?? path;
   return file.replace(/\.ts$/, '');
@@ -58,36 +65,39 @@ export const discoveredSimulations: readonly DiscoveredSimulation[] = Object.ent
     }
     return { ...simulationSlugsFromPath(path), definition: module.definition };
   })
-  .sort((left, right) => compare(left.category, right.category) || compare(left.slug, right.slug));
+  .sort(byCategoryThenSlug);
+
+/** A lazy module can lie about its type; this names the file when it does. */
+export function readDefinition(path: string, module: unknown): SimulationDefinition {
+  const definition = (module as { default?: Partial<SimulationDefinition> } | undefined)?.default;
+  if (!definition || typeof definition.create !== 'function') {
+    throw new Error(`${path} must default-export a definition with a create function`);
+  }
+  return definition as SimulationDefinition;
+}
 
 function entryFor({ category, slug, definition }: DiscoveredSimulation): SimulationEntry {
-  const path = `../simulations/${category}/${slug}/index.ts`;
+  const globPath = `../simulations/${category}/${slug}/index.ts`;
+  const path = `${category}/${slug}/index.ts`;
 
   return {
     ...definition,
     category,
     slug,
     load: async () => {
-      const load = definitionModules[path];
+      const load = definitionModules[globPath];
       if (!load) {
-        throw new Error(`${category}/${slug} has no index.ts`);
+        throw new Error(`${path} is missing`);
       }
-      const module = await load();
-      return module.default;
+      return readDefinition(path, await load());
     },
   };
 }
 
-/** Every discovered simulation, ordered by category slug then simulation slug. */
 export function allSimulations(): SimulationEntry[] {
-  return discoveredSimulations
-    .map(entryFor)
-    .sort(
-      (left, right) => compare(left.category, right.category) || compare(left.slug, right.slug),
-    );
+  return discoveredSimulations.map(entryFor).sort(byCategoryThenSlug);
 }
 
-/** Every category, ordered by slug. */
 export function allCategories(): Category[] {
   return discoveredCategories
     .map(({ category }) => category)
@@ -107,14 +117,12 @@ export interface Neighbours {
   next: SimulationEntry | null;
 }
 
-/** The simulations either side of one in catalogue order, wrapping at both ends. */
+/** Wraps, so the arrow keys keep cycling through the catalogue. */
 export function neighbours(
   slug: string,
   entries: readonly SimulationEntry[] = allSimulations(),
 ): Neighbours {
-  const sorted = [...entries].sort(
-    (left, right) => compare(left.category, right.category) || compare(left.slug, right.slug),
-  );
+  const sorted = [...entries].sort(byCategoryThenSlug);
   const index = sorted.findIndex((entry) => entry.slug === slug);
 
   if (index === -1 || sorted.length < 2) {

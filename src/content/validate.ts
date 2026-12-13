@@ -24,7 +24,6 @@ function isBlank(value: string): boolean {
   return value.trim().length === 0;
 }
 
-/** Problems in the category files a contributor wrote. */
 export function categoryProblems(entries: readonly CategoryInput[]): string[] {
   const problems: string[] = [];
   const seen = new Set<string>();
@@ -56,7 +55,6 @@ export function categoryProblems(entries: readonly CategoryInput[]): string[] {
   return problems;
 }
 
-/** Problems in the simulation folders the registry discovered. */
 export function simulationProblems(
   entries: readonly SimulationInput[],
   categories: readonly Category[],
@@ -100,7 +98,11 @@ export function simulationProblems(
       problems.push(`${where}: ambient "${definition.ambient}" is not an ambient profile`);
     }
 
-    problems.push(...controlProblems(controls, where));
+    if (Array.isArray(controls)) {
+      problems.push(...controlProblems(controls, where));
+    } else {
+      problems.push(`${where}: controls must be a list`);
+    }
   }
 
   return problems;
@@ -148,8 +150,8 @@ function controlProblems(controls: SimulationMetadata['controls'], where: string
         break;
       }
       case 'choice': {
-        if (control.options.length === 0) {
-          problems.push(`${where}: ${at}: options must not be empty`);
+        if (!Array.isArray(control.options) || control.options.length === 0) {
+          problems.push(`${where}: ${at}: options must be a non-empty list`);
           break;
         }
         const values = new Set<string>();

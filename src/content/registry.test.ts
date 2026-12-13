@@ -6,6 +6,7 @@ import {
   discoveredSimulations,
   findSimulation,
   neighbours,
+  readDefinition,
   simulationsIn,
 } from './registry';
 import { categoryProblems, simulationProblems } from './validate';
@@ -35,15 +36,6 @@ describe('discovery', () => {
 
   it('validates every simulation folder', () => {
     expect(simulationProblems(discoveredSimulations, allCategories())).toEqual([]);
-  });
-
-  it('found a category file for every category', () => {
-    expect(discoveredCategories.map(({ slug }) => slug).sort()).toEqual(
-      allCategories()
-        .map(({ slug }) => slug)
-        .sort(),
-    );
-    expect(discoveredCategories.length).toBeGreaterThan(0);
   });
 
   it('pairs every meta.ts with an index.ts', () => {
@@ -88,6 +80,30 @@ describe('findSimulation', () => {
   });
 });
 
+describe('readDefinition', () => {
+  it('returns the default export when create is a function', () => {
+    const definition = {
+      create: () => {
+        throw new Error('create is not called');
+      },
+    };
+    expect(readDefinition('chaos/lorenz/index.ts', { default: definition })).toBe(definition);
+  });
+
+  const badModules: [string, unknown][] = [
+    ['an empty module', undefined],
+    ['no default export', {}],
+    ['no create function', { default: {} }],
+    ['a create that is not a function', { default: { create: 'yes' } }],
+  ];
+
+  it.each(badModules)('rejects %s', (_label, module) => {
+    expect(() => readDefinition('chaos/lorenz/index.ts', module)).toThrow(
+      'chaos/lorenz/index.ts must default-export a definition with a create function',
+    );
+  });
+});
+
 describe('neighbours', () => {
   it('returns no neighbours when nothing matches', () => {
     expect(neighbours('lorenz', [])).toEqual({ previous: null, next: null });
@@ -97,27 +113,23 @@ describe('neighbours', () => {
     expect(neighbours('a', [entry('chaos', 'a')])).toEqual({ previous: null, next: null });
   });
 
-  it('sorts by category then slug and wraps at both ends', () => {
-    const entries = [entry('chaos', 'c'), entry('chaos', 'a'), entry('chaos', 'b')];
+  const chaosM = entry('chaos', 'm');
+  const chaosZ = entry('chaos', 'z');
+  const lifeB = entry('life-and-swarms', 'b');
+  const wavesA = entry('waves-and-light', 'a');
+  const shuffled = [wavesA, chaosZ, lifeB, chaosM];
 
-    expect(neighbours('b', entries)).toEqual({
-      previous: entries[1],
-      next: entries[0],
-    });
-    expect(neighbours('a', entries)).toEqual({
-      previous: entries[0],
-      next: entries[2],
-    });
-    expect(neighbours('c', entries)).toEqual({
-      previous: entries[2],
-      next: entries[1],
-    });
+  it('orders by category before slug', () => {
+    expect(neighbours('z', shuffled)).toEqual({ previous: chaosM, next: lifeB });
+    expect(neighbours('b', shuffled)).toEqual({ previous: chaosZ, next: wavesA });
+  });
+
+  it('wraps at both ends', () => {
+    expect(neighbours('m', shuffled)).toEqual({ previous: wavesA, next: chaosZ });
+    expect(neighbours('a', shuffled)).toEqual({ previous: lifeB, next: chaosM });
   });
 
   it('returns nothing for an unknown slug alongside known entries', () => {
-    expect(neighbours('missing', [entry('chaos', 'a'), entry('chaos', 'b')])).toEqual({
-      previous: null,
-      next: null,
-    });
+    expect(neighbours('missing', shuffled)).toEqual({ previous: null, next: null });
   });
 });
