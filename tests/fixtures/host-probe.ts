@@ -1,6 +1,13 @@
 import type { SimContext, SimulationDefinition } from '../../src/engine/contract';
+import type { SimHostHandle } from '../../src/engine/host';
 import { mount } from '../../src/engine/host';
-import type { ProbeSnapshot, ProbeWindow, ResizeCall } from './probe-types';
+import type {
+  ProbeInsets,
+  ProbeSnapshot,
+  ProbeWindow,
+  ResizeCall,
+  ViewSnapshot,
+} from './probe-types';
 
 const definition: SimulationDefinition = {
   meta: {
@@ -27,7 +34,25 @@ const definition: SimulationDefinition = {
 
 let currentStage: HTMLDivElement | null = null;
 let currentContext: SimContext | null = null;
+let currentHandle: SimHostHandle | null = null;
 let resizes: ResizeCall[] = [];
+let playback: boolean[] = [];
+let tiers: string[] = [];
+
+function viewSnapshot(): ViewSnapshot | null {
+  if (!currentContext || !currentContext.camera.view || !currentContext.camera.view.enabled) {
+    return null;
+  }
+  const view = currentContext.camera.view;
+  return {
+    offsetX: view.offsetX,
+    offsetY: view.offsetY,
+    width: view.width,
+    height: view.height,
+    fullWidth: view.fullWidth,
+    fullHeight: view.fullHeight,
+  };
+}
 
 function snapshot(): ProbeSnapshot {
   if (!currentStage || !currentContext) throw new Error('no probe mounted');
@@ -44,6 +69,11 @@ function snapshot(): ProbeSnapshot {
     canvasHeight: rect.height,
     bufferWidth: canvas.width,
     bufferHeight: canvas.height,
+    canvasTabIndex: canvas.tabIndex,
+    canvasLabel: canvas.getAttribute('aria-label'),
+    view: viewSnapshot(),
+    playback: [...playback],
+    tiers: [...tiers],
     resizes: resizes.map((call) => ({ ...call })),
   };
 }
@@ -63,9 +93,16 @@ probeWindow.__probeHost = async ({ width, height, padding }) => {
 
   currentStage = stage;
   currentContext = null;
+  currentHandle = null;
   resizes = [];
+  playback = [];
+  tiers = [];
 
-  await mount(stage, definition);
+  currentHandle = await mount(stage, definition, {
+    canvasLabel: 'Probe scene',
+    onPlaybackChange: (playing) => playback.push(playing),
+    onTierChange: (tier) => tiers.push(tier.id),
+  });
   return snapshot();
 };
 
@@ -75,4 +112,17 @@ probeWindow.__probeResize = (width, height) => {
   if (!currentStage) throw new Error('no probe mounted');
   currentStage.style.width = `${width}px`;
   currentStage.style.height = `${height}px`;
+};
+
+probeWindow.__probeSetInsets = (insets: ProbeInsets) => {
+  if (!currentHandle) throw new Error('no probe mounted');
+  currentHandle.setViewInsets(insets);
+};
+
+probeWindow.__probePause = () => {
+  currentHandle?.pause();
+};
+
+probeWindow.__probeStart = () => {
+  currentHandle?.start();
 };

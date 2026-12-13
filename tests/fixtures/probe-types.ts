@@ -4,10 +4,26 @@ export interface ProbeOptions {
   padding: string;
 }
 
+export interface ProbeInsets {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
+
 export interface ResizeCall {
   width: number;
   height: number;
   cameraAspect: number;
+}
+
+export interface ViewSnapshot {
+  offsetX: number;
+  offsetY: number;
+  width: number;
+  height: number;
+  fullWidth: number;
+  fullHeight: number;
 }
 
 export interface ProbeSnapshot {
@@ -18,6 +34,11 @@ export interface ProbeSnapshot {
   canvasHeight: number;
   bufferWidth: number;
   bufferHeight: number;
+  canvasTabIndex: number;
+  canvasLabel: string | null;
+  view: ViewSnapshot | null;
+  playback: boolean[];
+  tiers: string[];
   resizes: ResizeCall[];
 }
 
@@ -25,4 +46,7 @@ export interface ProbeWindow extends Window {
   __probeHost: (options: ProbeOptions) => Promise<ProbeSnapshot>;
   __probeSnapshot: () => ProbeSnapshot;
   __probeResize: (width: number, height: number) => void;
+  __probeSetInsets: (insets: ProbeInsets) => void;
+  __probePause: () => void;
+  __probeStart: () => void;
 }

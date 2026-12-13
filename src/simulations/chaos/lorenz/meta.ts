@@ -33,5 +33,27 @@ export const definition = {
     },
     { kind: 'range', id: 'speed', label: 'Speed', min: 0.2, max: 4, step: 0.1, default: 1 },
   ],
+  presets: [
+    {
+      id: 'classic',
+      label: 'Classic',
+      params: { sigma: 10, rho: 28, beta: 2.67, trail: 1800, speed: 1 },
+    },
+    {
+      id: 'settling-point',
+      label: 'Settling point',
+      params: { sigma: 10, rho: 0.5, beta: 2.67, trail: 800, speed: 1 },
+    },
+    {
+      id: 'slow-trace',
+      label: 'Slow trace',
+      params: { sigma: 10, rho: 28, beta: 2.67, trail: 4000, speed: 0.3 },
+    },
+    {
+      id: 'fast-trace',
+      label: 'Fast trace',
+      params: { sigma: 10, rho: 28, beta: 2.67, trail: 1200, speed: 4 },
+    },
+  ],
   ambient: 'space',
 } satisfies Omit<SimulationDefinition, 'create'>;

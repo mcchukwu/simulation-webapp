@@ -9,14 +9,21 @@ import type {
 import { advance, maxStepsFor, resolveFixedStep } from './loop';
 import { QualityGovernor, effectiveRatioFor, type QualityTier } from './quality';
 import { makeRng } from './rng';
+import { viewOffsetFor, type ViewInsets } from './viewInsets';
 
 export interface HostOptions {
   /** Seed for the context random function and the default reset. Defaults to 1. */
   seed?: number;
   /** Start paused even without a reduced motion preference. */
   paused?: boolean;
+  /** Accessible name for the focusable canvas. */
+  canvasLabel?: string;
   /** Called when the WebGL context is lost. The host stops the loop first. */
   onContextLost?: () => void;
+  /** Called with the starting tier and after every governor change. */
+  onTierChange?: (tier: QualityTier) => void;
+  /** Called with the starting state and after every start or pause. */
+  onPlaybackChange?: (playing: boolean) => void;
 }
 
 export interface SimHostHandle {
@@ -26,6 +33,8 @@ export interface SimHostHandle {
   resume(): void;
   reset(seed?: number): void;
   setParam(id: string, value: ParamValue): void;
+  /** Moves the camera target into the free area the HUD leaves, in CSS pixels. */
+  setViewInsets(insets: ViewInsets): void;
   dispose(): void;
 }
 
@@ -46,6 +55,8 @@ export async function mount(
   canvas.style.width = '100%';
   canvas.style.height = '100%';
   canvas.style.touchAction = 'none';
+  canvas.tabIndex = 0;
+  canvas.setAttribute('aria-label', options.canvasLabel ?? 'Interactive 3D scene');
   container.appendChild(canvas);
 
   let renderer: WebGLRenderer;
@@ -85,6 +96,7 @@ export async function mount(
   let raf = 0;
   let lastFrameMs = 0;
   let accumulator = 0;
+  let viewInsets: ViewInsets = { top: 0, right: 0, bottom: 0, left: 0 };
 
   function ratioForTier(tier: QualityTier): number {
     return effectiveRatioFor(tier, width, height, window.devicePixelRatio || 1);
@@ -106,11 +118,27 @@ export async function mount(
     return userRunning && inView && !document.hidden && !lost && !disposed && instance !== null;
   }
 
+  function notifyPlayback(): void {
+    options.onPlaybackChange?.(userRunning);
+  }
+
   function renderOnce(): void {
     const active = instance;
     if (active && inView && !document.hidden && !lost && !disposed) {
       renderer.render(scene, camera);
     }
+  }
+
+  function applyViewOffset(): void {
+    if (disposed) return;
+    const offset = viewOffsetFor(width, height, viewInsets);
+    if (offset.x === 0 && offset.y === 0) {
+      if (camera.view) {
+        camera.clearViewOffset();
+      }
+      return;
+    }
+    camera.setViewOffset(width, height, offset.x, offset.y, width, height);
   }
 
   function applySize(): void {
@@ -138,6 +166,7 @@ export async function mount(
         camera.aspect = aspect;
         camera.updateProjectionMatrix();
       }
+      applyViewOffset();
 
       context.width = width;
       context.height = height;
@@ -179,6 +208,7 @@ export async function mount(
       context.quality = tier;
       active.setQuality?.(tier);
       applySize();
+      options.onTierChange?.(tier);
     }
 
     const result = advance(accumulator, frameMs / 1000, fixedStep, maxSteps);
@@ -314,6 +344,7 @@ export async function mount(
       userRunning = true;
       lastFrameMs = 0;
       sync();
+      notifyPlayback();
     },
 
     pause(): void {
@@ -321,6 +352,7 @@ export async function mount(
       userRunning = false;
       sync();
       renderOnce();
+      notifyPlayback();
     },
 
     resume(): void {
@@ -340,6 +372,20 @@ export async function mount(
     setParam(id: string, value: ParamValue): void {
       if (disposed) return;
       instance?.setParam(id, value);
+      if (!isRunning()) {
+        renderOnce();
+      }
+    },
+
+    setViewInsets(insets: ViewInsets): void {
+      if (disposed) return;
+      viewInsets = {
+        top: insets.top,
+        right: insets.right,
+        bottom: insets.bottom,
+        left: insets.left,
+      };
+      applyViewOffset();
       if (!isRunning()) {
         renderOnce();
       }
@@ -382,6 +428,8 @@ export async function mount(
   }
 
   instance.resize?.(width, height);
+  options.onTierChange?.(governor.tier);
+  notifyPlayback();
   if (isRunning()) {
     sync();
   } else {

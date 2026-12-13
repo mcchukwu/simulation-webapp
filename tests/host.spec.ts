@@ -57,3 +57,91 @@ test('updates the camera aspect and tells the simulation after a resize', async 
   const resized = await page.evaluate(() => (window as unknown as ProbeWindow).__probeSnapshot());
   expectCanvasBox(resized, 460, 320);
 });
+
+test('applies measured insets to the camera', async ({ page }) => {
+  const initial = await mountProbe(page, '0');
+  expect(initial.view).toBeNull();
+
+  await page.evaluate(() => {
+    (window as unknown as ProbeWindow).__probeSetInsets({
+      top: 20,
+      right: 100,
+      bottom: 40,
+      left: 0,
+    });
+  });
+
+  const snapshot = await page.evaluate(() => (window as unknown as ProbeWindow).__probeSnapshot());
+  expect(snapshot.view).toMatchObject({
+    offsetX: 50,
+    offsetY: 10,
+    width: 400,
+    height: 300,
+    fullWidth: 400,
+    fullHeight: 300,
+  });
+});
+
+test('re-applies the measured insets after a resize', async ({ page }) => {
+  const initial = await mountProbe(page, '0');
+  expectCanvasBox(initial, 400, 300);
+
+  await page.evaluate(() => {
+    (window as unknown as ProbeWindow).__probeSetInsets({
+      top: 0,
+      right: 120,
+      bottom: 60,
+      left: 0,
+    });
+    (window as unknown as ProbeWindow).__probeResize(500, 360);
+  });
+  await page.waitForFunction(
+    () => (window as unknown as ProbeWindow).__probeSnapshot().resizes.length > 1,
+  );
+
+  const snapshot = await page.evaluate(() => (window as unknown as ProbeWindow).__probeSnapshot());
+  expect(snapshot.view).toMatchObject({
+    offsetX: 60,
+    offsetY: 30,
+    fullWidth: 500,
+    fullHeight: 360,
+  });
+});
+
+test('clears the camera offset when the insets go away', async ({ page }) => {
+  await mountProbe(page, '0');
+  await page.evaluate(() => {
+    (window as unknown as ProbeWindow).__probeSetInsets({
+      top: 0,
+      right: 100,
+      bottom: 0,
+      left: 0,
+    });
+  });
+  await page.evaluate(() => {
+    (window as unknown as ProbeWindow).__probeSetInsets({ top: 0, right: 0, bottom: 0, left: 0 });
+  });
+
+  const snapshot = await page.evaluate(() => (window as unknown as ProbeWindow).__probeSnapshot());
+  expect(snapshot.view).toBeNull();
+});
+
+test('names and focuses the canvas', async ({ page }) => {
+  const snapshot = await mountProbe(page, '0');
+  expect(snapshot.canvasTabIndex).toBe(0);
+  expect(snapshot.canvasLabel).toBe('Probe scene');
+});
+
+test('reports playback and the starting tier', async ({ page }) => {
+  const initial = await mountProbe(page, '0');
+  expect(initial.playback).toEqual([true]);
+  expect(initial.tiers).toEqual(['high']);
+
+  await page.evaluate(() => (window as unknown as ProbeWindow).__probePause());
+  const paused = await page.evaluate(() => (window as unknown as ProbeWindow).__probeSnapshot());
+  expect(paused.playback).toEqual([true, false]);
+
+  await page.evaluate(() => (window as unknown as ProbeWindow).__probeStart());
+  const resumed = await page.evaluate(() => (window as unknown as ProbeWindow).__probeSnapshot());
+  expect(resumed.playback).toEqual([true, false, true]);
+});

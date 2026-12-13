@@ -107,10 +107,119 @@ export function simulationProblems(
 
     if (Array.isArray(controls)) {
       problems.push(...controlProblems(controls, where));
+      if (definition.presets !== undefined) {
+        problems.push(...presetProblems(definition.presets, controls, where));
+      }
     } else {
       problems.push(`${where}: controls must be a list`);
     }
   }
+
+  return problems;
+}
+
+function describeValue(value: unknown): string {
+  return typeof value === 'string' ? `"${value}"` : String(value);
+}
+
+function presetProblems(
+  presets: unknown,
+  controls: SimulationMetadata['controls'],
+  where: string,
+): string[] {
+  if (!Array.isArray(presets)) {
+    return [`${where}: presets must be a list`];
+  }
+
+  const problems: string[] = [];
+  const controlById = new Map<string, SimulationMetadata['controls'][number]>();
+  for (const control of controls) {
+    if (control && typeof control.id === 'string') {
+      controlById.set(control.id, control);
+    }
+  }
+
+  const seen = new Set<string>();
+  presets.forEach((preset, index) => {
+    if (!preset || typeof preset !== 'object') {
+      problems.push(`${where}: presets[${index}] must be an object`);
+      return;
+    }
+
+    const record = preset as Record<string, unknown>;
+    const id = typeof record.id === 'string' ? record.id : '';
+    const at = id ? `preset "${id}"` : `presets[${index}]`;
+
+    if (!id.trim()) {
+      problems.push(`${where}: ${at}: id must not be empty`);
+    } else if (seen.has(id)) {
+      problems.push(`${where}: preset "${id}": id appears more than once`);
+    } else {
+      seen.add(id);
+    }
+
+    if (typeof record.label !== 'string' || !record.label.trim()) {
+      problems.push(`${where}: ${at}: label must not be empty`);
+    }
+
+    const params = record.params;
+    if (!params || typeof params !== 'object' || Array.isArray(params)) {
+      problems.push(`${where}: ${at}: params must be an object`);
+      return;
+    }
+
+    const entries = Object.entries(params as Record<string, unknown>);
+    if (entries.length === 0) {
+      problems.push(`${where}: ${at}: params must contain at least one value`);
+    }
+
+    for (const [controlId, value] of entries) {
+      const control = controlById.get(controlId);
+      if (!control) {
+        problems.push(`${where}: ${at}: unknown control "${controlId}"`);
+        continue;
+      }
+
+      switch (control.kind) {
+        case 'range': {
+          if (typeof value !== 'number' || !Number.isFinite(value)) {
+            problems.push(`${where}: ${at}: control "${controlId}" value must be a finite number`);
+          } else if (
+            Number.isFinite(control.min) &&
+            Number.isFinite(control.max) &&
+            (value < control.min || value > control.max)
+          ) {
+            problems.push(
+              `${where}: ${at}: control "${controlId}" value ${value} is outside ${control.min} to ${control.max}`,
+            );
+          }
+          break;
+        }
+        case 'choice': {
+          const options = Array.isArray(control.options) ? control.options : [];
+          const values = new Set(
+            options
+              .filter((option) => option && typeof option.value === 'string')
+              .map((option) => option.value),
+          );
+          if (typeof value !== 'string' || !values.has(value)) {
+            problems.push(
+              `${where}: ${at}: control "${controlId}" value ${describeValue(value)} is not one of the options`,
+            );
+          }
+          break;
+        }
+        case 'toggle': {
+          if (typeof value !== 'boolean') {
+            problems.push(`${where}: ${at}: control "${controlId}" value must be true or false`);
+          }
+          break;
+        }
+        default:
+          break;
+      }
+    }
+  });
 
   return problems;
 }
