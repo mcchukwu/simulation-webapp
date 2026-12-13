@@ -42,7 +42,7 @@ export function FocusSection() {
       description="A visible 3 px ring in the focus colour. It appears for keyboard use and never relies on colour alone. Tab through this page to see it on every control."
     >
       <div className="flex flex-wrap items-center gap-4">
-        <Button className="border-ring ring-3 ring-ring/50">Focused control</Button>
+        <Button className="border-ring ring-3 ring-ring">Focused control</Button>
         <p className="max-w-[70ch] text-sm text-muted-foreground">
           Sample ring shown without clicking.
         </p>

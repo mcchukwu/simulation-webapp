@@ -110,12 +110,36 @@ describe('text contrast', () => {
   }
 });
 
+describe('non-text contrast', () => {
+  const pairs = [
+    ['focus', 'bg'],
+    ['focus', 'surface'],
+    ['focus', 'glass'],
+  ] as const;
+
+  for (const theme of ['dark', 'light'] as const) {
+    it.each(pairs)(`%s against %s meets 3:1 in the ${theme} theme`, (foreground, background) => {
+      const foregroundValue = themes[theme].get(foreground);
+      const backgroundValue = themes[theme].get(background);
+      expect(foregroundValue).toBeDefined();
+      expect(backgroundValue).toBeDefined();
+      expect(contrast(foregroundValue!, backgroundValue!)).toBeGreaterThanOrEqual(3);
+    });
+  }
+});
+
 describe('colour sources', () => {
   it('scans the source tree', () => {
     const files = checked.map(([path]) => path.split('/').pop());
     expect(files).toEqual(
       expect.arrayContaining(['main.tsx', 'Layout.tsx', 'button.tsx', 'Styleguide.tsx']),
     );
+  });
+
+  it('keeps the focus ring at full opacity', () => {
+    const faded = checked.filter(([, source]) => /(?:ring|outline)-ring\/\d/.test(source));
+    expect(faded.map(([path]) => path)).toEqual([]);
+    expect(indexCss).not.toMatch(/outline-ring\/\d/);
   });
 
   it('rejects the cases the earlier test missed', () => {
