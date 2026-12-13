@@ -18,3 +18,8 @@ export const COLOUR_TOKENS = [
   'glow-warm',
   'shadow',
 ] as const;
+
+/** Roles a category accent may use; each one reads as a tone, not a surface. */
+export const COLOUR_TONES = ['accent', 'success', 'warning', 'danger', 'info'] as const;
+
+export type ToneToken = (typeof COLOUR_TONES)[number];

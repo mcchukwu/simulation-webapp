@@ -29,9 +29,13 @@ export type ControlSpec =
       default: boolean;
     };
 
-export type AmbientProfile = 'space' | 'water' | 'wind' | 'electric' | 'swarm' | 'none';
+export const AMBIENT_PROFILES = ['space', 'water', 'wind', 'electric', 'swarm', 'none'] as const;
 
-export type Difficulty = 'beginner' | 'intermediate' | 'advanced';
+export type AmbientProfile = (typeof AMBIENT_PROFILES)[number];
+
+export const DIFFICULTIES = ['beginner', 'intermediate', 'advanced'] as const;
+
+export type Difficulty = (typeof DIFFICULTIES)[number];
 
 export interface SimMeta {
   slug: string;

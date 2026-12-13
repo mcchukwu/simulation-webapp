@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import indexCss from '../index.css?raw';
-import { COLOUR_TOKENS } from './colours';
+import { COLOUR_TOKENS, COLOUR_TONES } from './colours';
 
 /** Every colour lives in src/index.css; this test keeps it that way. */
 const sources = import.meta.glob('../**/*.{css,ts,tsx}', {
@@ -131,6 +131,12 @@ describe('colour roles', () => {
   it.each(COLOUR_TOKENS)('--%s is defined in both themes', (role) => {
     expect(themes.dark.get(role), `dark --${role}`).toMatch(/^#[0-9a-f]{6}$/);
     expect(themes.light.get(role), `light --${role}`).toMatch(/^#[0-9a-f]{6}$/);
+  });
+});
+
+describe('colour tones', () => {
+  it('are all colour roles', () => {
+    expect(COLOUR_TONES.filter((tone) => !COLOUR_TOKENS.includes(tone))).toEqual([]);
   });
 });
 
