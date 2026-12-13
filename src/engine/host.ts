@@ -12,9 +12,16 @@ import { makeRng } from './rng';
 import type { ColorScheme } from './contract';
 import { viewOffsetFor, type ViewInsets } from './viewInsets';
 
+export interface AudioIntensity {
+  /** Receives instance.energy(), clamped to 0..1, every few rendered frames. */
+  setIntensity(value: number): void;
+}
+
 export interface HostOptions {
   /** Seed for the context random function and the default reset. Defaults to 1. */
   seed?: number;
+  /** Ambient sound sink. Only simulations with energy() feed it. */
+  audio?: AudioIntensity;
   /** Start paused even without a reduced motion preference. */
   paused?: boolean;
   /** Accessible name for the focusable canvas. */
@@ -103,6 +110,7 @@ export async function mount(
   let accumulator = 0;
   let viewInsets: ViewInsets = { top: 0, right: 0, bottom: 0, left: 0 };
   let theme: ColorScheme = options.theme ?? 'dark';
+  let energyFrames = 0;
 
   function ratioForTier(tier: QualityTier): number {
     return effectiveRatioFor(tier, width, height, window.devicePixelRatio || 1);
@@ -222,6 +230,17 @@ export async function mount(
     accumulator = result.acc;
     for (let step = 0; step < result.steps; step += 1) {
       active.update(fixedStep);
+    }
+
+    energyFrames += 1;
+    if (energyFrames >= 15) {
+      energyFrames = 0;
+      if (options.audio && active.energy) {
+        const value = active.energy();
+        if (Number.isFinite(value)) {
+          options.audio.setIntensity(Math.min(1, Math.max(0, value)));
+        }
+      }
     }
 
     renderer.render(scene, camera);

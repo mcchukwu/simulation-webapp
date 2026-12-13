@@ -117,7 +117,8 @@ for (const viewport of [
       expect(await page.getByRole('button', { name: 'Parameters', exact: true }).count()).toBe(0);
     } else {
       const gutter = viewport.width >= 640 ? 24 : 16;
-      const tray = await page.locator('[data-slot="mobile-controls"]').boundingBox();
+      const trayLocator = page.locator('[data-slot="mobile-controls"]');
+      const tray = await trayLocator.boundingBox();
       const parameters = await page
         .getByRole('button', { name: 'Parameters', exact: true })
         .boundingBox();
@@ -125,6 +126,28 @@ for (const viewport of [
       if (!tray || !parameters || !info) {
         throw new Error('phone tray, parameters or info not found');
       }
+
+      const sound = trayLocator.getByRole('button', { name: 'Mute sound' });
+      if (viewport.width < 640) {
+        await expect(sound).toBeVisible();
+        const box = await sound.boundingBox();
+        if (!box) throw new Error('phone sound box not found');
+        expect(box.width).toBeGreaterThanOrEqual(44);
+        expect(box.height).toBeGreaterThanOrEqual(44);
+        await expect(
+          page.locator('[data-slot="hud-top"]').getByRole('button', { name: 'Mute sound' }),
+        ).toBeHidden();
+      } else {
+        await expect(sound).toBeHidden();
+        await expect(
+          page.locator('[data-slot="hud-top"]').getByRole('button', { name: 'Mute sound' }),
+        ).toBeVisible();
+      }
+
+      const overflow = await trayLocator.evaluate(
+        (element) => element.scrollWidth - element.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
 
       expect(tray.x).toBeGreaterThanOrEqual(gutter);
       expect(tray.x + tray.width).toBeLessThanOrEqual(viewport.width - gutter);

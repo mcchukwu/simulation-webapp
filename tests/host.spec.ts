@@ -145,3 +145,36 @@ test('reports playback and the starting tier', async ({ page }) => {
   const resumed = await page.evaluate(() => (window as unknown as ProbeWindow).__probeSnapshot());
   expect(resumed.playback).toEqual([true, false, true]);
 });
+
+test('feeds clamped energy to the audio sink', async ({ page }) => {
+  const initial = await mountProbe(page, '0');
+  await page.waitForFunction(() => {
+    const probe = window as unknown as ProbeWindow;
+    return probe.__probeSnapshot().intensities.length > 0;
+  });
+
+  const first = await page.evaluate(() => (window as unknown as ProbeWindow).__probeSnapshot());
+  expect(first.intensities.at(-1)).toBeCloseTo(0.5, 2);
+  expect(first.intensities.length).toBeGreaterThanOrEqual(initial.intensities.length);
+
+  await page.evaluate(() => (window as unknown as ProbeWindow).__probeEnergy(2));
+  await page.waitForFunction(
+    () => (window as unknown as ProbeWindow).__probeSnapshot().intensities.at(-1) === 1,
+  );
+
+  await page.evaluate(() => (window as unknown as ProbeWindow).__probeEnergy(-1));
+  await page.waitForFunction(
+    () => (window as unknown as ProbeWindow).__probeSnapshot().intensities.at(-1) === 0,
+  );
+
+  const beforeNaN = await page.evaluate(
+    () => (window as unknown as ProbeWindow).__probeSnapshot().intensities.length,
+  );
+  await page.evaluate(() => (window as unknown as ProbeWindow).__probeEnergy(Number.NaN));
+  await page.waitForTimeout(400);
+
+  const afterNaN = await page.evaluate(
+    () => (window as unknown as ProbeWindow).__probeSnapshot().intensities.length,
+  );
+  expect(afterNaN).toBe(beforeNaN);
+});

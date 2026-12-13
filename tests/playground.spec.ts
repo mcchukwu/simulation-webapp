@@ -24,7 +24,9 @@ test('mounts the full playground HUD', async ({ page }) => {
       await expect(key).toBeEnabled();
     }
   }
-  await expect(page.getByRole('button', { name: 'Sound, coming soon' })).toBeDisabled();
+  const sound = page.getByRole('button', { name: 'Mute sound' });
+  await expect(sound).toBeEnabled();
+  await expect(sound).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('[data-slot="site-header"]')).toHaveCount(0);
   await expect(page.locator('footer')).toHaveCount(0);
   await expect(page.locator('[data-slot="hud-top"]')).toBeVisible();

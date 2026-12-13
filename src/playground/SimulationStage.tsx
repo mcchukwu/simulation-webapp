@@ -6,6 +6,8 @@ import { cn } from '@/lib/utils';
 import { SITE_NAME } from '../app/site';
 import { categoryNeighbours } from '../content/registry';
 import type { SimulationEntry } from '../content/types';
+import { soundBus } from '../engine/audio/bus';
+import { toggleMute } from '../engine/audio/mute';
 import { useTheme } from '../theme/useTheme';
 import { useMediaQuery } from '../ui/useMediaQuery';
 import { usePrefersReducedMotion } from '../ui/usePrefersReducedMotion';
@@ -30,7 +32,7 @@ export function SimulationStage({ entry }: { entry: SimulationEntry }) {
     applyPreset,
     togglePlay,
     reset,
-  } = useSimulationHost(entry, theme);
+  } = useSimulationHost(entry, theme, soundBus);
   const isDesktop = useMediaQuery('(min-width: 1100px)');
   const reducedMotion = usePrefersReducedMotion();
   const [infoOpen, setInfoOpen] = useState(false);
@@ -65,6 +67,11 @@ export function SimulationStage({ entry }: { entry: SimulationEntry }) {
   }, [handle, insets]);
 
   useEffect(() => {
+    soundBus.setProfile(entry.ambient ?? 'none');
+    return () => soundBus.stopAmbient();
+  }, [entry.ambient]);
+
+  useEffect(() => {
     const previousTitle = document.title;
     document.title = `${entry.meta.title} | ${SITE_NAME}`;
     return () => {
@@ -72,13 +79,23 @@ export function SimulationStage({ entry }: { entry: SimulationEntry }) {
     };
   }, [entry.meta.title]);
 
+  function togglePlayWithSound() {
+    soundBus.play('tap');
+    togglePlay();
+  }
+
+  function resetWithSound() {
+    soundBus.play('reset');
+    reset();
+  }
+
   function onStageAction(action: StageAction) {
     switch (action) {
       case 'toggle-play':
-        togglePlay();
+        togglePlayWithSound();
         break;
       case 'reset':
-        reset();
+        resetWithSound();
         break;
       case 'info':
         setInfoOpen(true);
@@ -87,7 +104,7 @@ export function SimulationStage({ entry }: { entry: SimulationEntry }) {
         hud.toggle();
         break;
       case 'mute':
-        // The audio engine and the shared mute preference arrive in the next step.
+        toggleMute();
         break;
     }
   }
@@ -120,11 +137,14 @@ export function SimulationStage({ entry }: { entry: SimulationEntry }) {
         playing={playing}
         params={params}
         onParamChange={setParam}
-        onTogglePlay={togglePlay}
-        onReset={reset}
+        onTogglePlay={togglePlayWithSound}
+        onReset={resetWithSound}
         presetsOpen={presetsOpen}
         onPresetsOpenChange={setPresetsOpen}
-        onApplyPreset={applyPreset}
+        onApplyPreset={(preset) => {
+          soundBus.play('tap');
+          applyPreset(preset);
+        }}
         infoOpen={infoOpen}
         onInfoOpenChange={setInfoOpen}
         mobileSheetOpen={mobileSheetOpen}

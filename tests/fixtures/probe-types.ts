@@ -39,6 +39,7 @@ export interface ProbeSnapshot {
   view: ViewSnapshot | null;
   playback: boolean[];
   tiers: string[];
+  intensities: number[];
   resizes: ResizeCall[];
 }
 
@@ -49,4 +50,5 @@ export interface ProbeWindow extends Window {
   __probeSetInsets: (insets: ProbeInsets) => void;
   __probePause: () => void;
   __probeStart: () => void;
+  __probeEnergy: (value: number) => void;
 }

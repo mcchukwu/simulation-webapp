@@ -1,6 +1,6 @@
 # Architecture
 
-This document explains how the app fits together, why the simulation page is laid out as it is, and the limits a new simulation must respect. The app shell, content pipeline, engine and stage HUD are in place. Sound is still being built; where it appears below, this document describes the agreed design.
+This document explains how the app fits together, why the simulation page is laid out as it is, and the limits a new simulation must respect. The app shell, content pipeline, engine, stage HUD and synthesized sound are in place.
 
 - App shell: React, Tailwind CSS v4 and shadcn/ui. Routes, pages, site header, stage chrome, footer, style guide.
 - Engine: plain three.js. Renderer, render loop, quality governor, camera, input, sound. It loads only when a 3D view mounts.
@@ -16,7 +16,7 @@ The stage is `100dvh`. `dvh` follows phone browser bars; `vh` does not, and the 
 
 HUD, all glass and all from the page theme:
 
-- One flat stage bar, attached to the top edge: a back key to the category, the category crumb and title, a one-line summary on very wide screens, then the disabled sound placeholder and theme, quality, fullscreen and info on the right. It is a page bar, not a floating card. The sound key appears from 640 px up until the audio engine lands; below that it would clip the title at 320 px. Fullscreen appears from 640 px up too: iOS Safari does not expose element fullscreen, and the stage already fills the phone viewport.
+- One flat stage bar, attached to the top edge: a back key to the category, the category crumb and title, a one-line summary on very wide screens, then the sound control and theme, quality, fullscreen and info on the right. It is a page bar, not a floating card. The sound key appears from 640 px up; below that it would clip the title at 320 px. Fullscreen appears from 640 px up too: iOS Safari does not expose element fullscreen, and the stage already fills the phone viewport.
 - Previous and next simulation keys, one at each top corner below the bar, outside every card. They are category-scoped; the neighbour title replaces the short label on hover or focus. They become compact icon keys on small screens, keep a 44 px target, and stay disabled when the category has no other simulation, with no hover fill.
 - Parameter dock, right, max 320 px, collapsible, built from the simulation's control specs. It starts below the edge keys. A simulation never writes HUD code. Below 1100 px the dock is replaced by the phone tray and its parameter sheet.
 - Transport bar, bottom centre on desktop: play and pause, reset, presets.
@@ -137,17 +137,17 @@ interface SimInstance {
 
 `SimContext` gives the scene, camera, renderer, a seeded random function, the current quality tier, the page theme and the canvas size. A simulation never creates a renderer or canvas and never reads the clock. Reading design tokens in `create()` and in `setTheme()` with `getComputedStyle` is the only DOM touch allowed; do not query the DOM in `update`, `pointer` or `resize`. `setTheme()` is how a scene follows the light and dark switch without a reload. Time arrives as fixed steps with seeded randomness, so tests and screenshots are repeatable. `dispose()` releases geometries, materials and textures; the engine does not guess.
 
-`energy()` is optional. When present, the engine will read it every few frames and map it to ambient intensity: a faster simulation sounds busier.
+`energy()` is optional. When present, the engine reads it every few frames while the scene runs and maps it to ambient intensity: a faster simulation sounds busier.
 
 ## Sound
 
-Sound is synthesized, not downloaded. One `AudioContext` is created on the first user gesture, because browsers block audio before one.
+Sound is synthesized, not downloaded, so there are no audio files to license. One `AudioContext` is shared by the whole app and is created inside the first user gesture that asks for sound, because browsers block audio before one.
 
-A category declares an ambient profile: space, water, wind, electric, swarm or none. Each is built from filtered noise, slow low-frequency modulation and a few oscillators. Space is a low drone, water is band-passed noise with a slow swell, electric is a hum with crackle.
+A simulation declares an ambient profile: space, water, wind, electric, swarm or none. Each is built from filtered noise, slow low-frequency modulation and a few oscillators. Space is a low drone, water is band-passed noise with a slow swell, electric is a hum plus crackle. The stage sets the profile when the simulation mounts; the first gesture on the stage starts it, and leaving the stage fades it out. The context stays alive for the next simulation.
 
-The engine maps `energy()` to filter cutoff and volume with smooth ramps. Ambient is on by default at about minus 24 dB, with a visible mute button; the choice is remembered.
+The engine maps `energy()` to filter cutoff and level with smooth ramps. Ambient is on by default at about minus 24 dB, with the same mute control in the site header, stage bar and phone tray. The choice is stored, and the same store drives the M key.
 
-Interaction sounds (tap, toggle, reset) are small parameter objects rendered to samples by a pure function, so tests check duration, peak level, clicks and loudness without a browser. Third-party audio must be CC0 or CC-BY and is listed in `ATTRIBUTION.md`.
+Interaction sounds (tap, toggle, reset) are small parameter objects rendered to samples by a pure function, so tests check duration, peak level, silent ends, DC offset and loudness without a browser. They play through a separate effect gain. Everything here is generated; third-party audio, if it is ever added, must be CC0 or CC-BY and listed in `ATTRIBUTION.md`.
 
 ## Deliberately left out
 

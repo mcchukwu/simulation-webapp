@@ -4,7 +4,7 @@ You add one folder. You do not edit any shared file: the registry finds your sim
 
 ## What is wired today
 
-The registry and the validation tests discover the folder as soon as it exists, and `/sim/<slug>` mounts the scene on the full stage. The parameter dock, presets, keyboard support and the info dialog are wired; sound arrives in a later step, so `energy()` is not read yet.
+The registry and the validation tests discover the folder as soon as it exists, and `/sim/<slug>` mounts the scene on the full stage. The parameter dock, presets, keyboard support, ambient sound and the info dialog are wired.
 
 ## 1. Pick a category
 
@@ -111,7 +111,7 @@ Write the info text in `meta.about`, `meta.howToPlay` and `meta.assumptions`: wh
 
 ## 6. Sound
 
-Pick an ambient profile in `meta.ts`: `space`, `water`, `wind`, `electric`, `swarm` or `none`. When sound is wired, a simulation that reports `energy()` between 0 and 1 will sound busier as that value rises. Do not add audio files unless they are CC0 or CC-BY and listed in `ATTRIBUTION.md`.
+Pick an ambient profile in `meta.ts`: `space`, `water`, `wind`, `electric`, `swarm` or `none`. The stage starts that profile after the visitor's first gesture and maps `energy()` (0 to 1) to a brighter, fuller sound as it rises. Do not add audio files unless they are CC0 or CC-BY and listed in `ATTRIBUTION.md`.
 
 ## 7. Check and open the pull request
 

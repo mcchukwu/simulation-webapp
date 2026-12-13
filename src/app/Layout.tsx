@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import { useTheme } from '../theme/useTheme';
 import { PAGE_COLUMN } from './pageColumn';
 import { REPOSITORY_URL, SITE_NAME } from './site';
-import { SoundKey } from './SoundKey';
+import { SoundControl } from './SoundControl';
 import { useHeaderHeight } from './useHeaderHeight';
 
 /** The simulation route owns the viewport: no site header, no footer, no page gutters. */
@@ -52,7 +52,7 @@ export function Layout() {
             </nav>
 
             <div className="flex items-center gap-1">
-              <SoundKey />
+              <SoundControl />
               <Button
                 type="button"
                 variant="ghost"

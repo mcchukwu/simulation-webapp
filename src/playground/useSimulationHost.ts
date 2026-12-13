@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ParamValue, Preset } from '../engine/contract';
 import type { ColorScheme } from '../engine/contract';
-import type { SimHostHandle } from '../engine/host';
+import type { AudioIntensity, SimHostHandle } from '../engine/host';
 import { QUALITY_TIERS, type QualityTier } from '../engine/quality';
 import type { SimulationEntry } from '../content/types';
 import { initialParams, withPreset } from './controls';
@@ -9,9 +9,14 @@ import { initialParams, withPreset } from './controls';
 export type SimulationStatus = 'loading' | 'ready' | 'failed';
 
 /** Mounts a simulation into its container and owns the values the HUD edits. */
-export function useSimulationHost(entry: SimulationEntry, theme: ColorScheme) {
+export function useSimulationHost(
+  entry: SimulationEntry,
+  theme: ColorScheme,
+  audio?: AudioIntensity,
+) {
   const containerRef = useRef<HTMLDivElement>(null);
   const themeRef = useRef(theme);
+  const audioRef = useRef(audio);
   const [status, setStatus] = useState<SimulationStatus>('loading');
   const [handle, setHandle] = useState<SimHostHandle | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -23,6 +28,10 @@ export function useSimulationHost(entry: SimulationEntry, theme: ColorScheme) {
   useEffect(() => {
     themeRef.current = theme;
   }, [theme]);
+
+  useEffect(() => {
+    audioRef.current = audio;
+  }, [audio]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -43,6 +52,7 @@ export function useSimulationHost(entry: SimulationEntry, theme: ColorScheme) {
         const next = await host.mount(target, definition, {
           canvasLabel: entry.meta.title,
           theme: themeRef.current,
+          audio: audioRef.current,
           onTierChange: (value) => {
             if (!disposed) setTier(value);
           },

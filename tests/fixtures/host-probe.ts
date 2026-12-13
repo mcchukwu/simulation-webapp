@@ -27,6 +27,9 @@ const definition: SimulationDefinition = {
       resize(width, height) {
         resizes.push({ width, height, cameraAspect: ctx.camera.aspect });
       },
+      energy() {
+        return energyValue;
+      },
       dispose() {},
     };
   },
@@ -38,6 +41,8 @@ let currentHandle: SimHostHandle | null = null;
 let resizes: ResizeCall[] = [];
 let playback: boolean[] = [];
 let tiers: string[] = [];
+let intensities: number[] = [];
+let energyValue = 0.5;
 
 function viewSnapshot(): ViewSnapshot | null {
   if (!currentContext || !currentContext.camera.view || !currentContext.camera.view.enabled) {
@@ -74,6 +79,7 @@ function snapshot(): ProbeSnapshot {
     view: viewSnapshot(),
     playback: [...playback],
     tiers: [...tiers],
+    intensities: [...intensities],
     resizes: resizes.map((call) => ({ ...call })),
   };
 }
@@ -97,9 +103,14 @@ probeWindow.__probeHost = async ({ width, height, padding }) => {
   resizes = [];
   playback = [];
   tiers = [];
+  intensities = [];
+  energyValue = 0.5;
 
   currentHandle = await mount(stage, definition, {
     canvasLabel: 'Probe scene',
+    audio: {
+      setIntensity: (value) => intensities.push(value),
+    },
     onPlaybackChange: (playing) => playback.push(playing),
     onTierChange: (tier) => tiers.push(tier.id),
   });
@@ -125,4 +136,8 @@ probeWindow.__probePause = () => {
 
 probeWindow.__probeStart = () => {
   currentHandle?.start();
+};
+
+probeWindow.__probeEnergy = (value: number) => {
+  energyValue = value;
 };

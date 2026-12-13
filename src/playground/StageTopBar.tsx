@@ -2,7 +2,7 @@ import type { Ref } from 'react';
 import { Link } from 'react-router';
 import { ArrowLeft, Moon, Sun } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { SoundKey } from '../app/SoundKey';
+import { SoundControl } from '../app/SoundControl';
 import type { QualityTier } from '../engine/quality';
 import { useTheme } from '../theme/useTheme';
 import { HudTitle } from './HudTitle';
@@ -66,7 +66,7 @@ export function StageTopBar({
         ) : null}
 
         <div className="ml-auto flex shrink-0 items-center gap-1">
-          <SoundKey className="hidden sm:inline-flex" />
+          <SoundControl className="hidden sm:inline-flex" />
           <Button
             type="button"
             variant="ghost"

@@ -13,6 +13,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { SoundControl } from '../app/SoundControl';
 import type { ControlSpec, ParamValue } from '../engine/contract';
 import type { QualityTier } from '../engine/quality';
 import { ParameterDock } from './ParameterDock';
@@ -75,6 +76,8 @@ export function MobileControls({
               <span className="hidden min-[360px]:inline">Parameters</span>
             </Button>
           </SheetTrigger>
+
+          <SoundControl className="sm:hidden" />
         </div>
       </TooltipProvider>
 

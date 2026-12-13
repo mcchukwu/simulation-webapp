@@ -4,7 +4,7 @@ Thanks for wanting to help. This project is a free library of interactive 3D sim
 
 ## Status
 
-The catalogue, registry, validation and scaffold are in place. The simulation stage, its controls and ambient sound are still being built: today `/sim/<slug>` shows a placeholder, `create()` is not called, and `energy()` does nothing. The quality bar below is the contract your simulation must meet when the stage lands.
+The catalogue, registry, validation, scaffold and full stage are in place. `/sim/<slug>` mounts the simulation with its dock, presets, keyboard support and ambient sound. The quality bar below is the contract your simulation must meet.
 
 ## What we would love
 
