@@ -23,22 +23,64 @@ const forbidden = [
     pattern:
       /\b(?:bg|text|border|ring|fill|stroke|from|via|to|shadow|outline|decoration|divide|accent|caret|placeholder)-(?:white|black|slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)(?:\/\d+)?\b/,
   },
-  {
-    label: 'named arbitrary colour',
-    pattern:
-      /(?:bg|text|border|ring|fill|stroke|from|via|to|shadow|outline|decoration|divide|accent|caret|placeholder)-\[(?!(?:var\(|color-mix|currentColor|transparent|inherit|none))[a-z]+\]/i,
-  },
-  {
-    label: 'arbitrary colour class',
-    pattern:
-      /(?:bg|text|border|ring|fill|stroke|from|via|to|shadow|outline|decoration|divide|accent|caret|placeholder)-\[[^\]]*(?:#[0-9a-f]{3,8}|rgba?\(|hsla?\(|oklch\(\s*[\d.])/i,
-  },
-  {
-    label: 'literal inline style',
-    pattern:
-      /\b(?:color|background|backgroundColor|borderColor|fill|stroke)\s*:\s*['"`](?![^'"`]*(?:var\(|color-mix|currentColor|transparent|inherit|none))[^'"`]+['"`]/i,
-  },
 ];
+
+/** CSS named colours. Color keywords such as transparent are not raw values. */
+const CSS_COLOUR_NAMES = new Set(
+  `aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue
+  blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk
+  crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki
+  darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen
+  darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue
+  dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite
+  gold goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki
+  lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan
+  lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen
+  lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen
+  magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen
+  mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream
+  mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid
+  palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum
+  powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown
+  seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen
+  steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow
+  yellowgreen`
+    .trim()
+    .split(/\s+/),
+);
+
+const COLOUR_FUNCTION = /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(/i;
+
+/**
+ * Tokens and color-mix over tokens are the only allowed colour syntax. A named
+ * colour or a colour function with raw arguments is a raw value, including when
+ * it hides inside an arbitrary class or an inline style.
+ */
+function hasRawColour(value: string): boolean {
+  const withoutTokens = value.replace(/var\(--[\w-]+\)/g, '');
+  if (COLOUR_FUNCTION.test(withoutTokens)) {
+    return true;
+  }
+  return (withoutTokens.match(/[a-z]+/gi) ?? []).some((word) =>
+    CSS_COLOUR_NAMES.has(word.toLowerCase()),
+  );
+}
+
+function rawColour(source: string): string | null {
+  const values = [
+    ...[...source.matchAll(/-\[([^\]]*)\]/g)].map((match) => match[1]),
+    ...[...source.matchAll(/style=\{\{([\s\S]*?)\}\}/g)].flatMap((block) =>
+      [...block[1].matchAll(/'([^']*)'|"([^"]*)"|`([^`]*)`/g)].map(
+        (match) => match[1] ?? match[2] ?? match[3] ?? '',
+      ),
+    ),
+  ];
+  return values.find(hasRawColour) ?? null;
+}
+
+function isForbidden(source: string): boolean {
+  return forbidden.some(({ pattern }) => pattern.test(source)) || rawColour(source) !== null;
+}
 
 function readBlock(source: string, selector: string): string {
   const start = source.indexOf(`${selector} {`);
@@ -143,12 +185,24 @@ describe('colour sources', () => {
   });
 
   it('rejects the cases the earlier test missed', () => {
-    const samples = ['className="bg-[red]"', "style={{ color: 'red' }}"];
-    for (const sample of samples) {
-      expect(
-        forbidden.some(({ pattern }) => pattern.test(sample)),
-        `no rule matched ${sample}`,
-      ).toBe(true);
+    const rejected = [
+      'className="bg-[red]"',
+      "style={{ color: 'red' }}",
+      'className="bg-[color-mix(in_oklch,red,blue)]"',
+      "style={{ boxShadow: '0 0 12px red' }}",
+    ];
+    for (const sample of rejected) {
+      expect(isForbidden(sample), `no rule matched ${sample}`).toBe(true);
+    }
+
+    const allowed = [
+      'className="bg-[color-mix(in_oklch,var(--glass),var(--text)_5%)]"',
+      'className="shadow-[0_0_12px_var(--accent)]"',
+      "style={{ background: 'var(--text)' }}",
+      "style={{ background: 'color-mix(in srgb, var(--border) 50%, transparent)' }}",
+    ];
+    for (const sample of allowed) {
+      expect(isForbidden(sample), `rejected ${sample}`).toBe(false);
     }
   });
 
@@ -159,6 +213,10 @@ describe('colour sources', () => {
         if (pattern.test(source)) {
           offenders.push(`${path} contains a raw ${label}`);
         }
+      }
+      const raw = rawColour(source);
+      if (raw !== null) {
+        offenders.push(`${path} contains the raw colour "${raw}"`);
       }
     }
     expect(offenders).toEqual([]);
