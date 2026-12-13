@@ -11,6 +11,7 @@ import { toggleMute } from '../engine/audio/mute';
 import { useTheme } from '../theme/useTheme';
 import { useMediaQuery } from '../ui/useMediaQuery';
 import { usePrefersReducedMotion } from '../ui/usePrefersReducedMotion';
+import { ambientAction } from './ambient';
 import { StageHud } from './StageHud';
 import { useFullscreen } from './useFullscreen';
 import { useHudVisibility } from './useHudVisibility';
@@ -67,9 +68,13 @@ export function SimulationStage({ entry }: { entry: SimulationEntry }) {
   }, [handle, insets]);
 
   useEffect(() => {
-    soundBus.setProfile(entry.ambient ?? 'none');
+    if (ambientAction(entry.ambient, status === 'ready', playing) === 'start') {
+      soundBus.setProfile(entry.ambient ?? 'none');
+    } else {
+      soundBus.stopAmbient();
+    }
     return () => soundBus.stopAmbient();
-  }, [entry.ambient]);
+  }, [entry.ambient, status, playing]);
 
   useEffect(() => {
     const previousTitle = document.title;
