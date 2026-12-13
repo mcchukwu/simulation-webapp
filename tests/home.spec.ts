@@ -68,6 +68,16 @@ test.describe('home hero', () => {
     await expect(hero.locator('canvas')).toBeVisible();
   });
 
+  test('keeps a copyright line and every social link in the footer', async ({ page }) => {
+    await page.goto('/');
+    const footer = page.locator('footer');
+    await expect(footer.getByText('MIT licensed. Built in the open.')).toBeVisible();
+    await expect(footer.getByRole('navigation', { name: 'Social' })).toBeVisible();
+    for (const name of ['GitHub', 'X', 'YouTube', 'Facebook', 'Instagram', 'TikTok']) {
+      await expect(footer.getByRole('link', { name })).toBeVisible();
+    }
+  });
+
   for (const viewport of [
     { width: 390, height: 844 },
     { width: 1280, height: 800 },

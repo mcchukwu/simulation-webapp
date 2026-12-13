@@ -2,14 +2,15 @@ import { useRef } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
 import { Moon, Sun, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { navItemClass, textLinkClass, TextLink } from '@/components/ui/nav';
+import { navItemClass } from '@/components/ui/nav';
 import { cn } from '@/lib/utils';
 import { useTheme } from '../theme/useTheme';
 import { BottomNav } from './BottomNav';
 import { navigationSection } from './navigation';
 import { PAGE_COLUMN } from './pageColumn';
-import { REPOSITORY_URL, SITE_NAME } from './site';
+import { SITE_NAME, SOCIAL_LINKS } from './site';
 import { SoundControl } from './SoundControl';
+import { SocialIcon } from './SocialIcon';
 import { useHeaderHeight } from './useHeaderHeight';
 
 /** The simulation route owns the viewport: no site header, no footer, no page gutters. */
@@ -111,20 +112,19 @@ export function Layout() {
 
       {!stage ? (
         <footer className="border-t border-border/70 bg-surface">
-          <div className="page-gutter mx-auto flex w-full max-w-[var(--content-width)] flex-wrap items-center gap-x-6 gap-y-3 pt-6 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:pb-6">
-            <p className="max-w-[36ch] text-sm text-muted-foreground">
-              A free, open source library of interactive 3D simulations with a game-like feel.
+          <div className="page-gutter mx-auto flex w-full max-w-[var(--content-width)] flex-col gap-3 pt-6 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:flex-row md:items-center md:pb-6">
+            <p className="text-sm text-muted-foreground">
+              © 2026 {SITE_NAME}. MIT licensed. Built in the open.
             </p>
-            <nav className="ml-auto flex flex-wrap gap-x-5 max-sm:ml-0" aria-label="Footer">
-              <TextLink to="/explore">Explore</TextLink>
-              <TextLink to="/styleguide">Style guide</TextLink>
-              <a className={textLinkClass} href={REPOSITORY_URL}>
-                GitHub
-              </a>
+            <nav className="flex flex-wrap items-center gap-1 md:ml-auto" aria-label="Social">
+              {SOCIAL_LINKS.map(({ name, url }) => (
+                <Button key={name} asChild variant="ghost" size="icon" aria-label={name}>
+                  <a href={url} target="_blank" rel="noreferrer">
+                    <SocialIcon name={name} className="size-5" />
+                  </a>
+                </Button>
+              ))}
             </nav>
-            <p className="basis-full text-xs text-muted-foreground">
-              MIT licensed. Built in the open.
-            </p>
           </div>
         </footer>
       ) : null}
