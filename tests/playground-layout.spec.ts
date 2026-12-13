@@ -58,6 +58,7 @@ for (const viewport of [
   { width: 1280, height: 800 },
   { width: 768, height: 800 },
   { width: 390, height: 844 },
+  { width: 320, height: 640 },
 ]) {
   test(`keeps the stage chrome apart at ${viewport.width}x${viewport.height}`, async ({ page }) => {
     await page.setViewportSize(viewport);
@@ -78,6 +79,11 @@ for (const viewport of [
     if (!top || !back || !title || !transport || !previous || !next) {
       throw new Error('stage chrome boxes not found');
     }
+
+    const clipped = await page
+      .getByRole('heading', { name: 'Lorenz attractor' })
+      .evaluate((element) => element.scrollWidth > element.clientWidth);
+    expect(clipped).toBe(false);
 
     expect(back.x + back.width).toBeLessThan(title.x);
     expect(title.y).toBeGreaterThanOrEqual(top.y);

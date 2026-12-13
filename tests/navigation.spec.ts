@@ -26,7 +26,7 @@ test('shares the same navigation pieces in the style guide', async ({ page }) =>
 test('shows both edge key states in the style guide', async ({ page }) => {
   await page.goto('/styleguide');
   await expect(page.getByRole('button', { name: 'Previous simulation' })).toBeDisabled();
-  await expect(
-    page.getByRole('button', { name: 'Next simulation: Wave Function Collapse' }),
-  ).toBeVisible();
+  const next = page.getByRole('button', { name: 'Next simulation: Wave Function Collapse' });
+  await expect(next).toBeVisible();
+  await expect(next).toBeEnabled();
 });

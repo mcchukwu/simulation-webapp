@@ -1,12 +1,13 @@
 import { useRef } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
-import { Moon, Sun, Volume2 } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { NavItem, textLinkClass, TextLink } from '@/components/ui/nav';
 import { cn } from '@/lib/utils';
 import { useTheme } from '../theme/useTheme';
 import { PAGE_COLUMN } from './pageColumn';
 import { REPOSITORY_URL, SITE_NAME } from './site';
+import { SoundKey } from './SoundKey';
 import { useHeaderHeight } from './useHeaderHeight';
 
 /** The simulation route owns the viewport: no site header, no footer, no page gutters. */
@@ -51,16 +52,7 @@ export function Layout() {
             </nav>
 
             <div className="flex items-center gap-1">
-              {/* The sound engine arrives in a later step. The control stays visible but disabled. */}
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                aria-label="Sound, coming soon"
-                disabled
-              >
-                <Volume2 className="size-5" />
-              </Button>
+              <SoundKey />
               <Button
                 type="button"
                 variant="ghost"

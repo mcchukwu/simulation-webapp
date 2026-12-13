@@ -16,7 +16,7 @@ The stage is `100dvh`. `dvh` follows phone browser bars; `vh` does not, and the 
 
 HUD, all glass and all from the page theme:
 
-- One flat stage bar, attached to the top edge: a back key to the category, the category crumb and title, a one-line summary on very wide screens, then the disabled sound placeholder, theme, quality, fullscreen and info on the right. It is a page bar, not a floating card. Fullscreen appears from 640 px up: iOS Safari does not expose element fullscreen, and the stage already fills the phone viewport.
+- One flat stage bar, attached to the top edge: a back key to the category, the category crumb and title, a one-line summary on very wide screens, then the disabled sound placeholder and theme, quality, fullscreen and info on the right. It is a page bar, not a floating card. The sound key appears from 640 px up until the audio engine lands; below that it would clip the title at 320 px. Fullscreen appears from 640 px up too: iOS Safari does not expose element fullscreen, and the stage already fills the phone viewport.
 - Previous and next simulation keys, one at each top corner below the bar, outside every card. They are category-scoped; the neighbour title replaces the short label on hover or focus. They become compact icon keys on small screens, keep a 44 px target, and stay disabled when the category has no other simulation, with no hover fill.
 - Parameter dock, right, max 320 px, collapsible, built from the simulation's control specs. It starts below the edge keys. A simulation never writes HUD code. Below 1100 px the dock is replaced by the phone tray and its parameter sheet.
 - Transport bar, bottom centre on desktop: play and pause, reset, presets.

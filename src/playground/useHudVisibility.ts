@@ -12,8 +12,9 @@ interface HudVisibilityOptions {
 }
 
 /**
- * Owns the stage HUD's fade. Pointer or key input brings it back; H hides it
- * until H is pressed again or keyboard focus moves inside.
+ * Owns the stage HUD's auto-fade. While the HUD is auto-visible, pointer or key
+ * input brings it back. H hides it until H is pressed again or keyboard focus
+ * moves inside, and pointer movement does not undo that.
  */
 export function useHudVisibility({ enabled, blocked }: HudVisibilityOptions) {
   const [shown, setShown] = useState(true);

@@ -133,29 +133,27 @@ test('fades the HUD after four seconds and returns on pointer movement', async (
 test('holds the first wheel until the canvas is focused, then releases it', async ({ page }) => {
   await page.goto('/sim/lorenz');
   const canvas = page.locator('canvas');
-  await expect(page.getByRole('heading', { name: 'Lorenz attractor' })).toBeVisible();
   await expect(canvas).toBeVisible();
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error('canvas has no box');
 
   await page.evaluate(() => {
     const element = document.querySelector('canvas');
     if (!element) throw new Error('canvas not found');
-    element.addEventListener(
-      'wheel',
-      () => {
-        document.body.dataset.wheelReceived = 'true';
-      },
-      { once: true },
-    );
-    element.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true }));
+    element.addEventListener('wheel', () => {
+      document.body.dataset.wheelReceived = 'true';
+    });
   });
+
+  const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  await page.mouse.move(centre.x, centre.y);
+  await page.mouse.wheel(0, 120);
+  await page.waitForTimeout(150);
   await expect(page.locator('body')).not.toHaveAttribute('data-wheel-received');
 
   await canvas.focus();
-  await page.evaluate(() => {
-    const element = document.querySelector('canvas');
-    if (!element) throw new Error('canvas not found');
-    element.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true }));
-  });
+  await page.mouse.move(centre.x, centre.y);
+  await page.mouse.wheel(0, 120);
   await expect(page.locator('body')).toHaveAttribute('data-wheel-received', 'true');
 });
 
