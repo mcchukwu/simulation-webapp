@@ -4,7 +4,7 @@ You add one folder. You do not edit any shared file: the registry finds your sim
 
 ## What is wired today
 
-The registry and the validation tests discover the folder as soon as it exists. The simulation stage is not wired yet: `/sim/<slug>` shows a placeholder, `create()` is not called, and `energy()` is not read. Follow the contract below and the scene will mount without changes when the stage lands.
+The registry and the validation tests discover the folder as soon as it exists, and `/sim/<slug>` mounts the scene with the engine host. The control panel, presets and sound arrive in later steps: `create()` and `update()` are called, but `setParam()` and `energy()` are not wired to a UI yet.
 
 ## 1. Pick a category
 
@@ -50,7 +50,7 @@ The registry discovers `meta.ts` with an eager `import.meta.glob` and `index.ts`
 
 Both files import the contract from `../../../engine/contract`, three folders up. `meta.slug` must match the simulation folder and `meta.category` must match the category folder; `pnpm check` verifies that.
 
-Run `pnpm dev` and open `/sim/<simulation-slug>`: today it shows a placeholder, but the registry and the validation tests already see the folder.
+Run `pnpm dev` and open `/sim/<simulation-slug>`: the scene mounts and runs. The registry and the validation tests see every folder without a shared edit.
 
 ## 3. Write the model first
 
