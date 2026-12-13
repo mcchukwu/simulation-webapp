@@ -2,6 +2,10 @@
 
 Thanks for wanting to help. This project is a free library of interactive 3D simulations that should feel like a small game: you open one and it is already moving, you touch it and it answers.
 
+## Status
+
+The catalogue, registry, validation and scaffold are in place. The simulation stage, its controls and ambient sound are still being built: today `/sim/<slug>` shows a placeholder, `create()` is not called, and `energy()` does nothing. The quality bar below is the contract your simulation must meet when the stage lands.
+
 ## What we would love
 
 - New simulations. This is the best way to help, and the guide is short: [adding a simulation](docs/adding-a-simulation.md).
@@ -53,17 +57,17 @@ The full walkthrough is in [adding a simulation](docs/adding-a-simulation.md).
 
 A simulation is ready for review when:
 
-- it is already moving when the page opens and responds to touch or mouse;
+- it is already moving when the page opens (unless the visitor prefers reduced motion) and responds to touch or mouse;
 - it aims for 60 frames per second on a mid-range phone, and the quality tiers let weaker devices drop gracefully without breaking;
 - its logic is separate from the drawing and has tests based on known physics or maths, not on the code's own output;
 - every control has a label, limits and a sensible default, and works by keyboard;
 - the info text says what it shows and what it assumes;
 - it stays within the budgets: at most 60 KB gzipped for the simulation chunk, under 100 draw calls, under 150,000 triangles, no shadows unless there is a good reason;
-- any sound file or texture is CC0 or CC-BY and listed in `ATTRIBUTION.md`. Add that file at the repository root in the same pull request if it does not exist yet. Synthesized ambient sound needs no files.
+- any sound file or texture is CC0 or CC-BY and listed in `ATTRIBUTION.md`. Synthesized ambient sound needs no files.
 
 ## Pull requests
 
-- One simulation or one category per pull request, so review stays easy.
+- One simulation, or one category together with its first simulation, per pull request, so review stays easy.
 - Fill in the template. Add a short screen recording or screenshots at phone and desktop width.
 - `pnpm check` must pass. Run the browser tests too if your change touches layout or the simulation page.
 - Use clear commit messages in the form `feat(sim): add double pendulum`.

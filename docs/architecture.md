@@ -1,6 +1,6 @@
 # Architecture
 
-This document explains how the app fits together, why the simulation page is laid out as it is, and the limits a new simulation must respect.
+This document explains how the app fits together, why the simulation page is laid out as it is, and the limits a new simulation must respect. The app shell and the content pipeline are in place. The engine stage, its HUD and sound are still being built; where they appear below, this document describes the agreed design.
 
 - App shell: React, Tailwind CSS v4 and shadcn/ui. Routes, pages, top bar, footer, style guide.
 - Engine: plain three.js. Renderer, render loop, quality governor, camera, input, sound. It loads only when a 3D view mounts.
@@ -83,7 +83,7 @@ Rules that keep contributions reviewable:
 
 ## Simulation contract
 
-The engine calls a simulation through this interface. Exact types are finalised in engine code; this is the shape.
+The engine will call a simulation through this interface. Exact types are finalised in engine code; this is the shape.
 
 ```ts
 interface SimulationDefinition {
@@ -104,9 +104,9 @@ interface SimInstance {
 }
 ```
 
-`SimContext` gives the scene, camera, renderer, a seeded random function, the current quality tier and the audio bus. Simulations never create a renderer or canvas, never touch the DOM and never read the clock. Time arrives as fixed steps with seeded randomness, so tests and screenshots are repeatable. `dispose()` releases geometries, materials and textures; the engine does not guess.
+`SimContext` gives the scene, camera, renderer, a seeded random function, the current quality tier and the canvas size. A simulation never creates a renderer or canvas and never reads the clock. Reading design tokens once in `create()` with `getComputedStyle` is the one DOM touch allowed; do not query the DOM in `update`, `pointer` or `resize`. Time arrives as fixed steps with seeded randomness, so tests and screenshots are repeatable. `dispose()` releases geometries, materials and textures; the engine does not guess.
 
-`energy()` is optional. When present, the engine reads it every few frames and maps it to ambient intensity: a faster simulation sounds busier.
+`energy()` is optional. When present, the engine will read it every few frames and map it to ambient intensity: a faster simulation sounds busier.
 
 ## Sound
 

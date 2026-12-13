@@ -2,6 +2,10 @@
 
 You add one folder. You do not edit any shared file: the registry finds your simulation by itself.
 
+## What is wired today
+
+The registry and the validation tests discover the folder as soon as it exists. The simulation stage is not wired yet: `/sim/<slug>` shows a placeholder, `create()` is not called, and `energy()` is not read. Follow the contract below and the scene will mount without changes when the stage lands.
+
 ## 1. Pick a category
 
 Categories live in `src/categories/`, one file per category. The current slugs are:
@@ -46,7 +50,7 @@ The registry discovers `meta.ts` with an eager `import.meta.glob` and `index.ts`
 
 Both files import the contract from `../../../engine/contract`, three folders up. `meta.slug` must match the simulation folder and `meta.category` must match the category folder; `pnpm check` verifies that.
 
-Run `pnpm dev` and open `/sim/<simulation-slug>` to load the page for your slug. The registry and the validation tests already see the folder.
+Run `pnpm dev` and open `/sim/<simulation-slug>`: today it shows a placeholder, but the registry and the validation tests already see the folder.
 
 ## 3. Write the model first
 
@@ -56,7 +60,7 @@ Put the behaviour in `model.ts` as plain functions on plain data. Take the time 
 
 ## 4. Draw it in `index.ts`
 
-The engine hands your `create` function a `SimContext`:
+The contract your `create` function receives is a `SimContext`:
 
 ```ts
 interface SimContext {
@@ -70,20 +74,20 @@ interface SimContext {
 }
 ```
 
-Return a `SimInstance`: `update(dt)`, `setParam(id, value)`, `reset(seed)` and `dispose()` are required; `pointer(event)`, `resize(width, height)`, `setQuality(tier)` and `energy()` are optional. The engine calls `update` with a fixed step and wires the rest to the page.
+Return a `SimInstance`: `update(dt)`, `setParam(id, value)`, `reset(seed)` and `dispose()` are required; `pointer(event)`, `resize(width, height)`, `setQuality(tier)` and `energy()` are optional. The engine will call `update` with a fixed step and build the page around the rest.
 
 Rules that keep it fast and reviewable:
 
 - Create geometry, materials and arrays once. Never allocate inside `update`.
 - Use instancing for many similar objects, and points or shader work for particles.
-- Read colours from the design tokens. The template's `token()` helper reads a CSS variable such as `--accent`; never hard-code a colour.
+- Read colours from the design tokens. The template's `token()` helper reads a CSS variable such as `--accent` once in `create()`; that is the only DOM read a simulation may do. Never query the DOM inside `update` or the pointer handlers, and never hard-code a colour.
 - Scale counts and detail by `ctx.quality`: `detail` is a fraction of your detail budget, `pixelRatio` caps resolution and `effects` says whether optional effects may run.
 - Dispose every geometry, material and texture in `dispose()`. The page may open and close your simulation many times.
-- It must be moving when it opens. A still scene feels broken.
+- It must be moving when it opens, unless the visitor prefers reduced motion. A still scene feels broken.
 
 ## 5. Controls and words
 
-List your controls in `meta.ts`. There are three kinds, and the engine builds the control panel, keyboard support and touch layout from them:
+List your controls in `meta.ts`. There are three kinds. From them, the engine will build the control panel, keyboard support and touch layout:
 
 ```ts
 // range: min must be below max, step must be positive, default inside the range
@@ -99,13 +103,13 @@ List your controls in `meta.ts`. There are three kinds, and the engine builds th
 { kind: 'toggle', id: 'trails', label: 'Trails', default: true }
 ```
 
-Ids must be unique and labels non-blank. `pnpm check` checks all of that, plus the difficulty (`beginner`, `intermediate` or `advanced`) and the ambient profile. Optional `presets` are a list of `{ id, label, params }` that the transport bar can offer.
+Ids must be unique and labels non-blank. `pnpm check` checks all of that, plus the difficulty (`beginner`, `intermediate` or `advanced`) and the ambient profile. Optional `presets` are a list of `{ id, label, params }` that the transport bar will offer.
 
 Write the info text in `meta.about`, `meta.howToPlay` and `meta.assumptions`: what you are looking at, how to play, and what the simulation assumes or leaves out.
 
 ## 6. Sound
 
-Pick an ambient profile in `meta.ts`: `space`, `water`, `wind`, `electric`, `swarm` or `none`. If your simulation reports `energy()` between 0 and 1, the sound gets busier as it rises. Do not add audio files unless they are CC0 or CC-BY and listed in `ATTRIBUTION.md` at the repository root.
+Pick an ambient profile in `meta.ts`: `space`, `water`, `wind`, `electric`, `swarm` or `none`. When sound is wired, a simulation that reports `energy()` between 0 and 1 will sound busier as that value rises. Do not add audio files unless they are CC0 or CC-BY and listed in `ATTRIBUTION.md`.
 
 ## 7. Check and open the pull request
 

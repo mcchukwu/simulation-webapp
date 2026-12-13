@@ -9,7 +9,7 @@
 ## Checklist
 
 - [ ] `pnpm check` passes
-- [ ] Moving on load, responds to touch and mouse
+- [ ] Moving on load (unless prefers-reduced-motion), responds to touch and mouse
 - [ ] Logic is in `model.ts` with tests based on known physics or maths
 - [ ] Controls have labels, limits, defaults and work with the keyboard
 - [ ] Info text says what it shows and what it assumes
