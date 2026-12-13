@@ -2,46 +2,57 @@
 
 This document explains how the app fits together, why the simulation page is laid out as it is, and the limits a new simulation must respect. The app shell, content pipeline, engine and stage HUD are in place. Sound is still being built; where it appears below, this document describes the agreed design.
 
-- App shell: React, Tailwind CSS v4 and shadcn/ui. Routes, pages, top bar, footer, style guide.
+- App shell: React, Tailwind CSS v4 and shadcn/ui. Routes, pages, site header, stage chrome, footer, style guide.
 - Engine: plain three.js. Renderer, render loop, quality governor, camera, input, sound. It loads only when a 3D view mounts.
 - Simulations: one folder each. Pure logic in `model.ts`, the scene in `index.ts`, metadata in `meta.ts`. The playground builds the controls, HUD and page around what a simulation declares.
 
 ## The stage and the HUD
 
-Browsing and reading pages sit in a 1200 px column. The simulation page does not: it is a full-bleed stage whose canvas fills the viewport below the top bar.
+Browsing and reading pages sit in a 1200 px column with the site header and footer. The simulation page does not: the site header and footer are hidden, and the stage is the whole viewport. The stage bar overlays the top edge and the canvas runs behind it; the camera inset keeps the subject below the bar. There is no reading column under the stage.
 
 There is no fixed side rail and no canvas width cap. A rail takes a slice of the scene; a cap leaves black bars on wide monitors. The scene fills the edge, and controls float over it as small glass docks. What is capped is cost: rendered resolution follows the pixel budget below, and the camera adapts to any aspect ratio.
 
-The stage is `100dvh` minus the top bar, plus safe-area insets. `dvh` follows phone browser bars; `vh` does not, and the bottom of the scene gets cut off.
+The stage is `100dvh`. `dvh` follows phone browser bars; `vh` does not, and the bottom of the scene gets cut off. The site header is removed on stage routes, so `--header-height` is 0 and the stage height is the viewport height.
 
 HUD, all glass and all from the page theme:
 
-- One top bar: title and category crumb on the left; quality tier, fullscreen and info on the right. The sound control stays in the site header until the audio engine exists; there is no second sound placeholder.
-- Parameter dock, right, max 320 px, collapsible, built from the simulation's control specs. A simulation never writes HUD code. Below 1100 px it becomes a rounded bottom sheet.
-- Transport bar, bottom centre: play and pause, reset, presets.
+- One flat stage bar, attached to the top edge: a back key to the category, the category crumb and title, a one-line summary on very wide screens, then theme, quality, fullscreen and info on the right. It is a page bar, not a floating card.
+- Previous and next simulation keys, one at each top corner below the bar, outside every card. They are category-scoped; the neighbour title replaces the short label on hover or focus. They become compact icon keys on small screens, keep a 44 px target, and stay disabled when the category has no other simulation.
+- Parameter dock, right, max 320 px, collapsible, built from the simulation's control specs. It starts below the edge keys. A simulation never writes HUD code. Below 1100 px the dock is replaced by the phone tray and its parameter sheet.
+- Transport bar, bottom centre on desktop: play and pause, reset, presets.
+- One bottom tray below 1100 px: transport, presets and a Parameters button that opens the same controls in a rounded bottom sheet. The tray is one card, not a transport card stacked on a peek card.
 - Hint line, bottom left, desktop only. Small screens rely on the info sheet's "How to play".
 
-On desktop the HUD fades four seconds after the last input and returns on pointer move; `H` toggles it. It never fades while something inside has keyboard focus and stays visible under `prefers-reduced-motion`. Below 1100 px the dock becomes a bottom sheet that peeks 72 px and expands on tap.
+On desktop the dock and transport fade four seconds after the last input and return on pointer move; `H` toggles them. The stage bar and edge keys stay visible. The controls never fade while something inside has keyboard focus and stay visible under `prefers-reduced-motion`. Below 1100 px the tray and sheet are the controls.
 
-Overlays must not cover the subject. The engine measures the free area between docks and shifts the camera with `camera.setViewOffset`, so the subject sits in visible space. On the bottom-sheet layout the subject is lifted by the measured sheet and transport height. The inset math is a pure function with unit tests.
+Overlays must not cover the subject. The engine measures the free area between the top bar, dock and bottom tray and shifts the camera with `camera.setViewOffset`, so the subject sits in visible space. The inset math is a pure function with unit tests.
 
 The whole simulation page follows the light and dark choice. The canvas clears to `--bg`; the HUD uses the page glass, border and text roles. The engine passes the current theme to the simulation at mount and calls `setTheme` when it changes. The Lorenz attractor switches from additive trails on the dark field to normal blending and stronger opacity on the light one. There is no permanently dark stage.
 
-Wheel zoom works only after the canvas is clicked or focused; before that the wheel scrolls the page, so the page never traps the visitor. The info button opens one scrollable dialog on wide screens or one rounded bottom sheet on small screens. That is the only about surface: there is no side drawer and no separate chevron or reading column. Sliders use a 180 to 300 px track; the editable number box sits on the same top line as the track and the min and max helper sits below it.
+Wheel zoom works only after the canvas is clicked or focused; before that the wheel scrolls the page, so the page never traps the visitor. The info button opens one scrollable dialog on wide screens or one rounded bottom sheet on small screens. That is the only about surface: there is no side drawer and no separate chevron or reading column. Sliders use a 180 to 300 px track; the editable number box sits on the same top line as the track, the unit lives inside that box, and the min and max helper sits below it.
+
+### Simulation page conventions
+
+- Controls belong to the simulation. `meta.ts` declares ranges, choices, toggles and presets; the dock, phone sheet and keyboard shortcuts are generated from that declaration. A simulation never imports the dock or writes a one-off control panel.
+- The page is a place to watch first and tune second. A simulation starts running and should stay interesting without input: ambient motion, a slow orbit, drifting particles or a small event that the model itself produces. Do not add a UI timer that fakes activity, and do not add pops or bounces where the model has no reason for them. Reduced motion starts paused.
+- Live readouts are a shared slot. When a simulation has numbers worth watching, it will declare them in the contract and the same readout component will render them on desktop and in the phone sheet. Until that slot exists, do not ship a bespoke data panel; the current Lorenz page is deliberately clean.
+- Listing cards use a captured frame of the simulation, lazy-loaded, with a token-drawn fallback while it loads or when it is missing. The screenshot is part of the card, not a decorative image beside it. The card arrow is only the open action.
+- Small screens are the same page, not a reduced copy: one bottom tray, compact edge keys, the parameter sheet, and the same theme and info controls. Every card keeps a 12 px gap from its neighbour and a 16 px page gutter; nothing touches the viewport edge.
 
 ## Design rules
 
 These are the decisions the interface is held to. The source tests and browser tests guard the sharp edges.
 
-- Radius: 12 px for controls, 16 px for surfaces, 8 px for menu rows. A rectangular button never becomes a pill. Pills are reserved for shapes where the pill is the control, such as the switch and the slider thumb. The play button is a rectangular key, not a circle.
-- Focus is a 2 px outline in the focus colour with a 3 px offset. No Tailwind `ring-*` focus and no `outline-none` on a control. The outline sits outside the button so it can never merge with the button's fill. A source test enforces this on Button, Input, Select, Switch, Slider and Badge.
-- Borders are 1 px theme borders. No decorative corner brackets, no border plus a ring saying the same thing, and no extra panel around a panel. Controls use the shared Button, Input, Select, Switch and Slider in the header, the HUD and the style guide.
-- One glass top bar holds the title and the system buttons. There is one transport and one parameter dock. The info is one dialog or bottom sheet. The old title card plus system strip, the side drawer and the about reading column are gone.
+- Radius: 12 px for controls, 16 px for surfaces, 8 px for menu rows. A rectangular button never becomes a pill. The edge navigation keys are the one exception: they are small canvas chips and read as a pill on purpose. Other pills are reserved for shapes where the pill is the control, such as the switch and the slider thumb. The play button is a rectangular key, not a circle.
+- Focus is a 2 px outline in the violet focus colour, tight to the border. No Tailwind `ring-*` focus and no offset that can land on a neighbouring label. The compact number box replaces its border on focus instead of drawing outside it. A source test enforces the shared outline on Button, Input, Select, Switch, Slider and Badge.
+- Borders are 1 px theme borders. No decorative corner brackets, no border plus a ring saying the same thing, and no extra panel around a panel. Controls use the shared Button, Input, Select, Switch and Slider in the header, the HUD and the style guide. Header nav items and footer links use the shared NavItem and TextLink; the current header item is a soft accent tint with a hairline border, not an inset underline.
+- One flat stage bar holds the back key, title, summary and system keys; previous and next are edge chips below it. There is one transport, one parameter dock and one phone tray. The info is one dialog or bottom sheet. The old title card plus system strip, the side drawer, the about reading column and the stage footer are gone. Elements keep a 12 px minimum gap at the HUD edges; the side gutter is 16 px on small screens and 24 px above 640 px.
 - The simulation page follows the light and dark choice end to end: canvas, HUD, menus, dialogs and transport. A simulation that needs different blending or colour treatment implements `setTheme` and reads the tokens again.
-- Sliders align the number box with the slider track, with min and max helper text below and a 44 px target. Labels stay above the row.
+- Sliders align the number box with the slider track, with the unit inside the box, min and max helper text below and a 44 px target. Labels stay above the row. The compact box turns its own border violet on focus so the focus never overlays the track or the label.
 - Tooltips are the shadcn Tooltip only, with a `kbd` shortcut when one exists. Icon-only buttons carry an `aria-label`; there are no native `title` attributes.
-- Small screens show the top bar, the transport and the bottom sheet. The hint and the side dock are desktop only. Nothing except the wheel gate blocks the page scroll.
-- The style guide is the source of truth. A control change lands in the shared component first, then the guide and the app use it.
+- Small screens show the stage bar, the compact edge keys and one bottom tray; the tray opens the parameter sheet. The hint and the side dock are desktop only. Nothing except the wheel gate blocks the page scroll.
+- The style guide is the source of truth. A control, nav item, text link, status card, stage bar, edge key, tray or HUD piece changes in the shared component first, then the guide and every page use it. The card arrow is reserved for a card's open action; other buttons use text only.
+- Loading, failure and empty states use the shared StatusCard. The card arrow, the status card and the navigation pieces are shown in the guide and used by the app.
 
 ## Styling and components
 
@@ -73,7 +84,7 @@ src/
   index.css     theme tokens, Tailwind base, shadcn variables
   components/   shadcn/ui components we own and restyle
   engine/       host, render loop, quality governor, camera insets, audio
-  playground/   stage, HUD, parameter dock, overlays and about content
+  playground/   stage, stage bar, edge keys, HUD, parameter dock, phone tray, overlays
   ui/           shared React components such as NumberSlider and media hooks
   pages/        route components
   design/       colour role names used by the style guide

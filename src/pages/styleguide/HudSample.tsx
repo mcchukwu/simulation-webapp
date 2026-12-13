@@ -3,11 +3,12 @@ import { ChevronLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { ControlSpec, ParamValue, Preset, SimMeta } from '../../engine/contract';
 import { QUALITY_TIERS } from '../../engine/quality';
-import { HudTitle } from '../../playground/HudTitle';
 import { InfoPanel } from '../../playground/InfoPanel';
+import { MobileControls } from '../../playground/MobileControls';
 import { ParameterDock } from '../../playground/ParameterDock';
 import { PresetsDialog } from '../../playground/PresetsDialog';
-import { SystemButtons } from '../../playground/SystemButtons';
+import { StageEdgeNav } from '../../playground/StageEdgeNav';
+import { StageTopBar } from '../../playground/StageTopBar';
 import { TransportBar } from '../../playground/TransportBar';
 import { initialParams, withPreset } from '../../playground/controls';
 
@@ -61,6 +62,7 @@ export function HudSample() {
   const [collapsed, setCollapsed] = useState(false);
   const [presetsOpen, setPresetsOpen] = useState(false);
   const [infoOpen, setInfoOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const infoButtonRef = useRef<HTMLButtonElement>(null);
   const presetsButtonRef = useRef<HTMLButtonElement>(null);
   const tier = QUALITY_TIERS[0]!;
@@ -74,55 +76,96 @@ export function HudSample() {
   }
 
   return (
-    <div className="relative overflow-hidden rounded-lg border border-border bg-surface p-3 sm:p-6">
-      <div className="relative grid gap-4">
-        <div className="glass flex items-center justify-between gap-3 p-2 sm:p-3">
-          <HudTitle category="Chaos" title="Lorenz attractor" heading="p" />
-          <SystemButtons
-            tier={tier}
-            onOpenInfo={() => setInfoOpen(true)}
-            infoButtonRef={infoButtonRef}
+    <div className="relative overflow-hidden rounded-lg border border-border bg-surface">
+      <div className="relative">
+        <StageTopBar
+          category="chaos"
+          title="Lorenz attractor"
+          summary={SAMPLE_META.summary}
+          heading="p"
+          backTo="/category/chaos"
+          tier={tier}
+          canFullscreen={false}
+          isFullscreen={false}
+          onToggleFullscreen={() => {}}
+          onOpenInfo={() => setInfoOpen(true)}
+          infoButtonRef={infoButtonRef}
+        />
+        <StageEdgeNav
+          previous={{ slug: 'galton', title: 'The Galton Board' }}
+          next={{ slug: 'wave-collapse', title: 'Wave Function Collapse' }}
+          onNavigate={() => {}}
+          className="absolute inset-x-0 top-full px-4 pt-3 sm:px-6"
+        />
+      </div>
+
+      <div className="grid gap-4 px-4 pt-[5.5rem] pb-6 sm:px-6 md:grid-cols-[minmax(0,1fr)_320px] md:items-start">
+        <div className="grid gap-4">
+          <TransportBar
+            playing={playing}
+            onTogglePlay={() => setPlaying((current) => !current)}
+            onReset={() => {
+              setParams(initialParams(SAMPLE_CONTROLS));
+              setPlaying(true);
+            }}
+            presetCount={SAMPLE_PRESETS.length}
+            onOpenPresets={() => setPresetsOpen(true)}
+            presetButtonRef={presetsButtonRef}
           />
+          <p className="max-w-[46ch] text-sm text-muted-foreground">
+            The stage bar, edge navigation, transport and dock are the same components the
+            simulation page mounts. Hover or focus an edge key to see the neighbouring simulation.
+            The dock below is live: change a value, collapse it, or open the presets.
+          </p>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_320px] md:items-start">
-          <div className="grid gap-4">
-            <TransportBar
-              playing={playing}
-              onTogglePlay={() => setPlaying((current) => !current)}
-              onReset={() => {
-                setParams(initialParams(SAMPLE_CONTROLS));
-                setPlaying(true);
-              }}
-              presetCount={SAMPLE_PRESETS.length}
-              onOpenPresets={() => setPresetsOpen(true)}
-              presetButtonRef={presetsButtonRef}
+        <div className="glass flex min-h-[240px] flex-col p-4">
+          {collapsed ? (
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Show parameters"
+              onClick={() => setCollapsed(false)}
+            >
+              <ChevronLeft />
+            </Button>
+          ) : (
+            <ParameterDock
+              controls={SAMPLE_CONTROLS}
+              values={params}
+              onChange={setParam}
+              onCollapse={() => setCollapsed(true)}
             />
-            <p className="max-w-[46ch] text-sm text-muted-foreground">
-              The transport, the system strip and the dock are the same components the simulation
-              page mounts. The dock below is live: change a value, collapse it, or open the presets.
-            </p>
-          </div>
+          )}
+        </div>
+      </div>
 
-          <div className="glass flex min-h-[240px] flex-col p-4">
-            {collapsed ? (
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Show parameters"
-                onClick={() => setCollapsed(false)}
-              >
-                <ChevronLeft />
-              </Button>
-            ) : (
-              <ParameterDock
-                controls={SAMPLE_CONTROLS}
-                values={params}
-                onChange={setParam}
-                onCollapse={() => setCollapsed(true)}
-              />
-            )}
-          </div>
+      <div className="grid gap-3 border-t border-border px-4 pt-5 pb-6 sm:px-6">
+        <div className="grid gap-1">
+          <p className="text-sm font-semibold">Phone tray</p>
+          <p className="max-w-[52ch] text-sm text-muted-foreground">
+            One card holds the transport and the Parameters button. The button opens the same
+            controls in a rounded bottom sheet. It replaces the desktop dock below 1100 px.
+          </p>
+        </div>
+        <div className="w-full max-w-[390px]">
+          <MobileControls
+            title={SAMPLE_META.title}
+            controls={SAMPLE_CONTROLS}
+            values={params}
+            onChange={setParam}
+            tier={tier}
+            playing={playing}
+            onTogglePlay={() => setPlaying((current) => !current)}
+            onReset={() => {
+              setParams(initialParams(SAMPLE_CONTROLS));
+              setPlaying(true);
+            }}
+            presetCount={0}
+            onOpenPresets={() => {}}
+            open={mobileOpen}
+            onOpenChange={setMobileOpen}
+          />
         </div>
       </div>
 

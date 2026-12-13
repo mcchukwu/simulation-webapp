@@ -1,13 +1,16 @@
 import { Moon, Sun } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { textLinkClass } from '@/components/ui/nav';
 import { useTheme } from '../../theme/useTheme';
 import { Page } from '../Page';
 import { ButtonsSection, FocusSection } from './Buttons';
 import { BadgesSection, ChipsSection, InputsSection } from './Controls';
 import { ColourSection, TypeSection } from './Foundations';
 import { IndexNav } from './IndexNav';
+import { NavigationSection } from './Navigation';
 import { DialogSection, SheetSection, TooltipsSection } from './Overlays';
 import { SlidersSection } from './Sliders';
+import { StatesSection } from './States';
 import { CardSection, GlassSection, MotionSection } from './Surfaces';
 import { useColourValues, usePrefersReducedMotion } from './hooks';
 
@@ -62,11 +65,13 @@ export function Styleguide() {
           <TypeSection />
           <ButtonsSection />
           <FocusSection />
+          <NavigationSection />
           <InputsSection />
           <SlidersSection />
           <ChipsSection />
           <BadgesSection />
           <TooltipsSection />
+          <StatesSection />
           <CardSection />
           <GlassSection />
           <DialogSection />
@@ -74,10 +79,7 @@ export function Styleguide() {
           <MotionSection reducedMotion={reducedMotion} />
 
           <p className="border-t border-border/60 pt-6">
-            <a
-              className="text-sm text-muted-foreground no-underline hover:text-foreground"
-              href="#main"
-            >
+            <a className={textLinkClass} href="#main">
               Back to top
             </a>
           </p>

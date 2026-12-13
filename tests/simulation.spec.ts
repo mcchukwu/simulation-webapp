@@ -9,7 +9,7 @@ const VIEWPORTS = [
 ];
 
 for (const viewport of VIEWPORTS) {
-  test(`fills the stage below the header at ${viewport.width}x${viewport.height}`, async ({
+  test(`fills the viewport with the stage at ${viewport.width}x${viewport.height}`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
@@ -18,16 +18,16 @@ for (const viewport of VIEWPORTS) {
     const heading = page.getByRole('heading', { name: 'Lorenz attractor' });
     await expect(heading).toBeVisible();
 
-    const [headerBox, stageBox, cardBox, hintBox] = await Promise.all([
-      page.locator('header').boundingBox(),
+    const [stageBox, barBox, cardBox, hintBox] = await Promise.all([
       page.locator('main > div').first().boundingBox(),
+      page.locator('[data-slot="hud-top"]').boundingBox(),
       heading.locator('..').boundingBox(),
       viewport.width >= 1100
         ? page.locator('[data-slot="stage-hint"]').boundingBox()
         : Promise.resolve(null),
     ]);
 
-    if (!headerBox || !stageBox || !cardBox) {
+    if (!stageBox || !barBox || !cardBox) {
       throw new Error('stage boxes not found');
     }
 
@@ -35,10 +35,13 @@ for (const viewport of VIEWPORTS) {
       getComputedStyle(document.documentElement).getPropertyValue('--header-height').trim(),
     );
 
-    expect(parseFloat(published)).toBeCloseTo(headerBox.height, 0);
-    expect(stageBox.y).toBeCloseTo(headerBox.y + headerBox.height, 0);
-    expect(stageBox.height).toBeCloseTo(viewport.height - headerBox.height, 0);
+    expect(parseFloat(published)).toBe(0);
+    expect(stageBox.y).toBeCloseTo(0, 0);
+    expect(stageBox.height).toBeCloseTo(viewport.height, 0);
     expect(stageBox.y + stageBox.height).toBeLessThanOrEqual(viewport.height + 0.5);
+    expect(barBox.y).toBeCloseTo(stageBox.y, 0);
+    expect(cardBox.y).toBeGreaterThanOrEqual(barBox.y);
+    expect(cardBox.y + cardBox.height).toBeLessThanOrEqual(barBox.y + barBox.height);
     if (hintBox) {
       expect(hintBox.y).toBeGreaterThanOrEqual(stageBox.y);
       expect(hintBox.y).toBeGreaterThanOrEqual(cardBox.y + cardBox.height);
@@ -47,10 +50,8 @@ for (const viewport of VIEWPORTS) {
       expect(await page.locator('[data-slot="stage-hint"]').count()).toBe(0);
     }
 
-    const footerTop = await page
-      .locator('footer')
-      .evaluate((element) => element.getBoundingClientRect().top);
-    expect(footerTop).toBeGreaterThanOrEqual(viewport.height - 0.5);
+    expect(await page.locator('[data-slot="site-header"]').count()).toBe(0);
+    expect(await page.locator('footer').count()).toBe(0);
   });
 }
 

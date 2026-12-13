@@ -85,10 +85,10 @@ export function FocusSection() {
     <Section
       id="sg-focus"
       title="Focus"
-      description="A 2 px outline in the focus colour, offset from the control so it never merges with its background. It appears for keyboard use and never relies on colour alone. Tab through this page to see it."
+      description="A 2 px outline in the focus colour, tight to the border so it reads as a focused border. The focus colour is the violet glow, distinct from the brand accent. Tab through this page to see it."
     >
       <div className="flex flex-wrap items-center gap-4">
-        <Button className="outline-2 outline-offset-[3px] outline-focus">Focused control</Button>
+        <Button className="outline-2 outline-offset-0 outline-focus">Focused control</Button>
         <p className="max-w-[70ch] text-sm text-muted-foreground">
           The sample outline is drawn without clicking. It uses the same token as the browser focus
           outline on every control.

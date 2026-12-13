@@ -10,6 +10,15 @@ test('mounts the full playground HUD', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Reset', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Presets', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Info', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Back to Chaos' })).toHaveAttribute(
+    'href',
+    '/category/chaos',
+  );
+  await expect(page.getByRole('button', { name: 'Previous simulation' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Next simulation' })).toBeDisabled();
+  await expect(page.locator('[data-slot="site-header"]')).toHaveCount(0);
+  await expect(page.locator('footer')).toHaveCount(0);
+  await expect(page.locator('[data-slot="hud-top"]')).toBeVisible();
   await expect(page.locator('[data-slot="quality"]')).toBeVisible();
   await expect(page.getByText('Parameters', { exact: true }).first()).toBeVisible();
   expect(await page.title()).toBe('Lorenz attractor | Simulation Lab');
@@ -17,19 +26,23 @@ test('mounts the full playground HUD', async ({ page }) => {
 });
 
 test('pauses and resumes the simulation', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/sim/lorenz');
-  await expect(page.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
-
-  await page.getByRole('button', { name: 'Pause', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Lorenz attractor' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
 
   await page.getByRole('button', { name: 'Play', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Pause', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
 });
 
 test('starts paused and keeps the HUD under reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/sim/lorenz');
+  await expect(page.getByRole('heading', { name: 'Lorenz attractor' })).toBeVisible();
+  await page.mouse.move(640, 300);
   await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
 
   const hud = page.locator('[data-hud-visible]');
@@ -70,6 +83,7 @@ test('opens the info dialog and returns focus', async ({ page }) => {
 
 test('collapses and restores the desktop dock', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/sim/lorenz');
   await expect(page.getByRole('heading', { name: 'Lorenz attractor' })).toBeVisible();
 
@@ -106,24 +120,27 @@ test('enters and leaves fullscreen', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Enter fullscreen' })).toBeVisible();
 });
 
-test('edits the same controls from the phone dock', async ({ page }) => {
+test('edits the same controls from the phone tray', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/sim/lorenz');
 
-  const peek = page.getByRole('button', { name: /Parameters/ });
-  await expect(peek).toBeVisible();
-  await peek.click();
+  const parameters = page.getByRole('button', { name: 'Parameters', exact: true });
+  await expect(parameters).toBeVisible();
+  await parameters.click();
 
   const sheet = page.getByRole('dialog', { name: 'Parameters' });
   await expect(sheet).toBeVisible();
   await expect(sheet).toHaveCSS('border-top-left-radius', '16px');
+  await expect(
+    sheet.getByText('Tune Lorenz attractor. Changes apply while it runs.'),
+  ).toBeVisible();
   const speed = sheet.getByLabel('Speed value');
   await speed.fill('2');
   await speed.press('Enter');
   await sheet.getByRole('button', { name: 'Done' }).click();
   await expect(sheet).toBeHidden();
 
-  await peek.click();
+  await parameters.click();
   await expect(
     page.getByRole('dialog', { name: 'Parameters' }).getByLabel('Speed value'),
   ).toHaveValue('2');
@@ -136,6 +153,7 @@ test('hides and restores the HUD with H', async ({ page }) => {
 
   await page.keyboard.press('h');
   await expect(hud).toHaveAttribute('data-hud-visible', 'false');
+  await expect(page.locator('[data-slot="hud-top"]')).toBeVisible();
 
   await page.keyboard.press('h');
   await expect(hud).toHaveAttribute('data-hud-visible', 'true');
@@ -148,12 +166,15 @@ test('fades the HUD after four seconds and returns on pointer movement', async (
 
   await page.waitForTimeout(4300);
   await expect(hud).toHaveAttribute('data-hud-visible', 'false');
+  await expect(page.locator('[data-slot="hud-top"]')).toBeVisible();
 
   await page.mouse.move(640, 400);
   await expect(hud).toHaveAttribute('data-hud-visible', 'true');
 });
 
-test('keeps the wheel for the page until the canvas is activated', async ({ page }) => {
+test('keeps the one-screen stage still on wheel before the canvas is activated', async ({
+  page,
+}) => {
   await page.goto('/sim/lorenz');
   await expect(page.getByRole('heading', { name: 'Lorenz attractor' })).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -161,9 +182,8 @@ test('keeps the wheel for the page until the canvas is activated', async ({ page
   await page.mouse.move(640, 400);
   await page.mouse.wheel(0, 300);
   await page.waitForTimeout(250);
-  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
 
-  await page.evaluate(() => window.scrollTo(0, 0));
   await page.mouse.click(640, 400);
   await page.mouse.wheel(0, 300);
   await page.waitForTimeout(250);
@@ -203,20 +223,37 @@ for (const viewport of [
   { width: 768, height: 800 },
   { width: 390, height: 844 },
 ]) {
-  test(`keeps the HUD panels apart at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+  test(`keeps the stage chrome apart at ${viewport.width}x${viewport.height}`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto('/sim/lorenz');
     await expect(page.getByRole('heading', { name: 'Lorenz attractor' })).toBeVisible();
     await page.mouse.move(viewport.width / 2, viewport.height / 2);
 
     const top = await page.locator('[data-slot="hud-top"]').boundingBox();
+    const back = await page.getByRole('link', { name: /Back to/ }).boundingBox();
+    const title = await page
+      .getByRole('heading', { name: 'Lorenz attractor' })
+      .locator('..')
+      .boundingBox();
     const transport = await page.getByRole('button', { name: /Pause|Play/ }).boundingBox();
+    const previous = await page.getByRole('button', { name: 'Previous simulation' }).boundingBox();
+    const next = await page.getByRole('button', { name: 'Next simulation' }).boundingBox();
 
-    if (!top || !transport) {
-      throw new Error('HUD boxes not found');
+    if (!top || !back || !title || !transport || !previous || !next) {
+      throw new Error('stage chrome boxes not found');
     }
 
+    expect(back.x + back.width).toBeLessThan(title.x);
+    expect(title.y).toBeGreaterThanOrEqual(top.y);
     expect(transport.y).toBeGreaterThan(top.y + top.height);
+    expect(previous.y).toBeGreaterThanOrEqual(top.y + top.height);
+    expect(next.y).toBeGreaterThanOrEqual(top.y + top.height);
+    expect(previous.x).toBeLessThanOrEqual(28);
+    expect(next.x + next.width).toBeGreaterThanOrEqual(viewport.width - 28);
+    expect(previous.height).toBeGreaterThanOrEqual(44);
+    expect(next.height).toBeGreaterThanOrEqual(44);
+    expect(await page.locator('[data-slot="site-header"]').count()).toBe(0);
+    expect(await page.locator('footer').count()).toBe(0);
 
     if (viewport.width >= 1100) {
       const showDock = page.getByRole('button', { name: 'Show parameters' });
@@ -224,19 +261,37 @@ for (const viewport of [
         await showDock.click();
       }
 
+      const quality = await page.locator('[data-slot="quality"]').boundingBox();
       const dock = await page.locator('[data-slot="parameter-dock"]').boundingBox();
       const hint = await page.locator('[data-slot="stage-hint"]').boundingBox();
-      if (!dock || !hint) throw new Error('desktop dock or hint not found');
+      if (!quality || !dock || !hint) {
+        throw new Error('desktop dock, quality or hint not found');
+      }
 
-      expect(dock.y).toBeGreaterThan(top.y + top.height);
-      expect(dock.y + dock.height).toBeLessThan(transport.y);
+      expect(title.x + title.width).toBeLessThan(quality.x);
+      expect(previous.y + previous.height + 8).toBeLessThanOrEqual(dock.y);
+      expect(dock.y + dock.height + 8).toBeLessThanOrEqual(transport.y);
       expect(hint.x + hint.width).toBeLessThan(transport.x);
-      expect(await page.getByRole('button', { name: /Parameters/ }).count()).toBe(0);
+      expect(await page.getByRole('button', { name: 'Parameters', exact: true }).count()).toBe(0);
     } else {
-      const peek = await page.getByRole('button', { name: /Parameters/ }).boundingBox();
-      if (!peek) throw new Error('phone dock not found');
+      const tray = await page.locator('[data-slot="mobile-controls"]').boundingBox();
+      const parameters = await page
+        .getByRole('button', { name: 'Parameters', exact: true })
+        .boundingBox();
+      const info = await page.getByRole('button', { name: 'Info', exact: true }).boundingBox();
+      if (!tray || !parameters || !info) {
+        throw new Error('phone tray, parameters or info not found');
+      }
 
-      expect(peek.y).toBeGreaterThan(transport.y + transport.height);
+      expect(tray.x).toBeGreaterThanOrEqual(16);
+      expect(tray.x + tray.width).toBeLessThanOrEqual(viewport.width - 16);
+      expect(tray.y + tray.height).toBeLessThanOrEqual(viewport.height - 12);
+      expect(transport.y).toBeGreaterThanOrEqual(tray.y);
+      expect(transport.y + transport.height).toBeLessThanOrEqual(tray.y + tray.height);
+      expect(parameters.y).toBeGreaterThanOrEqual(tray.y);
+      expect(parameters.y + parameters.height).toBeLessThanOrEqual(tray.y + tray.height);
+      expect(title.x + title.width).toBeLessThan(info.x);
+      expect(previous.y + previous.height + 8).toBeLessThanOrEqual(tray.y);
       expect(await page.locator('[data-slot="parameter-dock"]').count()).toBe(0);
       expect(await page.locator('[data-slot="stage-hint"]').count()).toBe(0);
     }

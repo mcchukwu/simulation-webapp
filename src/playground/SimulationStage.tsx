@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
+import { StatusCard } from '@/components/ui/status-card';
 import { cn } from '@/lib/utils';
 import { SITE_NAME } from '../app/site';
-import { neighbours } from '../content/registry';
+import { categoryNeighbours } from '../content/registry';
 import type { SimulationEntry } from '../content/types';
 import { useTheme } from '../theme/useTheme';
 import { useMediaQuery } from '../ui/useMediaQuery';
@@ -40,8 +41,7 @@ export function SimulationStage({ entry }: { entry: SimulationEntry }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const topRef = useRef<HTMLDivElement>(null);
   const dockRef = useRef<HTMLDivElement>(null);
-  const transportRef = useRef<HTMLDivElement>(null);
-  const peekRef = useRef<HTMLDivElement>(null);
+  const bottomRef = useRef<HTMLDivElement>(null);
 
   const modalOpen = infoOpen || presetsOpen || mobileDockOpen;
   const hud = useHudVisibility({ enabled: isDesktop && !reducedMotion, blocked: modalOpen });
@@ -50,13 +50,15 @@ export function SimulationStage({ entry }: { entry: SimulationEntry }) {
     desktop: isDesktop,
     topRef,
     dockRef,
-    transportRef,
-    peekRef,
+    bottomRef,
   });
   const fullscreen = useFullscreen(stageRef);
   const wheel = useWheelGate({ stageRef });
   const navigate = useNavigate();
-  const { previous, next } = useMemo(() => neighbours(entry.slug), [entry.slug]);
+  const { previous, next } = useMemo(
+    () => categoryNeighbours(entry.category, entry.slug),
+    [entry.category, entry.slug],
+  );
 
   useEffect(() => {
     handle?.setViewInsets(insets);
@@ -136,27 +138,33 @@ export function SimulationStage({ entry }: { entry: SimulationEntry }) {
         onPointerOut={hud.onPointerOut}
         topRef={topRef}
         dockRef={dockRef}
-        transportRef={transportRef}
-        peekRef={peekRef}
+        bottomRef={bottomRef}
         canFullscreen={fullscreen.canFullscreen}
         isFullscreen={fullscreen.isFullscreen}
         onToggleFullscreen={fullscreen.toggle}
+        previous={previous ? { slug: previous.slug, title: previous.meta.title } : null}
+        next={next ? { slug: next.slug, title: next.meta.title } : null}
+        onNavigateSimulation={(slug) => navigate(`/sim/${slug}`)}
       />
 
       {status !== 'ready' ? (
         <div className="pointer-events-none absolute inset-0 z-20 grid place-items-center p-6">
-          <div className="glass pointer-events-auto grid max-w-[38ch] justify-items-center gap-3 px-5 py-4 text-center">
-            <p className="text-sm text-muted-foreground">
-              {status === 'loading'
+          <StatusCard
+            className="pointer-events-auto"
+            title={status === 'loading' ? 'Loading' : 'Could not start'}
+            description={
+              status === 'loading'
                 ? 'Loading the simulation...'
-                : 'This simulation could not start. WebGL may be unavailable in this browser.'}
-            </p>
-            {status === 'failed' ? (
-              <Button variant="secondary" onClick={() => window.location.reload()}>
-                Reload
-              </Button>
-            ) : null}
-          </div>
+                : 'This simulation could not start. WebGL may be unavailable in this browser.'
+            }
+            action={
+              status === 'failed' ? (
+                <Button variant="secondary" onClick={() => window.location.reload()}>
+                  Reload
+                </Button>
+              ) : null
+            }
+          />
         </div>
       ) : null}
     </div>

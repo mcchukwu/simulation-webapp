@@ -10,7 +10,7 @@ export function CardSection() {
     <Section
       id="sg-cards"
       title="Cards"
-      description="A content card for the catalogue. It is a real link target, keeps the text in charge and uses one accent line rather than a wash of colour."
+      description="A content card for the catalogue. It is a real link target, keeps the text in charge and uses one accent line rather than a wash of colour. The trailing arrow is reserved for the card's open action; other buttons use text only."
     >
       <div className="max-w-[440px]">
         <Card className="group relative overflow-hidden bg-surface/80 transition-transform duration-200 hover:-translate-y-0.5">
@@ -47,7 +47,7 @@ export function GlassSection() {
     <Section
       id="sg-glass"
       title="Glass and HUD panels"
-      description="The pieces that float over the simulation, shown on the page surface. The top bar, transport and dock are the real components, using the same glass, border and text roles as the header. Switch the theme and they follow it."
+      description="The stage bar, edge navigation, transport and dock are the real components, using the same glass, border and text roles as the rest of the page. Switch the theme and they follow it."
     >
       <HudSample />
     </Section>

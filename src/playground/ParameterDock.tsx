@@ -54,7 +54,7 @@ export function ParameterDock({
           </div>
         ) : null}
 
-        <div className="grid min-h-0 flex-1 gap-3 overflow-y-auto pr-1">
+        <div className="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto pr-1">
           {controls.map((control) => {
             const value = values[control.id];
             const id = `${baseId}-${control.id}`;

@@ -8,31 +8,28 @@ interface StageInsetsOptions {
   desktop: boolean;
   topRef: RefObject<HTMLElement | null>;
   dockRef: RefObject<HTMLElement | null>;
-  transportRef: RefObject<HTMLElement | null>;
-  peekRef: RefObject<HTMLElement | null>;
+  bottomRef: RefObject<HTMLElement | null>;
 }
 
 interface Sizes {
   top: number;
   dock: number;
-  transport: number;
-  peek: number;
+  bottom: number;
 }
 
-const EMPTY: Sizes = { top: 0, dock: 0, transport: 0, peek: 0 };
+const EMPTY: Sizes = { top: 0, dock: 0, bottom: 0 };
 
 /**
- * Measures the overlays and turns them into the camera insets. The top row,
- * dock, transport and phone peek are measured instead of guessed, so a wrapped
- * title or a collapsed dock keeps the subject in the free area.
+ * Measures the stage chrome and the bottom controls, then turns them into
+ * camera insets. The bar, dock and bottom tray are measured instead of guessed,
+ * so a wrapped title or a collapsed dock keeps the subject in the free area.
  */
 export function useStageInsets({
   active,
   desktop,
   topRef,
   dockRef,
-  transportRef,
-  peekRef,
+  bottomRef,
 }: StageInsetsOptions): ViewInsets {
   const [sizes, setSizes] = useState<Sizes>(EMPTY);
 
@@ -40,19 +37,15 @@ export function useStageInsets({
     if (!active) {
       return;
     }
-    const elements = [
-      topRef.current,
-      dockRef.current,
-      transportRef.current,
-      peekRef.current,
-    ].filter((element): element is HTMLElement => element !== null);
+    const elements = [topRef.current, dockRef.current, bottomRef.current].filter(
+      (element): element is HTMLElement => element !== null,
+    );
 
     const measure = () => {
       setSizes({
         top: topRef.current?.getBoundingClientRect().height ?? 0,
         dock: dockRef.current?.getBoundingClientRect().width ?? 0,
-        transport: transportRef.current?.getBoundingClientRect().height ?? 0,
-        peek: peekRef.current?.getBoundingClientRect().height ?? 0,
+        bottom: bottomRef.current?.getBoundingClientRect().height ?? 0,
       });
     };
 
@@ -62,7 +55,7 @@ export function useStageInsets({
       observer.observe(element);
     }
     return () => observer.disconnect();
-  }, [active, desktop, dockRef, peekRef, topRef, transportRef]);
+  }, [active, bottomRef, desktop, dockRef, topRef]);
 
   return useMemo(() => {
     if (!active) {
@@ -72,14 +65,14 @@ export function useStageInsets({
       return {
         top: sizes.top + 36,
         right: sizes.dock > 0 ? sizes.dock + 24 : 0,
-        bottom: sizes.transport > 0 ? sizes.transport + 24 : 0,
+        bottom: sizes.bottom > 0 ? sizes.bottom + 24 : 0,
         left: 0,
       };
     }
     return {
       top: sizes.top + 28,
       right: 0,
-      bottom: sizes.transport + sizes.peek + 36,
+      bottom: sizes.bottom > 0 ? sizes.bottom + 32 : 0,
       left: 0,
     };
   }, [active, desktop, sizes]);

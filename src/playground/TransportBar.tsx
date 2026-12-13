@@ -1,8 +1,6 @@
-import { Pause, Play, RotateCcw, SlidersHorizontal } from 'lucide-react';
 import type { Ref } from 'react';
-import { Button } from '@/components/ui/button';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { HudTooltip } from './HudTooltip';
+import { TransportControls } from './TransportControls';
 
 interface TransportBarProps {
   playing: boolean;
@@ -23,24 +21,15 @@ export function TransportBar({
 }: TransportBarProps) {
   return (
     <TooltipProvider>
-      <div className="glass pointer-events-auto flex items-center gap-1 p-1">
-        <HudTooltip label={playing ? 'Pause' : 'Play'} shortcut="Space">
-          <Button size="icon-lg" aria-label={playing ? 'Pause' : 'Play'} onClick={onTogglePlay}>
-            {playing ? <Pause /> : <Play />}
-          </Button>
-        </HudTooltip>
-
-        <HudTooltip label="Reset" shortcut="R">
-          <Button variant="ghost" size="icon" aria-label="Reset" onClick={onReset}>
-            <RotateCcw />
-          </Button>
-        </HudTooltip>
-
-        {onOpenPresets && presetCount > 0 ? (
-          <Button ref={presetButtonRef} variant="ghost" onClick={onOpenPresets}>
-            <SlidersHorizontal /> Presets
-          </Button>
-        ) : null}
+      <div className="glass pointer-events-auto flex items-center gap-2 p-1.5">
+        <TransportControls
+          playing={playing}
+          onTogglePlay={onTogglePlay}
+          onReset={onReset}
+          presetCount={presetCount}
+          onOpenPresets={onOpenPresets}
+          presetButtonRef={presetButtonRef}
+        />
       </div>
     </TooltipProvider>
   );

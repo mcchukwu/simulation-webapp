@@ -68,11 +68,13 @@ export const SECTIONS: StyleSection[] = [
   { id: 'sg-type', label: 'Type', group: 'Foundations' },
   { id: 'sg-buttons', label: 'Buttons', group: 'Controls' },
   { id: 'sg-focus', label: 'Focus', group: 'Controls' },
+  { id: 'sg-navigation', label: 'Navigation', group: 'Controls' },
   { id: 'sg-inputs', label: 'Inputs and switches', group: 'Controls' },
   { id: 'sg-sliders', label: 'Sliders', group: 'Controls' },
   { id: 'sg-chips', label: 'Chips', group: 'Controls' },
   { id: 'sg-badges', label: 'Badges', group: 'Feedback' },
   { id: 'sg-tooltips', label: 'Tooltips', group: 'Feedback' },
+  { id: 'sg-states', label: 'States', group: 'Feedback' },
   { id: 'sg-cards', label: 'Cards', group: 'Surfaces' },
   { id: 'sg-glass', label: 'Glass and HUD panels', group: 'Surfaces' },
   { id: 'sg-dialog', label: 'Dialog', group: 'Overlays' },
@@ -127,7 +129,7 @@ export function stateClass(state: ButtonState, variant: ButtonVariant): string {
     return ACTIVE_CLASS[variant];
   }
   if (state === 'Focus') {
-    return 'outline-2 outline-offset-[3px] outline-focus';
+    return 'outline-2 outline-offset-0 outline-focus';
   }
   return '';
 }

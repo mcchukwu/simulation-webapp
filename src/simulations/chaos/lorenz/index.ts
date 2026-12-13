@@ -73,11 +73,12 @@ function create(ctx: SimContext): SimInstance {
     userMoved = true;
   });
 
-  /** Fit a sphere around the attractor, so a narrow phone screen is not cropped. */
+  /** Fit a sphere around the attractor, with extra room when the stage is portrait. */
   function frameForAspect(): void {
     const vertical = (ctx.camera.fov * Math.PI) / 360;
     const horizontal = Math.atan(Math.tan(vertical) * ctx.camera.aspect);
-    const distance = 28 / Math.sin(Math.min(vertical, horizontal));
+    const radius = ctx.camera.aspect < 1 ? 36 : 28;
+    const distance = radius / Math.sin(Math.min(vertical, horizontal));
     ctx.camera.position.copy(controls.target).addScaledVector(viewDirection, distance);
     controls.update();
   }

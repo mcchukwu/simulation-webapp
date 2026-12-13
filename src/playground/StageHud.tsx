@@ -1,12 +1,12 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { cn } from '@/lib/utils';
 import { DesktopDock } from './DesktopDock';
-import { HudTitle } from './HudTitle';
 import { InfoPanel } from './InfoPanel';
-import { MobileDock } from './MobileDock';
+import { MobileControls } from './MobileControls';
 import { PresetsDialog } from './PresetsDialog';
+import { StageEdgeNav } from './StageEdgeNav';
 import type { StageHudProps } from './StageHud.types';
-import { SystemButtons } from './SystemButtons';
+import { StageTopBar } from './StageTopBar';
 import { TransportBar } from './TransportBar';
 
 export function StageHud({
@@ -34,99 +34,132 @@ export function StageHud({
   onPointerOut,
   topRef,
   dockRef,
-  transportRef,
-  peekRef,
+  bottomRef,
   canFullscreen,
   isFullscreen,
   onToggleFullscreen,
+  previous,
+  next,
+  onNavigateSimulation,
 }: StageHudProps) {
   const meta = entry.meta;
   const presets = entry.presets ?? [];
   const infoButtonRef = useRef<HTMLButtonElement>(null);
   const presetsButtonRef = useRef<HTMLButtonElement>(null);
+  const modalOpen = infoOpen || presetsOpen || mobileDockOpen;
+  const [barHeight, setBarHeight] = useState(56);
+
+  useEffect(() => {
+    const bar = topRef.current;
+    if (!bar) return;
+    const update = () => setBarHeight(bar.getBoundingClientRect().height);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(bar);
+    return () => observer.disconnect();
+  }, [topRef]);
+
+  const stageStyle = { '--stage-bar-height': `${barHeight}px` } as CSSProperties;
 
   return (
     <div
       ref={hudRef}
       data-hud-visible={visible}
-      className={cn(
-        'pointer-events-none absolute inset-0 z-10 transition-opacity duration-300',
-        visible ? 'opacity-100' : 'hud-hidden opacity-0',
-      )}
+      style={stageStyle}
+      className="pointer-events-none absolute inset-0 z-10"
       onPointerOver={onPointerOver}
       onPointerOut={onPointerOut}
     >
-      <div
-        ref={topRef}
-        data-slot="hud-top"
-        className="glass pointer-events-none absolute inset-x-4 top-4 flex items-center justify-between gap-3 p-2 sm:inset-x-6 sm:top-6 sm:p-3"
-      >
-        <HudTitle category={meta.category} title={meta.title} />
-        <div className="pointer-events-auto">
-          <SystemButtons
-            tier={tier}
-            onOpenInfo={() => onInfoOpenChange(true)}
-            canFullscreen={canFullscreen}
-            fullscreen={isFullscreen}
-            onToggleFullscreen={onToggleFullscreen}
-            infoButtonRef={infoButtonRef}
+      <div ref={topRef} className="pointer-events-none absolute inset-x-0 top-0 z-20">
+        <StageTopBar
+          category={meta.category}
+          title={meta.title}
+          summary={meta.summary}
+          backTo={`/category/${meta.category}`}
+          tier={tier}
+          canFullscreen={canFullscreen}
+          isFullscreen={isFullscreen}
+          onToggleFullscreen={onToggleFullscreen}
+          onOpenInfo={() => onInfoOpenChange(true)}
+          infoButtonRef={infoButtonRef}
+        />
+        {!modalOpen ? (
+          <StageEdgeNav
+            previous={previous}
+            next={next}
+            onNavigate={onNavigateSimulation}
+            className="absolute inset-x-0 top-full px-4 pt-3 sm:px-6"
           />
-        </div>
+        ) : null}
       </div>
 
-      {ready && isDesktop ? (
-        <DesktopDock
-          containerRef={dockRef}
-          controls={entry.controls}
-          values={params}
-          onChange={onParamChange}
-          collapsed={dockCollapsed}
-          onCollapsedChange={onDockCollapsedChange}
-        />
-      ) : null}
+      <div
+        data-hud-controls
+        className={cn(
+          'pointer-events-none absolute inset-0 transition-opacity duration-300',
+          visible ? 'opacity-100' : 'hud-hidden opacity-0',
+        )}
+      >
+        {ready && isDesktop ? (
+          <DesktopDock
+            containerRef={dockRef}
+            controls={entry.controls}
+            values={params}
+            onChange={onParamChange}
+            collapsed={dockCollapsed}
+            onCollapsedChange={onDockCollapsedChange}
+          />
+        ) : null}
 
-      {ready ? (
-        <>
-          <div
-            ref={transportRef}
-            className={cn(
-              'pointer-events-none absolute inset-x-0 flex justify-center',
-              isDesktop ? 'bottom-4' : 'bottom-24',
-            )}
-          >
-            <TransportBar
-              playing={playing}
-              onTogglePlay={onTogglePlay}
-              onReset={onReset}
-              presetCount={presets.length}
-              onOpenPresets={() => onPresetsOpenChange(true)}
-              presetButtonRef={presetsButtonRef}
-            />
-          </div>
+        {ready ? (
+          <>
+            {isDesktop ? (
+              <div
+                ref={bottomRef}
+                className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center"
+              >
+                <TransportBar
+                  playing={playing}
+                  onTogglePlay={onTogglePlay}
+                  onReset={onReset}
+                  presetCount={presets.length}
+                  onOpenPresets={() => onPresetsOpenChange(true)}
+                  presetButtonRef={presetsButtonRef}
+                />
+              </div>
+            ) : null}
 
-          {isDesktop ? (
-            <p
-              data-slot="stage-hint"
-              className="stage-hint pointer-events-none absolute bottom-[2.125rem] left-4 max-w-[calc(100%_-_7rem)] text-sm text-muted-foreground sm:left-6"
-            >
-              Drag to orbit. Click, then scroll to zoom.
-            </p>
-          ) : null}
+            {isDesktop ? (
+              <p
+                data-slot="stage-hint"
+                className="stage-hint pointer-events-none absolute bottom-[2.25rem] left-4 max-w-[calc(100%_-_7rem)] text-sm text-muted-foreground sm:left-6"
+              >
+                Drag to orbit. Click, then scroll to zoom.
+              </p>
+            ) : null}
 
-          {!isDesktop ? (
-            <div ref={peekRef} className="absolute inset-x-4 bottom-4">
-              <MobileDock
-                controls={entry.controls}
-                values={params}
-                onChange={onParamChange}
-                tier={tier}
-                open={mobileDockOpen}
-                onOpenChange={onMobileDockOpenChange}
-              />
-            </div>
-          ) : null}
-        </>
-      ) : null}
+            {!isDesktop ? (
+              <div ref={bottomRef} className="absolute inset-x-4 bottom-3">
+                <MobileControls
+                  title={meta.title}
+                  controls={entry.controls}
+                  values={params}
+                  onChange={onParamChange}
+                  tier={tier}
+                  playing={playing}
+                  onTogglePlay={onTogglePlay}
+                  onReset={onReset}
+                  presetCount={presets.length}
+                  onOpenPresets={() => onPresetsOpenChange(true)}
+                  presetButtonRef={presetsButtonRef}
+                  open={mobileDockOpen}
+                  onOpenChange={onMobileDockOpenChange}
+                />
+              </div>
+            ) : null}
+          </>
+        ) : null}
+      </div>
 
       <InfoPanel
         open={infoOpen}

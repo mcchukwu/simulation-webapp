@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router';
+import { StatusCard } from '@/components/ui/status-card';
 import { Layout } from './app/Layout';
 import { PAGE_COLUMN } from './app/pageColumn';
 import { Category } from './pages/Category';
@@ -44,9 +45,7 @@ export default function App() {
             <Suspense
               fallback={
                 <div className={PAGE_COLUMN}>
-                  <p className="text-muted-foreground" role="status">
-                    Loading the style guide...
-                  </p>
+                  <StatusCard title="Loading" description="Loading the style guide..." />
                 </div>
               }
             >

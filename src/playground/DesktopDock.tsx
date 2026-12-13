@@ -25,7 +25,7 @@ export function DesktopDock({
   return (
     <div
       ref={containerRef}
-      className="pointer-events-none absolute top-[6.25rem] right-4 bottom-[5rem] sm:right-6"
+      className="pointer-events-none absolute top-[calc(var(--stage-bar-height,56px)_+_4.5rem)] right-4 bottom-[5.5rem] sm:right-6"
     >
       {collapsed ? (
         <div className="glass pointer-events-auto p-1">
@@ -41,7 +41,7 @@ export function DesktopDock({
       ) : (
         <div
           data-slot="parameter-dock"
-          className="glass pointer-events-auto flex h-full w-[320px] max-w-[calc(100vw_-_2rem)] flex-col p-3"
+          className="glass pointer-events-auto flex h-fit max-h-full w-[320px] max-w-[calc(100vw_-_2rem)] flex-col p-3"
         >
           <ParameterDock
             controls={controls}

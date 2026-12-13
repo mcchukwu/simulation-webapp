@@ -126,6 +126,17 @@ export interface Neighbours {
 }
 
 /** Wraps, so the arrow keys keep cycling through the catalogue. */
+export function categoryNeighbours(
+  category: string,
+  slug: string,
+  entries: readonly SimulationEntry[] = allSimulations(),
+): Neighbours {
+  return neighbours(
+    slug,
+    entries.filter((entry) => entry.category === category),
+  );
+}
+
 export function neighbours(
   slug: string,
   entries: readonly SimulationEntry[] = allSimulations(),

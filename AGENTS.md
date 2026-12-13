@@ -31,7 +31,7 @@ pnpm test
 
 ## Rules
 
-- Colour, spacing, radii and motion come from tokens in `src/index.css`. No raw colour under `src`, including inside arbitrary values or inline styles: only `var(--token)` and `color-mix()` over tokens. A test enforces this. Use the shared controls and the page theme everywhere; the style guide is the source.
+- Colour, spacing, radii and motion come from tokens in `src/index.css`. No raw colour under `src`, including inside arbitrary values or inline styles: only `var(--token)` and `color-mix()` over tokens. A test enforces this. Use the shared controls, nav links, stage bar, edge keys and page theme everywhere; the style guide is the source. The simulation route is the whole viewport: no site header or footer.
 - Any logic that can be pure lives in `model.ts`, with tests first. Never weaken or delete a test to get green.
 - Commit small and focused, in the `type(scope): message` style (`feat(engine):`, `fix(hud):`, `docs:`).
 - Import only what you use from `three` and `three/addons`. Stay inside the performance budget.

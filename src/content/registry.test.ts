@@ -5,6 +5,7 @@ import {
   discoveredCategories,
   discoveredSimulations,
   findSimulation,
+  categoryNeighbours,
   neighbours,
   readDefinition,
   simulationsIn,
@@ -154,5 +155,24 @@ describe('neighbours', () => {
 
   it('returns nothing for an unknown slug alongside known entries', () => {
     expect(neighbours('missing', shuffled)).toEqual({ previous: null, next: null });
+  });
+
+  it('keeps category navigation inside the category and wraps there', () => {
+    expect(categoryNeighbours('chaos', 'm', shuffled)).toEqual({
+      previous: chaosZ,
+      next: chaosZ,
+    });
+    expect(categoryNeighbours('chaos', 'z', shuffled)).toEqual({
+      previous: chaosM,
+      next: chaosM,
+    });
+    expect(categoryNeighbours('life-and-swarms', 'b', shuffled)).toEqual({
+      previous: null,
+      next: null,
+    });
+    expect(categoryNeighbours('chaos', 'missing', shuffled)).toEqual({
+      previous: null,
+      next: null,
+    });
   });
 });
