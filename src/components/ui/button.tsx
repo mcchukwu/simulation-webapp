@@ -4,20 +4,22 @@ import { cn } from 'cn';
 import { Slot } from 'radix-ui';
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring active:not-aria-[haspopup]:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,transform,filter] outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring active:not-aria-[haspopup]:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground not-disabled:hover:bg-primary/80',
+        default:
+          'border-[color-mix(in_oklch,var(--accent-ink)_18%,transparent)] bg-[linear-gradient(135deg,var(--accent),color-mix(in_oklch,var(--accent),var(--glow)_28%))] text-primary-foreground shadow-[0_0_20px_color-mix(in_oklch,var(--accent)_30%,transparent),inset_0_1px_0_color-mix(in_oklch,var(--accent-ink)_18%,transparent)] not-disabled:hover:brightness-110 not-disabled:hover:shadow-[0_0_30px_color-mix(in_oklch,var(--accent)_55%,transparent),inset_0_1px_0_color-mix(in_oklch,var(--accent-ink)_18%,transparent)] not-disabled:active:brightness-95',
         outline:
-          'border-border bg-background not-disabled:hover:bg-muted not-disabled:hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:not-disabled:hover:bg-input/50',
+          'border-[color-mix(in_oklch,var(--control-border)_55%,transparent)] bg-transparent text-foreground not-disabled:hover:border-[color-mix(in_oklch,var(--accent)_55%,transparent)] not-disabled:hover:bg-[color-mix(in_oklch,var(--accent)_8%,transparent)] aria-expanded:border-[color-mix(in_oklch,var(--accent)_55%,transparent)]',
         secondary:
-          'bg-secondary text-secondary-foreground not-disabled:hover:bg-[color-mix(in_oklch,var(--glass),var(--text)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground',
+          'border-[color-mix(in_oklch,var(--control-border)_55%,transparent)] bg-[color-mix(in_oklch,var(--glass)_70%,transparent)] text-foreground shadow-[inset_0_1px_0_color-mix(in_oklch,var(--text)_8%,transparent)] backdrop-blur-md not-disabled:hover:border-[color-mix(in_oklch,var(--accent)_55%,transparent)] not-disabled:hover:bg-[color-mix(in_oklch,var(--accent)_10%,var(--glass))] aria-expanded:border-[color-mix(in_oklch,var(--accent)_55%,transparent)]',
         ghost:
-          'not-disabled:hover:bg-muted not-disabled:hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:not-disabled:hover:bg-muted/50',
+          'text-foreground not-disabled:hover:bg-[color-mix(in_oklch,var(--glass)_70%,transparent)] not-disabled:hover:text-foreground aria-expanded:bg-[color-mix(in_oklch,var(--glass)_70%,transparent)]',
         destructive:
-          'bg-destructive/10 text-destructive not-disabled:hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:not-disabled:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40',
+          'border-[color-mix(in_oklch,var(--danger)_30%,transparent)] bg-[color-mix(in_oklch,var(--danger)_12%,transparent)] text-danger not-disabled:hover:bg-[color-mix(in_oklch,var(--danger)_22%,transparent)] focus-visible:border-danger focus-visible:ring-danger dark:bg-[color-mix(in_oklch,var(--danger)_18%,transparent)] dark:not-disabled:hover:bg-[color-mix(in_oklch,var(--danger)_28%,transparent)]',
         link: 'text-primary underline-offset-4 not-disabled:hover:underline',
+        hud: 'border-[color-mix(in_oklch,var(--stage-border)_75%,transparent)] bg-[color-mix(in_oklch,var(--stage-glass)_45%,transparent)] text-stage-text shadow-[inset_0_1px_0_color-mix(in_oklch,var(--stage-text)_10%,transparent)] backdrop-blur-md not-disabled:hover:border-stage-accent not-disabled:hover:bg-[color-mix(in_oklch,var(--stage-text)_10%,transparent)] not-disabled:hover:text-stage-accent aria-expanded:border-stage-accent aria-expanded:text-stage-accent aria-pressed:border-stage-accent aria-pressed:bg-[color-mix(in_oklch,var(--stage-accent)_16%,transparent)] aria-pressed:text-stage-accent focus-visible:border-stage-accent focus-visible:ring-stage-accent',
       },
       size: {
         default:

@@ -21,8 +21,12 @@
 @utility glass {
   border: 1px solid color-mix(in srgb, var(--border) var(--border-opacity), transparent);
   border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--glass) var(--glass-opacity), transparent);
-  box-shadow: 0 18px 50px color-mix(in srgb, var(--shadow) 45%, transparent);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--text) 4%, transparent), transparent 42%),
+    color-mix(in srgb, var(--glass) var(--glass-opacity), transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--text) 7%, transparent),
+    0 18px 50px color-mix(in srgb, var(--shadow) 45%, transparent);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
   backdrop-filter: blur(18px) saturate(140%);
 }
@@ -30,10 +34,44 @@
 @utility glass-overlay {
   border: 1px solid color-mix(in srgb, var(--stage-border) var(--border-opacity), transparent);
   border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--stage-glass) 82%, transparent);
-  box-shadow: 0 18px 50px color-mix(in srgb, var(--shadow) 45%, transparent);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--stage-text) 6%, transparent), transparent 42%),
+    color-mix(in srgb, var(--stage-glass) 82%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--stage-text) 9%, transparent),
+    0 18px 50px color-mix(in srgb, var(--shadow) 45%, transparent);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
   backdrop-filter: blur(18px) saturate(140%);
+}
+
+/* Two corner brackets mark a panel as part of the stage console. */
+@utility hud-frame {
+  position: relative;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    pointer-events: none;
+    border: 1px solid transparent;
+    border-color: color-mix(in srgb, var(--stage-accent) 70%, transparent);
+  }
+
+  &::before {
+    top: 8px;
+    left: 8px;
+    border-right: 0;
+    border-bottom: 0;
+  }
+
+  &::after {
+    right: 8px;
+    bottom: 8px;
+    border-top: 0;
+    border-left: 0;
+  }
 }
 
 @utility glass-stage {
@@ -49,6 +87,24 @@
       transparent 58%
     ),
     var(--surface);
+}
+
+/* A faint measurement grid for reference surfaces. */
+@utility console-grid {
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--border) 30%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--border) 30%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 28px 28px;
+  -webkit-mask-image: radial-gradient(ellipse at center, var(--text) 24%, transparent 78%);
+  mask-image: radial-gradient(ellipse at center, var(--text) 24%, transparent 78%);
 }
 
 @utility glow {

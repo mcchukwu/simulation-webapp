@@ -12,7 +12,7 @@ export function ColourSection({ colours }: { colours: Record<string, string> }) 
       <ul className="grid list-none grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-3 p-0">
         {COLOUR_TOKENS.map((token) => (
           <li
-            className="flex min-w-0 items-center gap-3 rounded-md border border-border/55 bg-surface/70 px-3 py-2"
+            className="flex min-w-0 items-center gap-3 rounded-lg border border-border/55 bg-surface/70 px-3 py-2 shadow-[inset_0_1px_0_color-mix(in_oklch,var(--text)_5%,transparent)]"
             key={token}
           >
             <span
@@ -35,7 +35,7 @@ export function TypeSection() {
   return (
     <Section
       id="sg-type"
-      title="Type scale"
+      title="Type"
       description="Space Grotesk for headings, the system font for reading. Sizes are rem based, so the browser text size still wins."
     >
       <ul className="grid list-none gap-5 p-0">

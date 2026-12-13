@@ -8,7 +8,7 @@ interface PageProps {
 
 export function Page({ eyebrow, title, children }: PageProps) {
   return (
-    <article className="grid gap-6">
+    <article className="grid grid-cols-[minmax(0,1fr)] gap-6">
       <p className="font-display text-sm font-semibold tracking-[0.12em] text-primary uppercase">
         {eyebrow}
       </p>

@@ -12,9 +12,9 @@ export function Section({
   children: ReactNode;
 }) {
   return (
-    <section className="grid gap-4 border-t border-border/60 pt-8" aria-labelledby={id}>
+    <section className="grid gap-5 border-t border-border/60 pt-8" aria-labelledby={id}>
       <header className="grid gap-2">
-        <h2 id={id} className="text-2xl">
+        <h2 id={id} className="scroll-mt-36 text-2xl lg:scroll-mt-28">
           {title}
         </h2>
         <p className="max-w-[70ch] text-muted-foreground">{description}</p>

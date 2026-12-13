@@ -4,7 +4,7 @@ test('paints the secondary button on hover', async ({ page }) => {
   await page.goto('/styleguide');
   await page.addStyleTag({ content: '* { transition: none !important; }' });
 
-  const reset = page.getByRole('button', { name: 'Reset' });
+  const reset = page.getByRole('button', { name: 'Reset the scene', exact: true });
   const background = () => reset.evaluate((element) => getComputedStyle(element).backgroundColor);
   const base = await background();
 
@@ -17,7 +17,7 @@ test('keeps the disabled cursor reachable', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/styleguide');
 
-  const disabled = page.getByRole('button', { name: 'Disabled', exact: true }).first();
+  const disabled = page.getByRole('button', { name: 'Primary, disabled' }).first();
   await expect(disabled).toBeDisabled();
   await expect(disabled).toHaveCSS('cursor', 'not-allowed');
 

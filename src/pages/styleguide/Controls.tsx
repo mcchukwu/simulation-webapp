@@ -1,51 +1,96 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
 import { Section } from './Section';
-import { BADGES, BUTTON_STATES, BUTTON_VARIANTS, CHIP_OPTIONS, stateClass } from './data';
+import { BADGES, CHIP_OPTIONS } from './data';
 
-export function ButtonsSection() {
+export function InputsSection() {
+  const nameId = useId();
+  const qualityId = useId();
+  const switchId = useId();
+  const errorId = useId();
+  const errorHelpId = useId();
+  const lockedId = useId();
+  const [quality, setQuality] = useState('high');
+  const [autoRotate, setAutoRotate] = useState(true);
+
   return (
     <Section
-      id="sg-buttons"
-      title="Buttons"
-      description="Three variants at four states. Hover and active are simulated with the same classes the real controls use, so they are visible on a touch screen."
+      id="sg-inputs"
+      title="Inputs and switches"
+      description="Every text field, menu and switch keeps a 44 px touch target and a full-opacity focus ring. The menu opens as a real popover, so keyboard use and Escape work the same as the rest of the app."
     >
-      <div className="grid gap-4">
-        {BUTTON_VARIANTS.map((variant) => (
-          <div className="grid gap-2" key={variant.name}>
-            <span className="text-sm font-semibold text-muted-foreground">{variant.name}</span>
-            <div className="flex flex-wrap gap-2">
-              {BUTTON_STATES.map((state) => (
-                <Button
-                  key={state}
-                  variant={variant.variant}
-                  disabled={state === 'Disabled'}
-                  className={stateClass(state, variant.variant)}
-                >
-                  {state}
-                </Button>
-              ))}
+      <div className="glass grid gap-5 p-5 md:grid-cols-2">
+        <div className="grid gap-2">
+          <label className="text-sm font-semibold" htmlFor={nameId}>
+            Simulation name
+          </label>
+          <Input id={nameId} placeholder="Search simulations" />
+          <p className="text-xs text-muted-foreground">A text field with a clear placeholder.</p>
+        </div>
+
+        <div className="grid gap-2">
+          <label className="text-sm font-semibold" htmlFor={qualityId}>
+            Quality
+          </label>
+          <Select value={quality} onValueChange={setQuality}>
+            <SelectTrigger id={qualityId}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="high">High</SelectItem>
+              <SelectItem value="medium">Medium</SelectItem>
+              <SelectItem value="low">Low</SelectItem>
+            </SelectContent>
+          </Select>
+          <p className="text-xs text-muted-foreground">A menu with a 44 px row for each choice.</p>
+        </div>
+
+        <div className="grid gap-2 md:col-span-2">
+          <div className="flex min-h-11 items-center justify-between gap-4 rounded-lg border border-border/55 bg-surface/50 px-3 py-2">
+            <div className="grid gap-0.5">
+              <label className="text-sm font-semibold" htmlFor={switchId}>
+                Auto-rotate the camera
+              </label>
+              <p className="text-xs text-muted-foreground">
+                The switch is {autoRotate ? 'on' : 'off'}.
+              </p>
             </div>
+            <Switch id={switchId} checked={autoRotate} onCheckedChange={setAutoRotate} />
           </div>
-        ))}
-      </div>
-    </Section>
-  );
-}
+        </div>
 
-export function FocusSection() {
-  return (
-    <Section
-      id="sg-focus"
-      title="Focus ring"
-      description="A visible 3 px ring in the focus colour. It appears for keyboard use and never relies on colour alone. Tab through this page to see it on every control."
-    >
-      <div className="flex flex-wrap items-center gap-4">
-        <Button className="border-ring ring-3 ring-ring">Focused control</Button>
-        <p className="max-w-[70ch] text-sm text-muted-foreground">
-          Sample ring shown without clicking.
-        </p>
+        <div className="grid gap-2">
+          <label className="text-sm font-semibold" htmlFor={errorId}>
+            Invalid value
+          </label>
+          <Input
+            id={errorId}
+            aria-invalid="true"
+            aria-describedby={errorHelpId}
+            defaultValue="not a number"
+          />
+          <p className="text-xs text-danger" id={errorHelpId}>
+            Enter a number between 0 and 100.
+          </p>
+        </div>
+
+        <div className="grid gap-2">
+          <label className="text-sm font-semibold" htmlFor={lockedId}>
+            Locked field
+          </label>
+          <Input id={lockedId} disabled defaultValue="Read only" />
+          <p className="text-xs text-muted-foreground">A disabled field keeps its label visible.</p>
+        </div>
       </div>
     </Section>
   );
@@ -64,12 +109,7 @@ export function ChipsSection() {
     <Section
       id="sg-chips"
       title="Chips"
-      description={
-        <>
-          Pressable filters. Selection uses a border and a tint, plus <code>aria-pressed</code> for
-          assistive technology. These three are live.
-        </>
-      }
+      description="Pressable filters. Selection uses a border, a tint and the accent, plus aria-pressed for assistive technology. These three are live."
     >
       <div className="flex flex-wrap gap-2" role="group" aria-label="Category filter example">
         {CHIP_OPTIONS.map((chip) => (
@@ -78,7 +118,7 @@ export function ChipsSection() {
             variant="outline"
             aria-pressed={selectedChips.includes(chip)}
             onClick={() => toggleChip(chip)}
-            className="aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:text-foreground"
+            className="aria-pressed:border-primary aria-pressed:bg-[color-mix(in_oklch,var(--accent)_12%,transparent)] aria-pressed:text-foreground"
           >
             {chip}
           </Button>

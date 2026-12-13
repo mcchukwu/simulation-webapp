@@ -57,28 +57,78 @@ export const TYPE_TOKENS: TypeToken[] = [
   },
 ];
 
+export interface StyleSection {
+  id: string;
+  label: string;
+  group: string;
+}
+
+export const SECTIONS: StyleSection[] = [
+  { id: 'sg-colour', label: 'Colour', group: 'Foundations' },
+  { id: 'sg-type', label: 'Type', group: 'Foundations' },
+  { id: 'sg-buttons', label: 'Buttons', group: 'Controls' },
+  { id: 'sg-focus', label: 'Focus', group: 'Controls' },
+  { id: 'sg-inputs', label: 'Inputs and switches', group: 'Controls' },
+  { id: 'sg-sliders', label: 'Sliders', group: 'Controls' },
+  { id: 'sg-chips', label: 'Chips', group: 'Controls' },
+  { id: 'sg-badges', label: 'Badges', group: 'Feedback' },
+  { id: 'sg-tooltips', label: 'Tooltips', group: 'Feedback' },
+  { id: 'sg-cards', label: 'Cards', group: 'Surfaces' },
+  { id: 'sg-glass', label: 'Glass and HUD panels', group: 'Surfaces' },
+  { id: 'sg-dialog', label: 'Dialog', group: 'Overlays' },
+  { id: 'sg-sheet', label: 'Sheet', group: 'Overlays' },
+  { id: 'sg-motion', label: 'Motion', group: 'Motion' },
+];
+
+export const SECTION_GROUPS = [...new Set(SECTIONS.map((section) => section.group))];
+
 export const BUTTON_VARIANTS = [
   { name: 'Primary', variant: 'default' },
   { name: 'Secondary', variant: 'secondary' },
+  { name: 'Outline', variant: 'outline' },
   { name: 'Ghost', variant: 'ghost' },
+  { name: 'Destructive', variant: 'destructive' },
+  { name: 'Link', variant: 'link' },
+  { name: 'HUD', variant: 'hud' },
 ] as const;
 
-export const BUTTON_STATES = ['Default', 'Hover', 'Active', 'Disabled'] as const;
+export const BUTTON_STATES = ['Default', 'Hover', 'Active', 'Focus', 'Disabled'] as const;
 
-type ButtonVariant = (typeof BUTTON_VARIANTS)[number]['variant'];
+export type ButtonVariant = (typeof BUTTON_VARIANTS)[number]['variant'];
+export type ButtonState = (typeof BUTTON_STATES)[number];
 
 const HOVER_CLASS: Record<ButtonVariant, string> = {
-  default: 'bg-primary/80',
-  secondary: 'bg-[color-mix(in_oklch,var(--glass),var(--text)_5%)]',
-  ghost: 'bg-muted text-foreground dark:bg-muted/50',
+  default:
+    'brightness-110 shadow-[0_0_30px_color-mix(in_oklch,var(--accent)_55%,transparent),inset_0_1px_0_color-mix(in_oklch,var(--accent-ink)_18%,transparent)]',
+  secondary:
+    'border-[color-mix(in_oklch,var(--accent)_55%,transparent)] bg-[color-mix(in_oklch,var(--accent)_10%,var(--glass))]',
+  outline:
+    'border-[color-mix(in_oklch,var(--accent)_55%,transparent)] bg-[color-mix(in_oklch,var(--accent)_8%,transparent)]',
+  ghost: 'bg-[color-mix(in_oklch,var(--glass)_70%,transparent)]',
+  destructive: 'bg-[color-mix(in_oklch,var(--danger)_22%,transparent)]',
+  link: 'underline',
+  hud: 'border-stage-accent bg-[color-mix(in_oklch,var(--stage-text)_10%,transparent)] text-stage-accent',
 };
 
-export function stateClass(state: (typeof BUTTON_STATES)[number], variant: ButtonVariant): string {
+const ACTIVE_CLASS: Partial<Record<ButtonVariant, string>> = {
+  default: 'translate-y-px brightness-95',
+  destructive: 'translate-y-px brightness-95',
+};
+
+const FOCUS_CLASS: Partial<Record<ButtonVariant, string>> = {
+  hud: 'border-stage-accent ring-3 ring-stage-accent',
+  destructive: 'border-danger ring-3 ring-danger',
+};
+
+export function stateClass(state: ButtonState, variant: ButtonVariant): string {
   if (state === 'Hover') {
     return HOVER_CLASS[variant];
   }
   if (state === 'Active') {
-    return 'translate-y-px';
+    return ACTIVE_CLASS[variant] ?? 'translate-y-px';
+  }
+  if (state === 'Focus') {
+    return FOCUS_CLASS[variant] ?? 'border-ring ring-3 ring-ring';
   }
   return '';
 }
