@@ -50,7 +50,7 @@ export function NumberSlider({
 
       <div className="flex flex-wrap items-center gap-x-2 gap-y-2" data-slot="number-slider-row">
         <div
-          className="min-w-[220px] max-w-[300px] flex-1 basis-[220px]"
+          className="min-w-[180px] max-w-[300px] flex-1 basis-[180px]"
           data-slot="number-slider-track"
         >
           <Slider

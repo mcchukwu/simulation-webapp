@@ -11,7 +11,7 @@ export function SlidersSection() {
     <Section
       id="sg-sliders"
       title="Number slider"
-      description="A 220 to 300 px track for broad changes, with an editable box for exact values. Type a number and press Enter or leave the field: it snaps to the step and stays inside the range. Escape restores the current value. These three are live."
+      description="A 180 to 300 px track for broad changes, with an editable box for exact values. Type a number and press Enter or leave the field: it snaps to the step and stays inside the range. Escape restores the current value. These three are live."
     >
       <div className="grid w-full max-w-[420px] gap-6">
         <NumberSlider

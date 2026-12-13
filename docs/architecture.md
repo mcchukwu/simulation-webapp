@@ -26,7 +26,7 @@ On desktop the HUD fades four seconds after the last input and returns on pointe
 
 Overlays must not cover the subject. The engine measures the free area between docks and shifts the camera with `camera.setViewOffset`, so the subject sits in visible space. On phones the subject is lifted by half the sheet height. The inset math is a pure function with unit tests.
 
-Wheel zoom works only after the canvas is clicked or focused; before that the wheel scrolls the page, so the page never traps the visitor. Below the stage, an "About this simulation" chevron scrolls to a 720 px reading column, and the info button opens the same text in a native dialog drawer. Sliders use a 220 to 300 px track with an editable number box beside it, because fine control is hard on a long track.
+Wheel zoom works only after the canvas is clicked or focused; before that the wheel scrolls the page, so the page never traps the visitor. Below the stage, an "About this simulation" chevron scrolls to a 720 px reading column, and the info button opens the same text in a native dialog drawer. Sliders use a 180 to 300 px track with an editable number box beside it, because fine control is hard on a long track.
 
 ## Styling and components
 

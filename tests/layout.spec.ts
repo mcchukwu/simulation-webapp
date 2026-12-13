@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-for (const width of [375, 390]) {
+for (const width of [360, 375, 390]) {
   test(`keeps the Gravity number box on the slider row at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/styleguide');
