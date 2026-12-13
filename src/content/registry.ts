@@ -125,7 +125,6 @@ export interface Neighbours {
   next: SimulationEntry | null;
 }
 
-/** Wraps, so the arrow keys keep cycling through the catalogue. */
 export function categoryNeighbours(
   category: string,
   slug: string,
@@ -137,6 +136,7 @@ export function categoryNeighbours(
   );
 }
 
+/** Wraps, so the arrow keys keep cycling through the catalogue. */
 export function neighbours(
   slug: string,
   entries: readonly SimulationEntry[] = allSimulations(),

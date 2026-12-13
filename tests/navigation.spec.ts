@@ -23,11 +23,9 @@ test('shares the same navigation pieces in the style guide', async ({ page }) =>
   await expect(section.getByRole('link', { name: 'Browse every simulation' })).toBeVisible();
 });
 
-test('names the neighbouring simulation on the stage edge keys', async ({ page }) => {
+test('shows both edge key states in the style guide', async ({ page }) => {
   await page.goto('/styleguide');
-  await expect(
-    page.getByRole('button', { name: 'Previous simulation: The Galton Board' }),
-  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Previous simulation' })).toBeDisabled();
   await expect(
     page.getByRole('button', { name: 'Next simulation: Wave Function Collapse' }),
   ).toBeVisible();

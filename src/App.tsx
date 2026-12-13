@@ -29,9 +29,7 @@ export default function App() {
             <Suspense
               fallback={
                 <div className="stage-height grid place-items-center bg-background p-6">
-                  <p className="glass px-5 py-4 text-sm text-muted-foreground" role="status">
-                    Loading the simulation...
-                  </p>
+                  <StatusCard title="Loading" description="Loading the simulation..." />
                 </div>
               }
             >

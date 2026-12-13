@@ -55,6 +55,23 @@ test('opens a tooltip on keyboard focus', async ({ page }) => {
   await expect(page.getByRole('tooltip')).toContainText('Info');
 });
 
+test('keeps a disabled edge key visually quiet on hover', async ({ page }) => {
+  await page.goto('/styleguide');
+  const chip = page.locator('[data-slot="stage-edge-nav"] button:disabled').first();
+  await expect(chip).toBeVisible();
+  await chip.scrollIntoViewIfNeeded();
+
+  const surface = chip.locator('span').first();
+  const before = await surface.evaluate((element) => getComputedStyle(element).backgroundColor);
+  const box = await chip.boundingBox();
+  if (!box) throw new Error('disabled edge key has no box');
+
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.waitForTimeout(250);
+  const after = await surface.evaluate((element) => getComputedStyle(element).backgroundColor);
+  expect(after).toBe(before);
+});
+
 test('toggles a switch and opens the select menu', async ({ page }) => {
   await page.goto('/styleguide');
   const autoRotate = page.getByRole('switch', { name: 'Auto-rotate the camera' });

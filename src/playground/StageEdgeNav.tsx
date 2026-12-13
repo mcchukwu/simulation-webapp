@@ -41,7 +41,8 @@ function EdgeChip({ direction, neighbour, onNavigate }: EdgeChipProps) {
     >
       <span
         className={cn(
-          'inline-flex h-8 items-center gap-1 rounded-full border border-border/80 bg-background/85 px-2 text-xs font-semibold text-foreground shadow-sm backdrop-blur-md transition-colors group-hover/edge:bg-background',
+          'inline-flex h-8 items-center gap-1 rounded-full border border-border/80 bg-background/85 px-2 text-xs font-semibold text-foreground shadow-sm backdrop-blur-md transition-colors',
+          neighbour && 'group-hover/edge:bg-background',
           !previous && 'flex-row-reverse',
         )}
       >

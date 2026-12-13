@@ -48,8 +48,7 @@ const SAMPLE_META: SimMeta = {
   summary: 'Six paths that begin a thousandth apart, then split into two swirling wings.',
   category: 'chaos',
   difficulty: 'intermediate',
-  about:
-    'A sample of the written material that sits behind the info button and the reading column.',
+  about: 'A sample of the written material that sits behind the info button and the phone sheet.',
   howToPlay: 'Drag to orbit, then scroll to zoom. The controls stay live while the scene runs.',
   assumptions: ['A sample assumption, shown in the info dialog.'],
 };
@@ -92,7 +91,7 @@ export function HudSample() {
           infoButtonRef={infoButtonRef}
         />
         <StageEdgeNav
-          previous={{ slug: 'galton', title: 'The Galton Board' }}
+          previous={null}
           next={{ slug: 'wave-collapse', title: 'Wave Function Collapse' }}
           onNavigate={() => {}}
           className="absolute inset-x-0 top-full px-4 pt-3 sm:px-6"
@@ -114,8 +113,9 @@ export function HudSample() {
           />
           <p className="max-w-[46ch] text-sm text-muted-foreground">
             The stage bar, edge navigation, transport and dock are the same components the
-            simulation page mounts. Hover or focus an edge key to see the neighbouring simulation.
-            The dock below is live: change a value, collapse it, or open the presets.
+            simulation page mounts. Hover or focus the next key to see its neighbour; the previous
+            key stays disabled when there is none. The dock below is live: change a value, collapse
+            it, or open the presets.
           </p>
         </div>
 
@@ -161,8 +161,8 @@ export function HudSample() {
               setParams(initialParams(SAMPLE_CONTROLS));
               setPlaying(true);
             }}
-            presetCount={0}
-            onOpenPresets={() => {}}
+            presetCount={SAMPLE_PRESETS.length}
+            onOpenPresets={() => setPresetsOpen(true)}
             open={mobileOpen}
             onOpenChange={setMobileOpen}
           />

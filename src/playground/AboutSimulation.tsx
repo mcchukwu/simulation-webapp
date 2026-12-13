@@ -1,6 +1,6 @@
 import type { SimMeta } from '../engine/contract';
 
-/** The written material shared by the info drawer and the reading column. */
+/** The written material shared by the info dialog and the phone sheet. */
 export function AboutSimulation({ meta }: { meta: SimMeta }) {
   return (
     <div className="grid gap-6">

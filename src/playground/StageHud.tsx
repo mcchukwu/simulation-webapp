@@ -23,8 +23,8 @@ export function StageHud({
   onApplyPreset,
   infoOpen,
   onInfoOpenChange,
-  mobileDockOpen,
-  onMobileDockOpenChange,
+  mobileSheetOpen,
+  onMobileSheetOpenChange,
   dockCollapsed,
   onDockCollapsedChange,
   isDesktop,
@@ -46,7 +46,7 @@ export function StageHud({
   const presets = entry.presets ?? [];
   const infoButtonRef = useRef<HTMLButtonElement>(null);
   const presetsButtonRef = useRef<HTMLButtonElement>(null);
-  const modalOpen = infoOpen || presetsOpen || mobileDockOpen;
+  const modalOpen = infoOpen || presetsOpen || mobileSheetOpen;
   const [barHeight, setBarHeight] = useState(56);
 
   useEffect(() => {
@@ -139,7 +139,7 @@ export function StageHud({
             ) : null}
 
             {!isDesktop ? (
-              <div ref={bottomRef} className="absolute inset-x-4 bottom-3">
+              <div ref={bottomRef} className="absolute inset-x-4 bottom-3 sm:inset-x-6">
                 <MobileControls
                   title={meta.title}
                   controls={entry.controls}
@@ -152,8 +152,8 @@ export function StageHud({
                   presetCount={presets.length}
                   onOpenPresets={() => onPresetsOpenChange(true)}
                   presetButtonRef={presetsButtonRef}
-                  open={mobileDockOpen}
-                  onOpenChange={onMobileDockOpenChange}
+                  open={mobileSheetOpen}
+                  onOpenChange={onMobileSheetOpenChange}
                 />
               </div>
             ) : null}

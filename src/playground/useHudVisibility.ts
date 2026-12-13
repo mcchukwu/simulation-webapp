@@ -13,7 +13,7 @@ interface HudVisibilityOptions {
 
 /**
  * Owns the stage HUD's fade. Pointer or key input brings it back; H hides it
- * until H is pressed again, except that keyboard focus inside always reveals it.
+ * until H is pressed again or keyboard focus moves inside.
  */
 export function useHudVisibility({ enabled, blocked }: HudVisibilityOptions) {
   const [shown, setShown] = useState(true);
@@ -135,6 +135,9 @@ export function useHudVisibility({ enabled, blocked }: HudVisibilityOptions) {
   }, [clearTimer, schedule]);
 
   const onPointerOver = useCallback(() => {
+    if (manualHidden.current) {
+      return;
+    }
     pointerInside.current = true;
     clearTimer();
     setShown(true);

@@ -18,8 +18,8 @@ export interface StageHudProps {
   onApplyPreset(preset: Preset): void;
   infoOpen: boolean;
   onInfoOpenChange(open: boolean): void;
-  mobileDockOpen: boolean;
-  onMobileDockOpenChange(open: boolean): void;
+  mobileSheetOpen: boolean;
+  onMobileSheetOpenChange(open: boolean): void;
   dockCollapsed: boolean;
   onDockCollapsedChange(collapsed: boolean): void;
   isDesktop: boolean;

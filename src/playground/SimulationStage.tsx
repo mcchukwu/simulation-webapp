@@ -35,7 +35,7 @@ export function SimulationStage({ entry }: { entry: SimulationEntry }) {
   const reducedMotion = usePrefersReducedMotion();
   const [infoOpen, setInfoOpen] = useState(false);
   const [presetsOpen, setPresetsOpen] = useState(false);
-  const [mobileDockOpen, setMobileDockOpen] = useState(false);
+  const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [dockCollapsed, setDockCollapsed] = useState(false);
 
   const stageRef = useRef<HTMLDivElement>(null);
@@ -43,7 +43,7 @@ export function SimulationStage({ entry }: { entry: SimulationEntry }) {
   const dockRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
-  const modalOpen = infoOpen || presetsOpen || mobileDockOpen;
+  const modalOpen = infoOpen || presetsOpen || mobileSheetOpen;
   const hud = useHudVisibility({ enabled: isDesktop && !reducedMotion, blocked: modalOpen });
   const insets = useStageInsets({
     active: status === 'ready',
@@ -127,8 +127,8 @@ export function SimulationStage({ entry }: { entry: SimulationEntry }) {
         onApplyPreset={applyPreset}
         infoOpen={infoOpen}
         onInfoOpenChange={setInfoOpen}
-        mobileDockOpen={mobileDockOpen}
-        onMobileDockOpenChange={setMobileDockOpen}
+        mobileSheetOpen={mobileSheetOpen}
+        onMobileSheetOpenChange={setMobileSheetOpen}
         dockCollapsed={dockCollapsed}
         onDockCollapsedChange={setDockCollapsed}
         isDesktop={isDesktop}

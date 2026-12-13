@@ -8,7 +8,7 @@ This document explains how the app fits together, why the simulation page is lai
 
 ## The stage and the HUD
 
-Browsing and reading pages sit in a 1200 px column with the site header and footer. The simulation page does not: the site header and footer are hidden, and the stage is the whole viewport. The stage bar overlays the top edge and the canvas runs behind it; the camera inset keeps the subject below the bar. There is no reading column under the stage.
+Browsing and reading pages sit in a 1200 px column with the site header and footer. The simulation page does not: the site header and footer are hidden, and the stage is the whole viewport. The stage bar overlays the top edge and the canvas runs behind it; the camera inset keeps the subject below the bar. There is no content section below it.
 
 There is no fixed side rail and no canvas width cap. A rail takes a slice of the scene; a cap leaves black bars on wide monitors. The scene fills the edge, and controls float over it as small glass docks. What is capped is cost: rendered resolution follows the pixel budget below, and the camera adapts to any aspect ratio.
 
@@ -16,20 +16,20 @@ The stage is `100dvh`. `dvh` follows phone browser bars; `vh` does not, and the 
 
 HUD, all glass and all from the page theme:
 
-- One flat stage bar, attached to the top edge: a back key to the category, the category crumb and title, a one-line summary on very wide screens, then theme, quality, fullscreen and info on the right. It is a page bar, not a floating card.
-- Previous and next simulation keys, one at each top corner below the bar, outside every card. They are category-scoped; the neighbour title replaces the short label on hover or focus. They become compact icon keys on small screens, keep a 44 px target, and stay disabled when the category has no other simulation.
+- One flat stage bar, attached to the top edge: a back key to the category, the category crumb and title, a one-line summary on very wide screens, then the disabled sound placeholder, theme, quality, fullscreen and info on the right. It is a page bar, not a floating card. Fullscreen appears from 640 px up: iOS Safari does not expose element fullscreen, and the stage already fills the phone viewport.
+- Previous and next simulation keys, one at each top corner below the bar, outside every card. They are category-scoped; the neighbour title replaces the short label on hover or focus. They become compact icon keys on small screens, keep a 44 px target, and stay disabled when the category has no other simulation, with no hover fill.
 - Parameter dock, right, max 320 px, collapsible, built from the simulation's control specs. It starts below the edge keys. A simulation never writes HUD code. Below 1100 px the dock is replaced by the phone tray and its parameter sheet.
 - Transport bar, bottom centre on desktop: play and pause, reset, presets.
 - One bottom tray below 1100 px: transport, presets and a Parameters button that opens the same controls in a rounded bottom sheet. The tray is one card, not a transport card stacked on a peek card.
 - Hint line, bottom left, desktop only. Small screens rely on the info sheet's "How to play".
 
-On desktop the dock and transport fade four seconds after the last input and return on pointer move; `H` toggles them. The stage bar and edge keys stay visible. The controls never fade while something inside has keyboard focus and stay visible under `prefers-reduced-motion`. Below 1100 px the tray and sheet are the controls.
+On desktop the dock and transport fade four seconds after the last input and return on pointer move; `H` toggles them. After an `H` hide the pointer stays quiet until `H` or keyboard focus brings them back. The stage bar and edge keys stay visible. The controls never fade while something inside has keyboard focus and stay visible under `prefers-reduced-motion`. Below 1100 px the tray and sheet are the controls.
 
 Overlays must not cover the subject. The engine measures the free area between the top bar, dock and bottom tray and shifts the camera with `camera.setViewOffset`, so the subject sits in visible space. The inset math is a pure function with unit tests.
 
 The whole simulation page follows the light and dark choice. The canvas clears to `--bg`; the HUD uses the page glass, border and text roles. The engine passes the current theme to the simulation at mount and calls `setTheme` when it changes. The Lorenz attractor switches from additive trails on the dark field to normal blending and stronger opacity on the light one. There is no permanently dark stage.
 
-Wheel zoom works only after the canvas is clicked or focused; before that the wheel scrolls the page, so the page never traps the visitor. The info button opens one scrollable dialog on wide screens or one rounded bottom sheet on small screens. That is the only about surface: there is no side drawer and no separate chevron or reading column. Sliders use a 180 to 300 px track; the editable number box sits on the same top line as the track, the unit lives inside that box, and the min and max helper sits below it.
+Wheel zoom works only after the canvas is clicked or focused; before that the stage leaves the wheel alone, so the page never traps the visitor. The info button opens one scrollable dialog on wide screens or one rounded bottom sheet on small screens. That is the only about surface: there is no side drawer and no separate chevron. Sliders use a 180 to 300 px track; the editable number box sits on the same top line as the track, the unit lives inside that box, and the min and max helper sits below it.
 
 ### Simulation page conventions
 
@@ -46,7 +46,7 @@ These are the decisions the interface is held to. The source tests and browser t
 - Radius: 12 px for controls, 16 px for surfaces, 8 px for menu rows. A rectangular button never becomes a pill. The edge navigation keys are the one exception: they are small canvas chips and read as a pill on purpose. Other pills are reserved for shapes where the pill is the control, such as the switch and the slider thumb. The play button is a rectangular key, not a circle.
 - Focus is a 2 px outline in the violet focus colour, tight to the border. No Tailwind `ring-*` focus and no offset that can land on a neighbouring label. The compact number box replaces its border on focus instead of drawing outside it. A source test enforces the shared outline on Button, Input, Select, Switch, Slider and Badge.
 - Borders are 1 px theme borders. No decorative corner brackets, no border plus a ring saying the same thing, and no extra panel around a panel. Controls use the shared Button, Input, Select, Switch and Slider in the header, the HUD and the style guide. Header nav items and footer links use the shared NavItem and TextLink; the current header item is a soft accent tint with a hairline border, not an inset underline.
-- One flat stage bar holds the back key, title, summary and system keys; previous and next are edge chips below it. There is one transport, one parameter dock and one phone tray. The info is one dialog or bottom sheet. The old title card plus system strip, the side drawer, the about reading column and the stage footer are gone. Elements keep a 12 px minimum gap at the HUD edges; the side gutter is 16 px on small screens and 24 px above 640 px.
+- One flat stage bar holds the back key, title, summary and system keys; previous and next are edge chips below it. There is one transport, one parameter dock and one phone tray. The info is one dialog or bottom sheet. The old title card plus system strip, the side drawer and the stage footer are gone. Elements keep a 12 px minimum gap at the HUD edges; the side gutter is 16 px on small screens and 24 px above 640 px.
 - The simulation page follows the light and dark choice end to end: canvas, HUD, menus, dialogs and transport. A simulation that needs different blending or colour treatment implements `setTheme` and reads the tokens again.
 - Sliders align the number box with the slider track, with the unit inside the box, min and max helper text below and a 44 px target. Labels stay above the row. The compact box turns its own border violet on focus so the focus never overlays the track or the label.
 - Tooltips are the shadcn Tooltip only, with a `kbd` shortcut when one exists. Icon-only buttons carry an `aria-label`; there are no native `title` attributes.

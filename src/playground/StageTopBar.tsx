@@ -1,6 +1,6 @@
 import type { Ref } from 'react';
 import { Link } from 'react-router';
-import { ArrowLeft, Moon, Sun } from 'lucide-react';
+import { ArrowLeft, Moon, Sun, Volume2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { QualityTier } from '../engine/quality';
 import { useTheme } from '../theme/useTheme';
@@ -65,6 +65,16 @@ export function StageTopBar({
         ) : null}
 
         <div className="ml-auto flex shrink-0 items-center gap-1">
+          {/* The sound engine arrives in a later step. The control stays visible but disabled. */}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="Sound, coming soon"
+            disabled
+          >
+            <Volume2 className="size-5" />
+          </Button>
           <Button
             type="button"
             variant="ghost"
