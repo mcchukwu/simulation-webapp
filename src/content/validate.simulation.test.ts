@@ -12,6 +12,19 @@ describe('simulationProblems', () => {
     expect(simulationProblems([], knownCategories)).toEqual([]);
   });
 
+  it('rejects a folder slug that is not lowercase kebab-case', () => {
+    const problems = simulationProblems(
+      [
+        makeSimulation({
+          slug: 'Lorenz',
+          definition: makeMetadata({ meta: { ...makeMetadata().meta, slug: 'Lorenz' } }),
+        }),
+      ],
+      knownCategories,
+    );
+    expect(text(problems)).toContain('chaos/Lorenz: folder "Lorenz" is not lowercase kebab-case');
+  });
+
   it('rejects a slug that differs from the folder name', () => {
     const problems = simulationProblems(
       [

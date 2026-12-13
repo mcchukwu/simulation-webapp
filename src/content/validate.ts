@@ -19,6 +19,7 @@ export interface SimulationInput {
 const TONES: ReadonlySet<string> = new Set(COLOUR_TONES);
 const AMBIENTS: ReadonlySet<string> = new Set(AMBIENT_PROFILES);
 const LEVELS: ReadonlySet<string> = new Set(DIFFICULTIES);
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function isBlank(value: string): boolean {
   return value.trim().length === 0;
@@ -33,6 +34,9 @@ export function categoryProblems(entries: readonly CategoryInput[]): string[] {
 
     if (category.slug !== slug) {
       problems.push(`${where}: slug "${category.slug}" must match the file name "${slug}"`);
+    }
+    if (!SLUG.test(category.slug)) {
+      problems.push(`${where}: slug "${category.slug}" is not lowercase kebab-case`);
     }
     if (seen.has(category.slug)) {
       problems.push(`${where}: duplicate category slug "${category.slug}"`);
@@ -69,6 +73,9 @@ export function simulationProblems(
 
     if (meta.slug !== slug) {
       problems.push(`${where}: meta.slug "${meta.slug}" must match the folder name "${slug}"`);
+    }
+    if (!SLUG.test(slug)) {
+      problems.push(`${where}: folder "${slug}" is not lowercase kebab-case`);
     }
     if (meta.category !== category) {
       problems.push(

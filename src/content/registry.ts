@@ -98,18 +98,26 @@ export function allSimulations(): SimulationEntry[] {
   return discoveredSimulations.map(entryFor).sort(byCategoryThenSlug);
 }
 
-export function allCategories(): Category[] {
-  return discoveredCategories
+export function allCategories(
+  categories: readonly DiscoveredCategory[] = discoveredCategories,
+): Category[] {
+  return categories
     .map(({ category }) => category)
     .sort((left, right) => compare(left.slug, right.slug));
 }
 
-export function simulationsIn(category: string): SimulationEntry[] {
-  return allSimulations().filter((entry) => entry.category === category);
+export function simulationsIn(
+  category: string,
+  entries: readonly SimulationEntry[] = allSimulations(),
+): SimulationEntry[] {
+  return entries.filter((entry) => entry.category === category);
 }
 
-export function findSimulation(slug: string): SimulationEntry | undefined {
-  return allSimulations().find((entry) => entry.slug === slug);
+export function findSimulation(
+  slug: string,
+  entries: readonly SimulationEntry[] = allSimulations(),
+): SimulationEntry | undefined {
+  return entries.find((entry) => entry.slug === slug);
 }
 
 export interface Neighbours {

@@ -10,6 +10,7 @@ import {
   simulationsIn,
 } from './registry';
 import { categoryProblems, simulationProblems } from './validate';
+import { makeCategory } from './validate.fixtures';
 
 const entry = (category: string, slug: string): SimulationEntry => ({
   category,
@@ -28,6 +29,10 @@ const entry = (category: string, slug: string): SimulationEntry => ({
 });
 
 const folderOf = (path: string): string => path.split('/').slice(0, -1).join('/');
+
+const chaosA = entry('chaos', 'a');
+const wavesB = entry('waves-and-light', 'b');
+const fixtureEntries = [wavesB, chaosA];
 
 describe('discovery', () => {
   it('validates every category file', () => {
@@ -50,33 +55,51 @@ describe('discovery', () => {
 });
 
 describe('allCategories', () => {
-  it('returns the eight planned categories in slug order', () => {
-    expect(allCategories().map(({ slug }) => slug)).toEqual([
-      'chaos',
-      'crowds-and-traffic',
-      'electricity-and-magnetism',
-      'fluids-and-particles',
-      'gravity-and-space',
-      'life-and-swarms',
-      'math-and-probability',
-      'waves-and-light',
-    ]);
+  const chaos = makeCategory({ slug: 'chaos' });
+  const waves = makeCategory({ slug: 'waves-and-light', title: 'Waves and light' });
+  const shuffled = [
+    { slug: 'waves-and-light', category: waves },
+    { slug: 'chaos', category: chaos },
+  ];
+
+  it('returns the categories in slug order', () => {
+    expect(allCategories(shuffled)).toEqual([chaos, waves]);
+  });
+
+  it('keeps the discovered catalogue sorted and unique', () => {
+    const slugs = allCategories().map(({ slug }) => slug);
+    expect(slugs).toEqual([...slugs].sort());
+    expect(new Set(slugs).size).toBe(slugs.length);
   });
 });
 
 describe('simulationsIn', () => {
+  it('returns only the simulations in one category', () => {
+    expect(simulationsIn('chaos', fixtureEntries)).toEqual([chaosA]);
+  });
+
   it('returns nothing for a category with no simulations', () => {
-    expect(simulationsIn('chaos')).toEqual([]);
+    expect(simulationsIn('chaos', [wavesB])).toEqual([]);
   });
 
   it('returns nothing for a category that does not exist', () => {
-    expect(simulationsIn('sounds')).toEqual([]);
+    expect(simulationsIn('sounds', fixtureEntries)).toEqual([]);
   });
 });
 
 describe('findSimulation', () => {
+  it('finds a simulation by slug', () => {
+    expect(findSimulation('a', fixtureEntries)).toBe(chaosA);
+  });
+
   it('returns undefined when nothing matches', () => {
-    expect(findSimulation('lorenz')).toBeUndefined();
+    expect(findSimulation('not-a-simulation', fixtureEntries)).toBeUndefined();
+  });
+
+  it('searches only the entries it is given', () => {
+    const lorenz = entry('chaos', 'lorenz');
+    expect(findSimulation('lorenz', [lorenz])).toBe(lorenz);
+    expect(findSimulation('not-a-simulation', [lorenz])).toBeUndefined();
   });
 });
 

@@ -11,6 +11,15 @@ describe('categoryProblems', () => {
     expect(categoryProblems([])).toEqual([]);
   });
 
+  it('rejects a slug that is not lowercase kebab-case', () => {
+    const problems = categoryProblems([
+      { slug: 'Fluids', category: makeCategory({ slug: 'Fluids' }) },
+    ]);
+    expect(text(problems)).toContain(
+      'categories/Fluids.ts: slug "Fluids" is not lowercase kebab-case',
+    );
+  });
+
   it('rejects a slug that differs from the file name', () => {
     const problems = categoryProblems([
       { slug: 'chaos', category: makeCategory({ slug: 'chaos-2' }) },
