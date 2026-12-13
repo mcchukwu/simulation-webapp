@@ -120,6 +120,8 @@ export function SimulationStage({ entry }: { entry: SimulationEntry }) {
   return (
     <div
       ref={stageRef}
+      data-slot="stage"
+      data-status={status}
       className={cn(
         'relative w-full overflow-hidden bg-background',
         fullscreen.isFullscreen ? 'h-dvh' : 'stage-height',

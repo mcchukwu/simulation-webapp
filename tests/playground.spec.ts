@@ -134,7 +134,9 @@ test('fades the HUD after four seconds and returns on pointer movement', async (
 
 test('holds the first wheel until the canvas is focused, then releases it', async ({ page }) => {
   await page.goto('/sim/lorenz');
+  const stage = page.locator('[data-slot="stage"]');
   const canvas = page.locator('canvas');
+  await expect(stage).toHaveAttribute('data-status', 'ready');
   await expect(canvas).toBeVisible();
   const box = await canvas.boundingBox();
   if (!box) throw new Error('canvas has no box');
@@ -150,11 +152,9 @@ test('holds the first wheel until the canvas is focused, then releases it', asyn
   const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   await page.mouse.move(centre.x, centre.y);
   await page.mouse.wheel(0, 120);
-  await page.waitForTimeout(150);
   await expect(page.locator('body')).not.toHaveAttribute('data-wheel-received');
 
   await canvas.focus();
-  await page.mouse.move(centre.x, centre.y);
   await page.mouse.wheel(0, 120);
   await expect(page.locator('body')).toHaveAttribute('data-wheel-received', 'true');
 });

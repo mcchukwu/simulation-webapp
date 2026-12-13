@@ -38,6 +38,7 @@ Wheel zoom works only after the canvas is clicked or focused; before that the st
 - Live readouts are a shared slot. When a simulation has numbers worth watching, it will declare them in the contract and the same readout component will render them on desktop and in the phone sheet. Until that slot exists, do not ship a bespoke data panel; the current Lorenz page is deliberately clean.
 - Listing cards use a captured frame of the simulation, lazy-loaded, with a token-drawn fallback while it loads or when it is missing. The screenshot is part of the card, not a decorative image beside it. The card arrow is only the open action.
 - Small screens are the same page, not a reduced copy: one bottom tray, compact edge keys, the parameter sheet, and the same theme and info controls. Every card keeps a 12 px gap from its neighbour and a 16 px page gutter; nothing touches the viewport edge.
+- The stage bar h1 is the title that must stay whole at 320 px. The category crumb above it can truncate; the back key and the category page carry the full name.
 
 ## Design rules
 
