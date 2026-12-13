@@ -123,6 +123,16 @@ describe('filesFor', () => {
     expect(index).not.toMatch(/#[0-9a-f]{3,8}\b/i);
   });
 
+  it('steps the model in place so update allocates nothing', () => {
+    const files = filesFor({ category: 'chaos', slug: 'double-pendulum', title: 'Pendulum' });
+
+    expect(files['model.ts']).toContain(
+      'export function step(state: ModelState, dt: number, frequency: number): void',
+    );
+    expect(files['model.ts']).not.toContain('return { x, v };');
+    expect(files['index.ts']).toContain('step(state, dt, speed);');
+  });
+
   it('formats every file the way the repository formats source', async () => {
     const options = await prettier.resolveConfig(path.join(repository, 'src', 'main.tsx'));
     const files = filesFor({

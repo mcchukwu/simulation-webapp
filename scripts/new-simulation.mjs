@@ -127,12 +127,12 @@ export function createModel(amplitude = 1): ModelState {
 }
 
 /** Velocity Verlet keeps an undamped oscillator's energy bounded. */
-export function step(state: ModelState, dt: number, frequency: number): ModelState {
+export function step(state: ModelState, dt: number, frequency: number): void {
   const stiffness = frequency * frequency;
   const acceleration = -stiffness * state.x;
   const x = state.x + state.v * dt + 0.5 * acceleration * dt * dt;
-  const v = state.v + 0.5 * (acceleration - stiffness * x) * dt;
-  return { x, v };
+  state.v += 0.5 * (acceleration - stiffness * x) * dt;
+  state.x = x;
 }
 
 export function energy(state: ModelState, frequency: number): number {
@@ -168,7 +168,7 @@ function create(ctx: SimContext): SimInstance {
 
   return {
     update(dt: number) {
-      state = step(state, dt, speed);
+      step(state, dt, speed);
       mesh.scale.setScalar(1 + 0.2 * state.x);
       mesh.rotation.y += dt * 0.6;
       mesh.rotation.x += dt * 0.2;
@@ -200,9 +200,9 @@ describe('model', () => {
     const frequency = 2;
     const amplitude = 1;
     const quarter = Math.PI / (2 * frequency);
-    let state = createModel(amplitude);
+    const state = createModel(amplitude);
     for (let i = 0; i < 500; i += 1) {
-      state = step(state, quarter / 500, frequency);
+      step(state, quarter / 500, frequency);
     }
     expect(Math.abs(state.v)).toBeCloseTo(amplitude * frequency, 3);
   });
@@ -210,9 +210,9 @@ describe('model', () => {
   it('returns to its starting point after one period', () => {
     const frequency = 2;
     const period = (2 * Math.PI) / frequency;
-    let state = createModel(1);
+    const state = createModel(1);
     for (let i = 0; i < 2000; i += 1) {
-      state = step(state, period / 2000, frequency);
+      step(state, period / 2000, frequency);
     }
     expect(state.x).toBeCloseTo(1, 3);
     expect(state.v).toBeCloseTo(0, 3);
@@ -220,10 +220,10 @@ describe('model', () => {
 
   it('keeps the energy of an undamped oscillator steady', () => {
     const frequency = 2;
-    let state = createModel(1);
+    const state = createModel(1);
     const before = energy(state, frequency);
     for (let i = 0; i < 2000; i += 1) {
-      state = step(state, 0.001, frequency);
+      step(state, 0.001, frequency);
     }
     expect(energy(state, frequency)).toBeCloseTo(before, 3);
   });
