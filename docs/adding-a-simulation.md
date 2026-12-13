@@ -80,7 +80,7 @@ Rules that keep it fast and reviewable:
 
 - Create geometry, materials and arrays once. Never allocate inside `update`.
 - Use instancing for many similar objects, and points or shader work for particles.
-- Read colours from the design tokens. The template's `token()` helper reads a CSS variable such as `--accent` once in `create()`; that is the only DOM read a simulation may do. Never query the DOM inside `update` or the pointer handlers, and never hard-code a colour.
+- Read colours from the design tokens with the shared `readToken()` helper in `src/design/readToken.ts`. Call it once in `create()` for a variable such as `--accent`; that is the only DOM read a simulation may do. Never query the DOM inside `update` or the pointer handlers, and never hard-code a colour.
 - Scale counts and detail by `ctx.quality`: `detail` is a fraction of your detail budget, `pixelRatio` caps resolution and `effects` says whether optional effects may run.
 - Dispose every geometry, material and texture in `dispose()`. The page may open and close your simulation many times.
 - It must be moving when it opens, unless the visitor prefers reduced motion. A still scene feels broken.

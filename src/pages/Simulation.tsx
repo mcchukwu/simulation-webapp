@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import type { SimHostHandle } from '../engine/host';
+import { PAGE_COLUMN } from '../app/pageColumn';
 import { findSimulation } from '../content/registry';
+import type { SimHostHandle } from '../engine/host';
 import { Page } from './Page';
 
 type Status = 'loading' | 'ready' | 'failed';
@@ -47,7 +48,7 @@ export function Simulation() {
 
   if (!entry) {
     return (
-      <div className="page-gutter mx-auto w-full max-w-[var(--content-width)] pt-20 pb-24">
+      <div className={PAGE_COLUMN}>
         <Page eyebrow="Simulation" title="Simulation not found">
           <p className="max-w-[60ch] text-lg text-muted-foreground">
             There is no simulation with the address <code>{slug || '(empty)'}</code>.
@@ -79,7 +80,7 @@ export function Simulation() {
         </Link>
       </div>
 
-      <p className="stage-bottom pointer-events-none absolute inset-x-0 text-center text-sm text-stage-text-dim">
+      <p className="stage-hint stage-bottom pointer-events-none absolute inset-x-0 text-center text-sm text-stage-text-dim">
         Drag to orbit. Scroll to zoom.
       </p>
 

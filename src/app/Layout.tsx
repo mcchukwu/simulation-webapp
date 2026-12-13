@@ -4,6 +4,7 @@ import { Moon, Sun, Volume2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useTheme } from '../theme/useTheme';
+import { PAGE_COLUMN } from './pageColumn';
 import { REPOSITORY_URL, SITE_NAME } from './site';
 import { useHeaderHeight } from './useHeaderHeight';
 
@@ -84,12 +85,7 @@ export function Layout() {
       <main
         id="main"
         tabIndex={-1}
-        className={cn(
-          'w-full flex-1',
-          isFullBleedPath(pathname)
-            ? 'p-0'
-            : 'page-gutter mx-auto max-w-[var(--content-width)] pt-20 pb-24',
-        )}
+        className={cn('w-full flex-1', isFullBleedPath(pathname) ? 'p-0' : PAGE_COLUMN)}
       >
         <Outlet />
       </main>

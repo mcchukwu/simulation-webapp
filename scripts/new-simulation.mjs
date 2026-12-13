@@ -141,6 +141,7 @@ export function energy(state: ModelState, frequency: number): number {
 `;
 
 const INDEX = `import { IcosahedronGeometry, Mesh, MeshBasicMaterial } from 'three';
+import { readToken } from '../../../design/readToken';
 import type {
   ParamValue,
   SimContext,
@@ -150,14 +151,9 @@ import type {
 import { definition } from './meta';
 import { createModel, step } from './model';
 
-// Colours come from the theme, so the scene follows the light and dark tokens.
-function token(name: string): string {
-  return getComputedStyle(document.documentElement).getPropertyValue(\`--\${name}\`).trim();
-}
-
 function create(ctx: SimContext): SimInstance {
   const geometry = new IcosahedronGeometry(1, 1);
-  const material = new MeshBasicMaterial({ color: token('accent'), wireframe: true });
+  const material = new MeshBasicMaterial({ color: readToken('accent'), wireframe: true });
   const mesh = new Mesh(geometry, material);
   ctx.scene.add(mesh);
   ctx.camera.position.set(0, 0, 4);

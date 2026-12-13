@@ -1,6 +1,5 @@
 import { useLayoutEffect, type RefObject } from 'react';
 
-/** Publishes the measured bar height so the full-bleed stage can subtract it. */
 export function useHeaderHeight(ref: RefObject<HTMLElement | null>): void {
   useLayoutEffect(() => {
     const header = ref.current;

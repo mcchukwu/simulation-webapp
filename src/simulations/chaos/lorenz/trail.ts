@@ -16,6 +16,9 @@ export interface Trail {
   positions: Float32Array;
   head: number;
   filled: number;
+  dirtyStart: number;
+  dirtyLinks: number;
+  dirtyWrapped: boolean;
 }
 
 export function createTrail(material: LineBasicMaterial, capacity = TRAIL_CAPACITY): Trail {
@@ -29,7 +32,18 @@ export function createTrail(material: LineBasicMaterial, capacity = TRAIL_CAPACI
   const line = new LineSegments(geometry, material);
   line.frustumCulled = false;
 
-  return { capacity, geometry, attribute, line, positions, head: 0, filled: 0 };
+  return {
+    capacity,
+    geometry,
+    attribute,
+    line,
+    positions,
+    head: 0,
+    filled: 0,
+    dirtyStart: 0,
+    dirtyLinks: 0,
+    dirtyWrapped: false,
+  };
 }
 
 /**
@@ -57,11 +71,44 @@ export function appendLink(
   trail.positions[mirrored + 3] = to.x;
   trail.positions[mirrored + 4] = to.y;
   trail.positions[mirrored + 5] = to.z;
-  trail.attribute.addUpdateRange(slot, 6);
-  trail.attribute.addUpdateRange(mirrored, 6);
-  trail.attribute.needsUpdate = true;
+  if (trail.dirtyLinks === 0) {
+    trail.dirtyStart = slot;
+  } else if (slot !== trail.dirtyStart + trail.dirtyLinks * 6) {
+    trail.dirtyWrapped = true;
+  }
+  trail.dirtyLinks += 1;
   trail.head = (trail.head + 1) % trail.capacity;
   trail.filled = Math.min(trail.filled + 1, trail.capacity);
+}
+
+/**
+ * Sends one range per ring copy for the links written since the last frame.
+ * A wrap inside a frame falls back to the whole buffer.
+ */
+export function flushTrail(trail: Trail): void {
+  if (trail.dirtyLinks === 0) return;
+
+  const attribute = trail.attribute;
+  if (trail.dirtyWrapped) {
+    attribute.clearUpdateRanges();
+  } else {
+    const start = trail.dirtyStart;
+    const count = trail.dirtyLinks * 6;
+    attribute.addUpdateRange(start, count);
+    attribute.addUpdateRange(start + trail.capacity * 6, count);
+  }
+  attribute.needsUpdate = true;
+  trail.dirtyStart = 0;
+  trail.dirtyLinks = 0;
+  trail.dirtyWrapped = false;
+}
+
+/** The first render uploads the full buffer, so warm-up ranges would repeat it. */
+export function discardTrailUpdates(trail: Trail): void {
+  trail.attribute.clearUpdateRanges();
+  trail.dirtyStart = 0;
+  trail.dirtyLinks = 0;
+  trail.dirtyWrapped = false;
 }
 
 export function showTail(trail: Trail, visible: number): void {

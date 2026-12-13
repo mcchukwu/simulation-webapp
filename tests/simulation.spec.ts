@@ -15,15 +15,17 @@ for (const viewport of VIEWPORTS) {
     await page.setViewportSize(viewport);
     await page.goto('/sim/lorenz');
     await page.evaluate(() => document.fonts.ready);
-    await expect(page.getByRole('heading', { name: 'Lorenz attractor' })).toBeVisible();
+    const heading = page.getByRole('heading', { name: 'Lorenz attractor' });
+    await expect(heading).toBeVisible();
 
-    const [headerBox, stageBox, hintBox] = await Promise.all([
+    const [headerBox, stageBox, hintBox, cardBox] = await Promise.all([
       page.locator('header').boundingBox(),
       page.locator('main > div').first().boundingBox(),
       page.getByText('Drag to orbit. Scroll to zoom.').boundingBox(),
+      heading.locator('..').boundingBox(),
     ]);
 
-    if (!headerBox || !stageBox || !hintBox) {
+    if (!headerBox || !stageBox || !hintBox || !cardBox) {
       throw new Error('stage boxes not found');
     }
 
@@ -36,6 +38,7 @@ for (const viewport of VIEWPORTS) {
     expect(stageBox.height).toBeCloseTo(viewport.height - headerBox.height, 0);
     expect(stageBox.y + stageBox.height).toBeLessThanOrEqual(viewport.height + 0.5);
     expect(hintBox.y).toBeGreaterThanOrEqual(stageBox.y);
+    expect(hintBox.y).toBeGreaterThanOrEqual(cardBox.y + cardBox.height);
     expect(hintBox.y + hintBox.height).toBeLessThanOrEqual(viewport.height);
 
     const footerTop = await page
@@ -44,6 +47,29 @@ for (const viewport of VIEWPORTS) {
     expect(footerTop).toBeGreaterThanOrEqual(viewport.height - 0.5);
   });
 }
+
+test('hides the orbit hint when the stage is too short', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 200 });
+  await page.goto('/sim/lorenz');
+  await page.evaluate(() => document.fonts.ready);
+
+  const heading = page.getByRole('heading', { name: 'Lorenz attractor' });
+  await expect(heading).toBeVisible();
+
+  const hint = page.getByText('Drag to orbit. Scroll to zoom.');
+  await expect(hint).toBeHidden();
+
+  const [cardBox, hintBox] = await Promise.all([
+    heading.locator('..').boundingBox(),
+    hint.boundingBox(),
+  ]);
+  if (!cardBox) {
+    throw new Error('stage card not found');
+  }
+  if (hintBox) {
+    expect(hintBox.y).toBeGreaterThanOrEqual(cardBox.y + cardBox.height);
+  }
+});
 
 test('mounts the Lorenz attractor without errors', async ({ page }) => {
   const errors: string[] = [];

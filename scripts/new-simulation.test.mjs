@@ -114,12 +114,14 @@ describe('filesFor', () => {
     );
   });
 
-  it('keeps the raw-colour rule: the placeholder reads the token instead of a literal', () => {
+  it('keeps the raw-colour rule: the placeholder uses the shared token reader', () => {
     const index = filesFor({ category: 'chaos', slug: 'double-pendulum', title: 'Pendulum' })[
       'index.ts'
     ];
 
-    expect(index).toContain('getPropertyValue(`--${name}`)');
+    expect(index).toContain("import { readToken } from '../../../design/readToken';");
+    expect(index).toContain("readToken('accent')");
+    expect(index).not.toContain('getPropertyValue');
     expect(index).not.toMatch(/#[0-9a-f]{3,8}\b/i);
   });
 

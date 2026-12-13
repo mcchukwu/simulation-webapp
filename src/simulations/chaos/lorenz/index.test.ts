@@ -43,12 +43,14 @@ describe('lorenz model', () => {
 
   it('has the known fixed points above rho one', () => {
     const points = fixedPoints(CLASSIC);
-    const radius = Math.sqrt(CLASSIC.beta * (CLASSIC.rho - 1));
 
-    expect(radius).toBeCloseTo(8.485281, 5);
     expect(points).toHaveLength(2);
-    expect(points[0]).toEqual({ x: radius, y: radius, z: CLASSIC.rho - 1 });
-    expect(points[1]).toEqual({ x: -radius, y: -radius, z: CLASSIC.rho - 1 });
+    expect(points[0]!.x).toBeCloseTo(8.485281, 5);
+    expect(points[0]!.y).toBeCloseTo(8.485281, 5);
+    expect(points[0]!.z).toBe(27);
+    expect(points[1]!.x).toBeCloseTo(-8.485281, 5);
+    expect(points[1]!.y).toBeCloseTo(-8.485281, 5);
+    expect(points[1]!.z).toBe(27);
 
     for (const point of points) {
       const at = speed(point, CLASSIC);
