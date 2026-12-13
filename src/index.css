@@ -2,6 +2,7 @@
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 @import './design/utilities.css';
+@import './design/base.css';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -160,86 +161,4 @@
 
   --glass-opacity: 78%;
   --border-opacity: 72%;
-}
-
-@layer base {
-  * {
-    @apply border-border outline-ring;
-  }
-
-  body {
-    @apply bg-background text-foreground font-sans;
-    min-height: 100dvh;
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
-  }
-
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    font-family: var(--font-display);
-    font-weight: 600;
-    line-height: 1.1;
-    letter-spacing: -0.01em;
-    text-wrap: balance;
-  }
-
-  a {
-    @apply text-primary;
-    text-decoration-thickness: 0.08em;
-    text-underline-offset: 0.2em;
-  }
-
-  a:hover {
-    text-decoration-thickness: 0.14em;
-  }
-
-  p,
-  li {
-    text-wrap: pretty;
-  }
-
-  code,
-  kbd,
-  samp,
-  pre {
-    font-family: var(--font-mono);
-    font-size: 0.9em;
-  }
-
-  ::selection {
-    background: var(--accent);
-    color: var(--accent-ink);
-  }
-
-  :focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 3px;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
-    }
-  }
-}
-
-@keyframes sg-slide {
-  from {
-    transform: translateX(8px);
-  }
-
-  to {
-    transform: translateX(calc(100cqw - 32px));
-  }
 }

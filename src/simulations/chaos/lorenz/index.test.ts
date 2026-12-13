@@ -3,6 +3,11 @@ import { makeRng } from '../../../engine/rng';
 import { createTrajectories, energy, speed, step, type LorenzParams, type Vec3 } from './model';
 
 const CLASSIC: LorenzParams = { sigma: 10, rho: 28, beta: 8 / 3 };
+// sqrt(beta * (rho - 1)) for the classic parameters.
+const FIXED_POINTS: Vec3[] = [
+  { x: 8.48528137423857, y: 8.48528137423857, z: 27 },
+  { x: -8.48528137423857, y: -8.48528137423857, z: 27 },
+];
 const STEP = 1 / 60;
 
 function advance(trajectories: Vec3[], seconds: number, params: LorenzParams): void {
@@ -18,17 +23,6 @@ function distance(a: Vec3, b: Vec3): number {
   return Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
-/** The two symmetric equilibria, derived from the equations rather than the app. */
-function fixedPoints(params: LorenzParams): Vec3[] {
-  if (params.rho <= 1) return [];
-  const radius = Math.sqrt(params.beta * (params.rho - 1));
-  const z = params.rho - 1;
-  return [
-    { x: radius, y: radius, z },
-    { x: -radius, y: -radius, z },
-  ];
-}
-
 describe('lorenz model', () => {
   it('decays every trajectory to the origin when rho is below one', () => {
     const params: LorenzParams = { sigma: 10, rho: 0.5, beta: 8 / 3 };
@@ -42,7 +36,7 @@ describe('lorenz model', () => {
   });
 
   it('has the known fixed points above rho one', () => {
-    const points = fixedPoints(CLASSIC);
+    const points = FIXED_POINTS;
 
     expect(points).toHaveLength(2);
     expect(points[0]!.x).toBeCloseTo(8.485281, 5);
@@ -56,11 +50,6 @@ describe('lorenz model', () => {
       const at = speed(point, CLASSIC);
       expect(at).toBeCloseTo(0, 9);
     }
-  });
-
-  it('has no fixed points at or below rho one', () => {
-    expect(fixedPoints({ sigma: 10, rho: 1, beta: 8 / 3 })).toEqual([]);
-    expect(fixedPoints({ sigma: 10, rho: 0.5, beta: 8 / 3 })).toEqual([]);
   });
 
   it('keeps every trajectory bounded on the classic attractor', () => {
@@ -101,7 +90,7 @@ describe('lorenz model', () => {
   });
 
   it('reports normalised speed between zero and one', () => {
-    const [point] = fixedPoints(CLASSIC);
+    const [point] = FIXED_POINTS;
     expect(point).toBeDefined();
     expect(energy(point!, CLASSIC)).toBeCloseTo(0, 12);
     expect(speed(point!, CLASSIC)).toBeCloseTo(0, 9);

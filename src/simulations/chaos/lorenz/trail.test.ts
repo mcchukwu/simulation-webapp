@@ -1,12 +1,31 @@
 import { describe, expect, it } from 'vitest';
-import { DynamicDrawUsage, LineBasicMaterial } from 'three';
-import { appendLink, createTrail, discardTrailUpdates, flushTrail, showTail } from './trail';
+import { DynamicDrawUsage, LineBasicMaterial, type BufferAttribute } from 'three';
+import { appendLink, createTrail, showTail } from './trail';
 
 function drawnVertices(trail: ReturnType<typeof createTrail>): number[] {
   const { start, count } = trail.geometry.drawRange;
   const first = start * 3;
   const end = first + count * 3;
   return Array.from(trail.positions.slice(first, end));
+}
+
+type UpdateRange = { start: number; count: number };
+
+/** three merges overlapping and adjacent windows in WebGLAttributes before upload. */
+function uploadRanges(attribute: BufferAttribute): UpdateRange[] {
+  const ranges = attribute.updateRanges.map(({ start, count }) => ({ start, count }));
+  ranges.sort((a, b) => a.start - b.start);
+
+  const merged: UpdateRange[] = [];
+  for (const range of ranges) {
+    const previous = merged.at(-1);
+    if (previous && range.start <= previous.start + previous.count + 1) {
+      previous.count = Math.max(previous.count, range.start + range.count - previous.start);
+    } else {
+      merged.push(range);
+    }
+  }
+  return merged;
 }
 
 describe('trail ring buffer', () => {
@@ -43,49 +62,58 @@ describe('trail ring buffer', () => {
     expect(trail.geometry.drawRange.count).toBe(0);
   });
 
-  it('flushes one range per ring copy for the links written since the last frame', () => {
+  it('records one window per ring copy and lets three merge them for upload', () => {
     const trail = createTrail(material, 4);
     expect(trail.attribute.usage).toBe(DynamicDrawUsage);
-
     const version = trail.attribute.version;
+
     appendLink(trail, 1, 2, 3, { x: 4, y: 5, z: 6 });
     appendLink(trail, 7, 8, 9, { x: 10, y: 11, z: 12 });
 
-    expect(trail.attribute.updateRanges).toEqual([]);
-    flushTrail(trail);
-
-    expect(trail.attribute.version).toBeGreaterThan(version);
     expect(trail.attribute.updateRanges).toEqual([
+      { start: 0, count: 6 },
+      { start: 24, count: 6 },
+      { start: 6, count: 6 },
+      { start: 30, count: 6 },
+    ]);
+    expect(trail.attribute.version).toBeGreaterThan(version);
+    expect(uploadRanges(trail.attribute)).toEqual([
       { start: 0, count: 12 },
       { start: 24, count: 12 },
     ]);
-
-    const flushed = trail.attribute.version;
-    flushTrail(trail);
-    expect(trail.attribute.version).toBe(flushed);
   });
 
-  it('clears the ranges when the ring wraps inside one frame', () => {
-    const trail = createTrail(material, 4);
-    for (let link = 0; link < 5; link += 1) {
+  it('uploads only the written windows when the ring wraps inside a frame', () => {
+    const trail = createTrail(material, 8);
+    for (let link = 0; link < 6; link += 1) {
       appendLink(trail, link, 0, 0, { x: link, y: 1, z: 0 });
     }
 
-    flushTrail(trail);
+    // The renderer clears the windows after every upload.
+    trail.attribute.clearUpdateRanges();
+    for (let link = 6; link < 10; link += 1) {
+      appendLink(trail, link, 0, 0, { x: link, y: 1, z: 0 });
+    }
 
-    expect(trail.attribute.version).toBeGreaterThan(0);
-    expect(trail.attribute.updateRanges).toEqual([]);
+    const ranges = uploadRanges(trail.attribute);
+
+    expect(ranges).toEqual([
+      { start: 0, count: 12 },
+      { start: 36, count: 24 },
+      { start: 84, count: 12 },
+    ]);
+    expect(ranges.reduce((total, range) => total + range.count, 0)).toBeLessThan(8 * 12);
   });
 
-  it('drops the initial warm-up ranges so the first upload is not repeated', () => {
+  it('keeps the buffer marked for upload after the warm-up windows are cleared', () => {
     const trail = createTrail(material, 4);
     appendLink(trail, 0, 0, 0, { x: 0, y: 1, z: 0 });
     appendLink(trail, 1, 0, 0, { x: 1, y: 1, z: 0 });
+    expect(trail.attribute.updateRanges).toHaveLength(4);
 
-    discardTrailUpdates(trail);
-    flushTrail(trail);
+    trail.attribute.clearUpdateRanges();
 
     expect(trail.attribute.updateRanges).toEqual([]);
-    expect(trail.attribute.version).toBe(0);
+    expect(trail.attribute.version).toBeGreaterThan(0);
   });
 });

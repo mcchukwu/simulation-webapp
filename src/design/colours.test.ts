@@ -114,8 +114,18 @@ describe('stage overlay contrast', () => {
     expect(contrast(foregroundValue!, backgroundValue!)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('does not override the stage tokens in the dark theme', () => {
-    expect(readBlock(indexCss, '.dark')).not.toMatch(/--stage-/);
+  it('defines the stage tokens once, outside the dark theme', () => {
+    const stageRoles = [...themes.light.keys()].filter((role) => role.startsWith('stage-'));
+    expect(stageRoles.sort()).toEqual([
+      'stage-accent',
+      'stage-border',
+      'stage-glass',
+      'stage-text',
+      'stage-text-dim',
+    ]);
+    for (const role of stageRoles) {
+      expect(themes.dark.has(role), `dark --${role}`).toBe(false);
+    }
   });
 
   for (const theme of ['dark', 'light'] as const) {

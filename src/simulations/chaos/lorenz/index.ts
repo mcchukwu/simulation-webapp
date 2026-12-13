@@ -10,14 +10,7 @@ import { readToken } from '../../../design/readToken';
 import { makeRng } from '../../../engine/rng';
 import { CLASSIC_PARAMS, createTrajectories, energy, step, type LorenzParams } from './model';
 import { definition } from './meta';
-import {
-  TRAIL_CAPACITY,
-  appendLink,
-  createTrail,
-  discardTrailUpdates,
-  flushTrail,
-  showTail,
-} from './trail';
+import { TRAIL_CAPACITY, appendLink, createTrail, showTail } from './trail';
 
 const TRAJECTORIES = 6;
 const TRAIL_COLOURS = ['accent', 'glow', 'glow-warm'] as const;
@@ -106,14 +99,14 @@ function create(ctx: SimContext): SimInstance {
   function refreshTails(): void {
     const visible = visibleTail();
     for (const trail of trails) {
-      flushTrail(trail);
       showTail(trail, visible);
     }
   }
 
   pushTrails(WARM_UP_STEPS, SUBSTEP);
+  // The first render uploads the whole buffer, so the warm-up windows would repeat it.
   for (const trail of trails) {
-    discardTrailUpdates(trail);
+    trail.attribute.clearUpdateRanges();
   }
   refreshTails();
   return {

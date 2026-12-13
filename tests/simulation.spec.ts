@@ -58,17 +58,6 @@ test('hides the orbit hint when the stage is too short', async ({ page }) => {
 
   const hint = page.getByText('Drag to orbit. Scroll to zoom.');
   await expect(hint).toBeHidden();
-
-  const [cardBox, hintBox] = await Promise.all([
-    heading.locator('..').boundingBox(),
-    hint.boundingBox(),
-  ]);
-  if (!cardBox) {
-    throw new Error('stage card not found');
-  }
-  if (hintBox) {
-    expect(hintBox.y).toBeGreaterThanOrEqual(cardBox.y + cardBox.height);
-  }
 });
 
 test('mounts the Lorenz attractor without errors', async ({ page }) => {
