@@ -9,6 +9,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "oxlint",
+    "new:simulation": "node scripts/new-simulation.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e": "playwright test",

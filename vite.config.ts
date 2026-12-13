@@ -14,7 +14,8 @@ export default defineConfig({
   test: {
     // The design tests read the real CSS source, so CSS imports must not be stubbed.
     css: true,
-    // Playwright specs live in tests/ and must not run under Vitest.
-    include: ['src/**/*.test.ts'],
+    // Playwright specs live in tests/ and must not run under Vitest. The scaffold
+    // script is plain Node JavaScript, so its test is .mjs.
+    include: ['src/**/*.test.ts', 'scripts/**/*.test.mjs'],
   },
 });
