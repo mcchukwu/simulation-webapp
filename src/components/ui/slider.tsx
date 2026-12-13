@@ -8,10 +8,12 @@ function Slider({
   value,
   min = 0,
   max = 100,
+  tone = 'default',
   thumbLabel,
   thumbValueText,
   ...props
 }: React.ComponentProps<typeof SliderPrimitive.Root> & {
+  tone?: 'default' | 'stage';
   thumbLabel?: string;
   thumbValueText?: string;
 }) {
@@ -19,6 +21,7 @@ function Slider({
     () => (Array.isArray(value) ? value : Array.isArray(defaultValue) ? defaultValue : [min, max]),
     [value, defaultValue, min, max],
   );
+  const stage = tone === 'stage';
 
   return (
     <SliderPrimitive.Root
@@ -35,11 +38,19 @@ function Slider({
     >
       <SliderPrimitive.Track
         data-slot="slider-track"
-        className="relative grow overflow-hidden rounded-full bg-border data-horizontal:h-1.5 data-horizontal:w-full data-vertical:h-full data-vertical:w-1.5"
+        className={cn(
+          'relative grow overflow-hidden rounded-full data-horizontal:h-1.5 data-horizontal:w-full data-vertical:h-full data-vertical:w-1.5',
+          stage ? 'bg-stage-border' : 'bg-border',
+        )}
       >
         <SliderPrimitive.Range
           data-slot="slider-range"
-          className="absolute bg-primary shadow-[0_0_10px_color-mix(in_oklch,var(--accent)_35%,transparent)] select-none data-horizontal:h-full data-vertical:w-full"
+          className={cn(
+            'absolute select-none data-horizontal:h-full data-vertical:w-full',
+            stage
+              ? 'bg-stage-accent shadow-[0_0_10px_color-mix(in_oklch,var(--stage-accent)_45%,transparent)]'
+              : 'bg-primary shadow-[0_0_10px_color-mix(in_oklch,var(--accent)_35%,transparent)]',
+          )}
         />
       </SliderPrimitive.Track>
       {Array.from({ length: _values.length }, (_, index) => (
@@ -48,7 +59,12 @@ function Slider({
           key={index}
           aria-label={thumbLabel}
           aria-valuetext={thumbValueText}
-          className="relative block size-5 shrink-0 rounded-full border-2 border-background bg-primary shadow-[0_0_12px_var(--accent)] ring-ring transition-[color,box-shadow] select-none after:absolute after:-inset-3 not-data-disabled:hover:ring-3 focus-visible:ring-3 focus-visible:outline-hidden not-data-disabled:active:ring-3"
+          className={cn(
+            'relative block size-5 shrink-0 rounded-full border-2 ring-ring transition-[color,box-shadow] select-none after:absolute after:-inset-3 not-data-disabled:hover:ring-3 focus-visible:ring-3 focus-visible:outline-hidden not-data-disabled:active:ring-3',
+            stage
+              ? 'border-stage-glass bg-stage-accent shadow-[0_0_12px_color-mix(in_oklch,var(--stage-accent)_60%,transparent)] focus-visible:ring-stage-accent'
+              : 'border-background bg-primary shadow-[0_0_12px_var(--accent)]',
+          )}
         />
       ))}
     </SliderPrimitive.Root>

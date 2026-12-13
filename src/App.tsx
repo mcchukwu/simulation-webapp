@@ -6,7 +6,10 @@ import { Category } from './pages/Category';
 import { Explore } from './pages/Explore';
 import { Home } from './pages/Home';
 import { NotFound } from './pages/NotFound';
-import { Simulation } from './pages/Simulation';
+
+const Simulation = lazy(() =>
+  import('./pages/Simulation').then((module) => ({ default: module.Simulation })),
+);
 
 const Styleguide = lazy(() =>
   import('./pages/styleguide/Styleguide').then((module) => ({ default: module.Styleguide })),
@@ -19,7 +22,22 @@ export default function App() {
         <Route index element={<Home />} />
         <Route path="explore" element={<Explore />} />
         <Route path="category/:slug" element={<Category />} />
-        <Route path="sim/:slug" element={<Simulation />} />
+        <Route
+          path="sim/:slug"
+          element={
+            <Suspense
+              fallback={
+                <div className="stage-height grid place-items-center bg-shadow p-6">
+                  <p className="glass-overlay px-5 py-4 text-sm text-stage-text-dim" role="status">
+                    Loading the simulation...
+                  </p>
+                </div>
+              }
+            >
+              <Simulation />
+            </Suspense>
+          }
+        />
         <Route
           path="styleguide"
           element={

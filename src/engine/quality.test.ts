@@ -67,6 +67,18 @@ describe('QUALITY_TIERS', () => {
       [0.75, 0.2, false],
     ]);
   });
+
+  it('gives every tier a short HUD label', () => {
+    expect(QUALITY_TIERS.map((tier) => tier.shortLabel)).toEqual([
+      'High',
+      'Medium',
+      'Low',
+      'Minimal',
+      'Minimal 60%',
+      'Minimal 20%',
+      'No effects',
+    ]);
+  });
 });
 
 describe('QualityGovernor', () => {

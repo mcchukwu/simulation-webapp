@@ -4,7 +4,7 @@ You add one folder. You do not edit any shared file: the registry finds your sim
 
 ## What is wired today
 
-The registry and the validation tests discover the folder as soon as it exists, and `/sim/<slug>` mounts the scene with the engine host. The control panel, presets and sound arrive in later steps: `create()` and `update()` are called, but `setParam()` and `energy()` are not wired to a UI yet.
+The registry and the validation tests discover the folder as soon as it exists, and `/sim/<slug>` mounts the scene on the full stage. The control panel, presets, keyboard support and about text are wired; sound arrives in a later step, so `energy()` is not read yet.
 
 ## 1. Pick a category
 
@@ -37,7 +37,7 @@ This creates four files:
 
 ```
 src/simulations/<category-slug>/<simulation-slug>/
-  meta.ts        title, summary, difficulty, info text, controls, ambient sound
+  meta.ts        title, summary, difficulty, info text, controls, presets, ambient sound
   model.ts       the maths and physics, plain TypeScript, no three.js
   index.ts       the three.js scene
   index.test.ts  tests for the model
@@ -74,7 +74,7 @@ interface SimContext {
 }
 ```
 
-Return a `SimInstance`: `update(dt)`, `setParam(id, value)`, `reset(seed)` and `dispose()` are required; `pointer(event)`, `resize(width, height)`, `setQuality(tier)` and `energy()` are optional. The engine will call `update` with a fixed step and build the page around the rest.
+Return a `SimInstance`: `update(dt)`, `setParam(id, value)`, `reset(seed)` and `dispose()` are required; `pointer(event)`, `resize(width, height)`, `setQuality(tier)` and `energy()` are optional. The engine will call `update` with a fixed step and the playground builds the page around the rest.
 
 Rules that keep it fast and reviewable:
 
@@ -87,7 +87,7 @@ Rules that keep it fast and reviewable:
 
 ## 5. Controls and words
 
-List your controls in `meta.ts`. There are three kinds. From them, the engine will build the control panel, keyboard support and touch layout:
+List your controls in `meta.ts`. There are three kinds. From them, the playground builds the dock, the bottom sheet, keyboard support and touch layout:
 
 ```ts
 // range: min must be below max, step must be positive, default inside the range

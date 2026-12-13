@@ -114,3 +114,8 @@
 @utility glow-accent {
   box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 45%, transparent);
 }
+
+/* A faded HUD stays focusable for keyboard use, but must not catch pointer events. */
+.hud-hidden * {
+  pointer-events: none;
+}

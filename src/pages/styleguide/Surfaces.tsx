@@ -1,7 +1,8 @@
-import { ArrowUpRight, Play, RotateCcw, Volume2 } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { HudSample } from './HudSample';
 import { Section } from './Section';
 
 export function CardSection() {
@@ -46,45 +47,9 @@ export function GlassSection() {
     <Section
       id="sg-glass"
       title="Glass and HUD panels"
-      description="The surface that floats over the scene: a translucent fill, a thin border, a top sheen and corner brackets. The stage stays dark in both themes, so these panels use the stage roles rather than the page text colours."
+      description="The pieces that float over the scene, shown together on a dark stage. The title card, system strip, transport and dock are the real components. They use the fixed stage roles, so they read the same in the light theme as in the dark one."
     >
-      <div className="relative overflow-hidden rounded-xl bg-shadow p-4 sm:p-6">
-        <div
-          className="console-grid pointer-events-none absolute inset-0 opacity-60"
-          aria-hidden="true"
-        />
-        <div className="relative grid gap-3">
-          <div className="glass-overlay hud-frame flex flex-wrap items-center justify-between gap-3 p-4 pl-6">
-            <div>
-              <p className="font-display text-xs font-semibold tracking-[0.14em] text-stage-accent uppercase">
-                Chaos
-              </p>
-              <p className="font-display text-xl text-stage-text">Lorenz attractor</p>
-            </div>
-            <div className="flex gap-2">
-              <Button variant="hud" size="icon" aria-label="Pause">
-                <Play />
-              </Button>
-              <Button variant="hud" size="icon" aria-label="Reset">
-                <RotateCcw />
-              </Button>
-              <Button variant="hud" size="icon" aria-label="Sound">
-                <Volume2 />
-              </Button>
-            </div>
-          </div>
-
-          <div className="glass-overlay flex flex-wrap items-center justify-between gap-3 p-4">
-            <div className="grid gap-1">
-              <p className="text-sm text-stage-text">Every panel uses the same two roles.</p>
-              <p className="font-mono text-xs text-stage-text-dim">
-                --stage-glass / --stage-border / --stage-accent
-              </p>
-            </div>
-            <Button variant="hud">Presets</Button>
-          </div>
-        </div>
-      </div>
+      <HudSample />
     </Section>
   );
 }

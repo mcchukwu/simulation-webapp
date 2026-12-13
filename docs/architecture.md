@@ -1,10 +1,10 @@
 # Architecture
 
-This document explains how the app fits together, why the simulation page is laid out as it is, and the limits a new simulation must respect. The app shell and the content pipeline are in place. The engine stage, its HUD and sound are still being built; where they appear below, this document describes the agreed design.
+This document explains how the app fits together, why the simulation page is laid out as it is, and the limits a new simulation must respect. The app shell, content pipeline, engine and stage HUD are in place. Sound is still being built; where it appears below, this document describes the agreed design.
 
 - App shell: React, Tailwind CSS v4 and shadcn/ui. Routes, pages, top bar, footer, style guide.
 - Engine: plain three.js. Renderer, render loop, quality governor, camera, input, sound. It loads only when a 3D view mounts.
-- Simulations: one folder each. Pure logic in `model.ts`, the scene in `index.ts`, metadata in `meta.ts`. The engine builds the controls, HUD and page around what a simulation declares.
+- Simulations: one folder each. Pure logic in `model.ts`, the scene in `index.ts`, metadata in `meta.ts`. The playground builds the controls, HUD and page around what a simulation declares.
 
 ## The stage and the HUD
 
@@ -18,13 +18,13 @@ HUD, all glass:
 
 - Title and category crumb, top left.
 - System buttons, top right: sound, quality tier, fullscreen, info.
-- Parameter dock, right, max 320 px, collapsible, built from the simulation's control specs. A simulation never writes HUD code.
+- Parameter dock, right, max 320 px, collapsible, built from the simulation's control specs. A simulation never writes HUD code. Below 1100 px it becomes the bottom sheet.
 - Transport bar, bottom centre: play and pause, reset, presets.
 - Hint line, bottom left.
 
-On desktop the HUD fades four seconds after the last input and returns on pointer move; `H` toggles it. It never fades while something inside has keyboard focus and stays visible under `prefers-reduced-motion`. On phones the dock becomes a bottom sheet that peeks 72 px and expands on tap.
+On desktop the HUD fades four seconds after the last input and returns on pointer move; `H` toggles it. It never fades while something inside has keyboard focus and stays visible under `prefers-reduced-motion`. Below 1100 px the dock becomes a bottom sheet that peeks 72 px and expands on tap.
 
-Overlays must not cover the subject. The engine measures the free area between docks and shifts the camera with `camera.setViewOffset`, so the subject sits in visible space. On phones the subject is lifted by half the sheet height. The inset math is a pure function with unit tests.
+Overlays must not cover the subject. The engine measures the free area between docks and shifts the camera with `camera.setViewOffset`, so the subject sits in visible space. On the bottom-sheet layout the subject is lifted by the measured sheet and transport height. The inset math is a pure function with unit tests.
 
 Wheel zoom works only after the canvas is clicked or focused; before that the wheel scrolls the page, so the page never traps the visitor. Below the stage, an "About this simulation" chevron scrolls to a 720 px reading column, and the info button opens the same text in a native dialog drawer. Sliders use a 180 to 300 px track with an editable number box beside it, because fine control is hard on a long track.
 
@@ -57,8 +57,9 @@ The home page paints text and a CSS poster first; the 3D hero starts after first
 src/
   index.css     theme tokens, Tailwind base, shadcn variables
   components/   shadcn/ui components we own and restyle
-  engine/       host, render loop, quality governor, camera, HUD, audio
-  ui/           shared React components such as NumberSlider
+  engine/       host, render loop, quality governor, camera insets, audio
+  playground/   stage, HUD, parameter dock, overlays and the about column
+  ui/           shared React components such as NumberSlider and media hooks
   pages/        route components
   design/       colour role names used by the style guide
   content/      registry, which discovers simulations with import.meta.glob
@@ -72,7 +73,7 @@ src/
 
 Metadata is eager so listing pages render without loading three.js; the implementation is lazy and loads only when a simulation opens. Adding a simulation never edits a shared file, so contributors do not conflict.
 
-A validation test checks everything discovered: folder slug matches declared slug, category exists, required fields are present, controls are well formed, slugs are unique. It passes with zero simulations.
+A validation test checks everything discovered: folder slug matches declared slug, category exists, required fields are present, controls are well formed, presets name known controls with valid values, slugs are unique. It passes with zero simulations.
 
 Rules that keep contributions reviewable:
 
@@ -89,7 +90,9 @@ The engine will call a simulation through this interface. Exact types are finali
 interface SimulationDefinition {
   meta: SimMeta; // slug, title, summary, category, difficulty
   controls: ControlSpec[]; // ranges, choices, toggles, limits, defaults
+  presets?: Preset[]; // named values for the parameter dock
   ambient?: AmbientProfile; // 'space' | 'water' | 'wind' | 'electric' | 'swarm' | 'none'
+  fixedStep?: number; // seconds per update, default 1/60
   create(ctx: SimContext): SimInstance | Promise<SimInstance>;
 }
 
@@ -99,6 +102,7 @@ interface SimInstance {
   reset(seed: number): void;
   pointer?(event: PointerInfo): void;
   resize?(width: number, height: number): void;
+  setQuality?(tier: QualityTier): void;
   energy?(): number; // 0 to 1, drives the ambient intensity
   dispose(): void;
 }

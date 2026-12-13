@@ -8,6 +8,12 @@ const VIEWPORTS = [
   { width: 844, height: 390 },
 ];
 
+function hintText(width: number): string {
+  if (width >= 1024) return 'Drag to orbit. Click, then scroll to zoom.';
+  if (width >= 768) return 'Drag to orbit.';
+  return 'Drag to orbit. Pinch to zoom.';
+}
+
 for (const viewport of VIEWPORTS) {
   test(`fills the stage below the header at ${viewport.width}x${viewport.height}`, async ({
     page,
@@ -21,7 +27,7 @@ for (const viewport of VIEWPORTS) {
     const [headerBox, stageBox, hintBox, cardBox] = await Promise.all([
       page.locator('header').boundingBox(),
       page.locator('main > div').first().boundingBox(),
-      page.getByText('Drag to orbit. Scroll to zoom.').boundingBox(),
+      page.getByText(hintText(viewport.width), { exact: true }).boundingBox(),
       heading.locator('..').boundingBox(),
     ]);
 
@@ -56,7 +62,7 @@ test('hides the orbit hint when the stage is too short', async ({ page }) => {
   const heading = page.getByRole('heading', { name: 'Lorenz attractor' });
   await expect(heading).toBeVisible();
 
-  const hint = page.getByText('Drag to orbit. Scroll to zoom.');
+  const hint = page.getByText('Drag to orbit. Pinch to zoom.', { exact: true });
   await expect(hint).toBeHidden();
 });
 
@@ -69,7 +75,7 @@ test('mounts the Lorenz attractor without errors', async ({ page }) => {
 
   const canvas = page.locator('canvas');
   await expect(canvas).toBeVisible();
-  await expect(page.getByText('Loading the attractor...')).toHaveCount(0);
+  await expect(page.getByText('Loading the simulation...')).toHaveCount(0);
 
   const box = await canvas.boundingBox();
   expect(box?.width).toBeGreaterThan(300);

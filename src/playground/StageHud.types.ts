@@ -1,0 +1,36 @@
+import type { PointerEvent as ReactPointerEvent, RefObject } from 'react';
+import type { SimulationEntry } from '../content/types';
+import type { ParamValue, Preset } from '../engine/contract';
+import type { QualityTier } from '../engine/quality';
+
+export interface StageHudProps {
+  entry: SimulationEntry;
+  ready: boolean;
+  tier: QualityTier;
+  playing: boolean;
+  params: Record<string, ParamValue>;
+  onParamChange(id: string, value: ParamValue): void;
+  onTogglePlay(): void;
+  onReset(): void;
+  presetsOpen: boolean;
+  onPresetsOpenChange(open: boolean): void;
+  onApplyPreset(preset: Preset): void;
+  infoOpen: boolean;
+  onInfoOpenChange(open: boolean): void;
+  mobileDockOpen: boolean;
+  onMobileDockOpenChange(open: boolean): void;
+  dockCollapsed: boolean;
+  onDockCollapsedChange(collapsed: boolean): void;
+  isDesktop: boolean;
+  visible: boolean;
+  hudRef: RefObject<HTMLDivElement | null>;
+  onPointerOver(): void;
+  onPointerOut(event: ReactPointerEvent<HTMLDivElement>): void;
+  topRef: RefObject<HTMLDivElement | null>;
+  dockRef: RefObject<HTMLDivElement | null>;
+  transportRef: RefObject<HTMLDivElement | null>;
+  peekRef: RefObject<HTMLDivElement | null>;
+  canFullscreen: boolean;
+  isFullscreen: boolean;
+  onToggleFullscreen(): void;
+}

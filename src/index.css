@@ -87,6 +87,8 @@
   --color-stage-text: var(--stage-text);
   --color-stage-text-dim: var(--stage-text-dim);
   --color-stage-accent: var(--stage-accent);
+  --color-stage-glass: var(--stage-glass);
+  --color-stage-border: var(--stage-border);
 }
 
 :root {

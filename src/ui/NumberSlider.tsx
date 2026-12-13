@@ -12,6 +12,8 @@ export interface NumberSliderProps {
   step?: number;
   /** Short suffix shown in the number box, such as an SI unit. */
   unit?: string;
+  /** Use the fixed dark stage roles when the slider sits in the HUD. */
+  tone?: 'default' | 'stage';
   onChange: (value: number) => void;
 }
 
@@ -23,12 +25,14 @@ export function NumberSlider({
   max,
   step = 1,
   unit,
+  tone = 'default',
   onChange,
 }: NumberSliderProps) {
   const id = useId();
   // While the visitor types, the draft is theirs. Otherwise the value follows the prop.
   const [draft, setDraft] = useState<string | null>(null);
   const display = draft ?? formatSliderValue(value, step);
+  const stage = tone === 'stage';
 
   function commitDraft() {
     if (draft === null) {
@@ -44,7 +48,10 @@ export function NumberSlider({
 
   return (
     <div className="grid min-w-0 gap-2" data-slot="number-slider">
-      <label className="text-sm font-semibold" htmlFor={`${id}-value`}>
+      <label
+        className={stage ? 'text-sm font-semibold text-stage-text' : 'text-sm font-semibold'}
+        htmlFor={`${id}-value`}
+      >
         {label}
       </label>
 
@@ -55,6 +62,7 @@ export function NumberSlider({
         >
           <Slider
             className="h-11"
+            tone={tone}
             min={min}
             max={max}
             step={step}
@@ -67,7 +75,11 @@ export function NumberSlider({
             }}
           />
           <div
-            className="flex justify-between text-xs tabular-nums text-muted-foreground"
+            className={
+              stage
+                ? 'flex justify-between text-xs tabular-nums text-stage-text-dim'
+                : 'flex justify-between text-xs tabular-nums text-muted-foreground'
+            }
             aria-hidden="true"
           >
             <span>{formatSliderValue(min, step)}</span>
@@ -78,7 +90,11 @@ export function NumberSlider({
         <div className="flex items-center gap-0.5">
           <Input
             id={`${id}-value`}
-            className="w-16 text-right tabular-nums"
+            className={
+              stage
+                ? 'w-16 border-stage-border bg-[color-mix(in_oklch,var(--stage-glass)_70%,transparent)] text-right tabular-nums text-stage-text focus-visible:border-stage-accent focus-visible:ring-stage-accent'
+                : 'w-16 text-right tabular-nums'
+            }
             type="text"
             inputMode="decimal"
             autoComplete="off"
@@ -98,7 +114,10 @@ export function NumberSlider({
             }}
           />
           {unit ? (
-            <span className="text-xs text-muted-foreground" aria-hidden="true">
+            <span
+              className={stage ? 'text-xs text-stage-text-dim' : 'text-xs text-muted-foreground'}
+              aria-hidden="true"
+            >
               {unit}
             </span>
           ) : null}

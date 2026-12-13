@@ -6,6 +6,8 @@ export type QualityTierId =
 export interface QualityTier {
   id: QualityTierId;
   label: string;
+  /** A short label for the HUD, where the full label would crowd the strip. */
+  shortLabel: string;
   /** Cap on the device pixel ratio used for rendering. */
   pixelRatio: number;
   /** Fraction of the scene's detail budget, such as particle count. */
@@ -15,13 +17,28 @@ export interface QualityTier {
 }
 
 export const QUALITY_TIERS: readonly QualityTier[] = [
-  { id: 'high', label: 'High', pixelRatio: 1.75, detail: 1, effects: true },
-  { id: 'medium', label: 'Medium', pixelRatio: 1.25, detail: 1, effects: true },
-  { id: 'low', label: 'Low', pixelRatio: 1, detail: 1, effects: true },
-  { id: 'minimal', label: 'Minimal', pixelRatio: 0.75, detail: 1, effects: true },
+  { id: 'high', label: 'High', shortLabel: 'High', pixelRatio: 1.75, detail: 1, effects: true },
+  {
+    id: 'medium',
+    label: 'Medium',
+    shortLabel: 'Medium',
+    pixelRatio: 1.25,
+    detail: 1,
+    effects: true,
+  },
+  { id: 'low', label: 'Low', shortLabel: 'Low', pixelRatio: 1, detail: 1, effects: true },
+  {
+    id: 'minimal',
+    label: 'Minimal',
+    shortLabel: 'Minimal',
+    pixelRatio: 0.75,
+    detail: 1,
+    effects: true,
+  },
   {
     id: 'minimal-detail',
     label: 'Minimal, fewer particles',
+    shortLabel: 'Minimal 60%',
     pixelRatio: 0.75,
     detail: 0.6,
     effects: true,
@@ -29,6 +46,7 @@ export const QUALITY_TIERS: readonly QualityTier[] = [
   {
     id: 'minimal-detail-2',
     label: 'Minimal, fewest particles',
+    shortLabel: 'Minimal 20%',
     pixelRatio: 0.75,
     detail: 0.2,
     effects: true,
@@ -36,6 +54,7 @@ export const QUALITY_TIERS: readonly QualityTier[] = [
   {
     id: 'no-effects',
     label: 'Minimal, no effects',
+    shortLabel: 'No effects',
     pixelRatio: 0.75,
     detail: 0.2,
     effects: false,

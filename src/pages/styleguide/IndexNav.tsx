@@ -11,7 +11,7 @@ export function IndexNav() {
     <>
       <nav
         aria-label="Style guide sections"
-        className="glass sticky top-[calc(var(--header-height)+0.75rem)] z-20 min-w-0 p-2 lg:hidden"
+        className="glass sticky top-[calc(var(--header-height)_+_0.75rem)] z-20 min-w-0 p-2 lg:hidden"
       >
         <div className="flex gap-2 overflow-x-auto">
           {SECTIONS.map((section) => (
@@ -24,25 +24,33 @@ export function IndexNav() {
 
       <nav
         aria-label="Style guide sections"
-        className="glass sticky top-[calc(var(--header-height)+1.5rem)] hidden max-h-[calc(100dvh-var(--header-height)-3rem)] min-w-0 overflow-y-auto p-4 lg:block"
+        className="glass sticky top-[calc(var(--header-height)_+_1.5rem)] hidden max-h-[calc(100dvh_-_var(--header-height)_-_3rem)] min-w-0 overflow-y-auto p-4 lg:block"
       >
         <p className="px-2 pb-2 font-display text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">
           On this page
         </p>
-        {SECTION_GROUPS.map((group) => (
-          <div className="grid gap-0.5 border-t border-border/40 py-2 first:border-t-0" key={group}>
-            <p className="px-2 py-1 font-mono text-[11px] text-muted-foreground">{group}</p>
-            <ul className="grid list-none gap-0.5 p-0">
-              {SECTIONS.filter((section) => section.group === group).map((section) => (
-                <li key={section.id}>
-                  <a className={LINK_CLASS} href={`#${section.id}`}>
-                    {section.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+        {SECTION_GROUPS.map((group) => {
+          const items = SECTIONS.filter((section) => section.group === group);
+          return (
+            <div
+              className="grid gap-0.5 border-t border-border/40 py-2 first:border-t-0"
+              key={group}
+            >
+              {items.length > 1 ? (
+                <p className="px-2 py-1 font-mono text-[11px] text-muted-foreground">{group}</p>
+              ) : null}
+              <ul className="grid list-none gap-0.5 p-0">
+                {items.map((section) => (
+                  <li key={section.id}>
+                    <a className={LINK_CLASS} href={`#${section.id}`}>
+                      {section.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
       </nav>
     </>
   );
