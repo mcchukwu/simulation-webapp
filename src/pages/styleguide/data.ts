@@ -69,7 +69,7 @@ type ButtonVariant = (typeof BUTTON_VARIANTS)[number]['variant'];
 
 const HOVER_CLASS: Record<ButtonVariant, string> = {
   default: 'bg-primary/80',
-  secondary: 'bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]',
+  secondary: 'bg-[color-mix(in_oklch,var(--glass),var(--text)_5%)]',
   ghost: 'bg-muted text-foreground',
 };
 
