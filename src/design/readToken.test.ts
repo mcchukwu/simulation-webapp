@@ -6,10 +6,10 @@ afterEach(() => {
 });
 
 it('reads a trimmed custom property from the document root', () => {
-  const getPropertyValue = vi.fn(() => '  stage-glass  ');
+  const getPropertyValue = vi.fn(() => '  accent  ');
   vi.stubGlobal('document', { documentElement: {} });
   vi.stubGlobal('getComputedStyle', () => ({ getPropertyValue }));
 
-  expect(readToken('shadow')).toBe('stage-glass');
-  expect(getPropertyValue).toHaveBeenCalledWith('--shadow');
+  expect(readToken('accent')).toBe('accent');
+  expect(getPropertyValue).toHaveBeenCalledWith('--accent');
 });

@@ -24,7 +24,7 @@ export function Layout() {
   return (
     <div className="flex min-h-dvh flex-col">
       <a
-        className="fixed top-3 left-4 z-50 inline-flex min-h-11 -translate-y-[200%] items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground no-underline transition-transform duration-150 focus-visible:translate-y-0"
+        className="fixed top-3 left-4 z-50 inline-flex min-h-11 -translate-y-[200%] items-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground no-underline transition-transform duration-150 focus-visible:translate-y-0"
         href="#main"
       >
         Skip to content
@@ -47,7 +47,7 @@ export function Layout() {
               to="/explore"
               className={({ isActive }) =>
                 cn(
-                  'inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-muted-foreground no-underline transition-colors hover:bg-surface hover:text-foreground',
+                  'inline-flex min-h-11 items-center rounded-md px-3 text-sm font-semibold text-muted-foreground no-underline transition-colors hover:bg-surface hover:text-foreground',
                   isActive && 'text-foreground shadow-[inset_0_-2px_0_var(--accent)]',
                 )
               }
@@ -63,7 +63,6 @@ export function Layout() {
               variant="ghost"
               size="icon"
               aria-label="Sound, coming soon"
-              title="Sound is coming soon"
               disabled
             >
               <Volume2 className="size-5" />
@@ -74,7 +73,6 @@ export function Layout() {
               size="icon"
               onClick={toggleTheme}
               aria-label={`Switch to ${nextTheme} theme`}
-              title={`Switch to ${nextTheme} theme`}
             >
               {theme === 'dark' ? <Moon className="size-5" /> : <Sun className="size-5" />}
             </Button>

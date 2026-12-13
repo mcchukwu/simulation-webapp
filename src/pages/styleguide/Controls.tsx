@@ -27,7 +27,7 @@ export function InputsSection() {
     <Section
       id="sg-inputs"
       title="Inputs and switches"
-      description="Every text field, menu and switch keeps a 44 px touch target and a full-opacity focus ring. The menu opens as a real popover, so keyboard use and Escape work the same as the rest of the app."
+      description="Every text field, menu and switch keeps a 44 px touch target and the shared focus outline. The menu opens as a real popover, so keyboard use and Escape work the same as the rest of the app."
     >
       <div className="glass grid gap-5 p-5 md:grid-cols-2">
         <div className="grid gap-2">
@@ -56,7 +56,7 @@ export function InputsSection() {
         </div>
 
         <div className="grid gap-2 md:col-span-2">
-          <div className="flex min-h-11 items-center justify-between gap-4 rounded-lg border border-border/55 bg-surface/50 px-3 py-2">
+          <div className="flex min-h-11 items-center justify-between gap-4 rounded-md border border-border/55 bg-surface/50 px-3 py-2">
             <div className="grid gap-0.5">
               <label className="text-sm font-semibold" htmlFor={switchId}>
                 Auto-rotate the camera

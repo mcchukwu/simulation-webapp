@@ -11,7 +11,6 @@ test('mounts the full playground HUD', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Presets', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Info', exact: true })).toBeVisible();
   await expect(page.locator('[data-slot="quality"]')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'About this simulation' })).toBeVisible();
   await expect(page.getByText('Parameters', { exact: true }).first()).toBeVisible();
   expect(await page.title()).toBe('Lorenz attractor | Simulation Lab');
   expect(errors).toEqual([]);
@@ -55,7 +54,7 @@ test('applies a preset to the dock', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Presets', exact: true })).toBeFocused();
 });
 
-test('opens the info drawer and returns focus', async ({ page }) => {
+test('opens the info dialog and returns focus', async ({ page }) => {
   await page.goto('/sim/lorenz');
   const info = page.getByRole('button', { name: 'Info', exact: true });
   await info.click();
@@ -82,7 +81,7 @@ test('collapses and restores the desktop dock', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Hide parameters' })).toBeVisible();
 });
 
-test('opens the info drawer with the I key', async ({ page }) => {
+test('opens the info dialog with the I key', async ({ page }) => {
   await page.goto('/sim/lorenz');
   await expect(page.getByRole('heading', { name: 'Lorenz attractor' })).toBeVisible();
   await page.keyboard.press('i');
@@ -117,6 +116,7 @@ test('edits the same controls from the phone dock', async ({ page }) => {
 
   const sheet = page.getByRole('dialog', { name: 'Parameters' });
   await expect(sheet).toBeVisible();
+  await expect(sheet).toHaveCSS('border-top-left-radius', '16px');
   const speed = sheet.getByLabel('Speed value');
   await speed.fill('2');
   await speed.press('Enter');
@@ -183,21 +183,19 @@ test('focuses the canvas and uses Space to play and pause', async ({ page }) => 
   await expect(page.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
 });
 
-test('moves from the stage to the about reading column', async ({ page }) => {
+test('follows the page theme without a reload', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/sim/lorenz');
-  await page.mouse.move(640, 400);
-  await page.getByRole('link', { name: 'About this simulation' }).click();
+  const top = page.locator('[data-slot="hud-top"]');
+  await expect(top).toBeVisible();
+  const dark = await top.evaluate((element) => getComputedStyle(element).backgroundColor);
 
-  const heading = page.getByRole('heading', { name: 'About this simulation', level: 2 });
-  await expect(heading).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Assumptions' })).toBeVisible();
+  await page.getByRole('button', { name: 'Switch to light theme' }).click();
+  await expect(page.locator('html')).not.toHaveClass(/dark/);
+  await expect(page.getByRole('button', { name: 'Switch to dark theme' })).toBeVisible();
+  const light = await top.evaluate((element) => getComputedStyle(element).backgroundColor);
 
-  const headerBox = await page.locator('header').boundingBox();
-  const headingBox = await heading.boundingBox();
-  if (!headerBox || !headingBox) {
-    throw new Error('about boxes not found');
-  }
-  expect(headingBox.y).toBeGreaterThan(headerBox.y + headerBox.height);
+  expect(light).not.toBe(dark);
 });
 
 for (const viewport of [
@@ -211,17 +209,14 @@ for (const viewport of [
     await expect(page.getByRole('heading', { name: 'Lorenz attractor' })).toBeVisible();
     await page.mouse.move(viewport.width / 2, viewport.height / 2);
 
-    const card = await page
-      .getByRole('heading', { name: 'Lorenz attractor' })
-      .locator('..')
-      .boundingBox();
-    const hint = await page.locator('[data-slot="stage-hint"]').boundingBox();
-    const about = await page.getByRole('link', { name: 'About this simulation' }).boundingBox();
+    const top = await page.locator('[data-slot="hud-top"]').boundingBox();
     const transport = await page.getByRole('button', { name: /Pause|Play/ }).boundingBox();
 
-    if (!card || !hint || !about || !transport) {
+    if (!top || !transport) {
       throw new Error('HUD boxes not found');
     }
+
+    expect(transport.y).toBeGreaterThan(top.y + top.height);
 
     if (viewport.width >= 1100) {
       const showDock = page.getByRole('button', { name: 'Show parameters' });
@@ -229,23 +224,21 @@ for (const viewport of [
         await showDock.click();
       }
 
-      const system = await page.locator('[data-slot="quality"]').boundingBox();
-      const dockBox = await page.locator('[data-slot="parameter-dock"]').boundingBox();
-      if (!system) throw new Error('quality indicator not found');
-      if (!dockBox) throw new Error('dock not found');
+      const dock = await page.locator('[data-slot="parameter-dock"]').boundingBox();
+      const hint = await page.locator('[data-slot="stage-hint"]').boundingBox();
+      if (!dock || !hint) throw new Error('desktop dock or hint not found');
 
-      expect(system.x).toBeGreaterThan(card.x + card.width);
-      expect(dockBox.x).toBeGreaterThan(card.x + card.width);
-      expect(dockBox.y).toBeGreaterThan(system.y + system.height);
-      expect(dockBox.y + dockBox.height).toBeLessThan(transport.y);
-      expect(about.x).toBeGreaterThan(transport.x + transport.width);
+      expect(dock.y).toBeGreaterThan(top.y + top.height);
+      expect(dock.y + dock.height).toBeLessThan(transport.y);
+      expect(hint.x + hint.width).toBeLessThan(transport.x);
+      expect(await page.getByRole('button', { name: /Parameters/ }).count()).toBe(0);
     } else {
       const peek = await page.getByRole('button', { name: /Parameters/ }).boundingBox();
       if (!peek) throw new Error('phone dock not found');
 
       expect(peek.y).toBeGreaterThan(transport.y + transport.height);
-      expect(hint.y + hint.height).toBeLessThan(transport.y);
-      expect(about.y + about.height).toBeLessThan(transport.y);
+      expect(await page.locator('[data-slot="parameter-dock"]').count()).toBe(0);
+      expect(await page.locator('[data-slot="stage-hint"]').count()).toBe(0);
     }
   });
 }

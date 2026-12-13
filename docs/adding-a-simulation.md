@@ -4,7 +4,7 @@ You add one folder. You do not edit any shared file: the registry finds your sim
 
 ## What is wired today
 
-The registry and the validation tests discover the folder as soon as it exists, and `/sim/<slug>` mounts the scene on the full stage. The control panel, presets, keyboard support and about text are wired; sound arrives in a later step, so `energy()` is not read yet.
+The registry and the validation tests discover the folder as soon as it exists, and `/sim/<slug>` mounts the scene on the full stage. The parameter dock, presets, keyboard support and the info dialog are wired; sound arrives in a later step, so `energy()` is not read yet.
 
 ## 1. Pick a category
 
@@ -69,12 +69,13 @@ interface SimContext {
   renderer: WebGLRenderer;
   rng: () => number;
   quality: QualityTier;
+  theme: 'light' | 'dark';
   width: number;
   height: number;
 }
 ```
 
-Return a `SimInstance`: `update(dt)`, `setParam(id, value)`, `reset(seed)` and `dispose()` are required; `pointer(event)`, `resize(width, height)`, `setQuality(tier)` and `energy()` are optional. The engine will call `update` with a fixed step and the playground builds the page around the rest.
+Return a `SimInstance`: `update(dt)`, `setParam(id, value)`, `reset(seed)` and `dispose()` are required; `pointer(event)`, `resize(width, height)`, `setQuality(tier)`, `setTheme(theme)` and `energy()` are optional. The engine calls `update` with a fixed step and the playground builds the page around the rest.
 
 Rules that keep it fast and reviewable:
 
@@ -84,6 +85,7 @@ Rules that keep it fast and reviewable:
 - Scale counts and detail by `ctx.quality`: `detail` is a fraction of your detail budget, `pixelRatio` caps resolution and `effects` says whether optional effects may run.
 - Dispose every geometry, material and texture in `dispose()`. The page may open and close your simulation many times.
 - It must be moving when it opens, unless the visitor prefers reduced motion. A still scene feels broken.
+- Follow `ctx.theme`. Clear the canvas to `--bg` and read the material colours from the tokens. If the look needs it, change blending in `setTheme`: additive trails on the dark field, normal blending on the light one, as Lorenz does. Never hard-code a dark canvas. The engine calls `setTheme` when the page theme changes, and reading tokens inside it is allowed.
 
 ## 5. Controls and words
 

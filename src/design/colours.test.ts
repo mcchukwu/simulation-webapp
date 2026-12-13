@@ -63,7 +63,10 @@ describe('colour tones', () => {
 describe('text contrast', () => {
   const pairs = [
     ['text', 'bg'],
+    ['text-dim', 'bg'],
     ['text-dim', 'surface'],
+    ['text', 'glass'],
+    ['text-dim', 'glass'],
     ['accent-ink', 'accent'],
   ] as const;
 
@@ -95,46 +98,6 @@ describe('non-text contrast', () => {
       expect(foregroundValue).toBeDefined();
       expect(backgroundValue).toBeDefined();
       expect(contrast(foregroundValue!, backgroundValue!)).toBeGreaterThanOrEqual(3);
-    });
-  }
-});
-
-describe('stage overlay contrast', () => {
-  const stagePairs = [
-    ['stage-text', 'stage-glass'],
-    ['stage-text-dim', 'stage-glass'],
-    ['stage-accent', 'stage-glass'],
-  ] as const;
-
-  it.each(stagePairs)('%s on %s meets 4.5:1', (foreground, background) => {
-    const foregroundValue = themes.light.get(foreground);
-    const backgroundValue = themes.light.get(background);
-    expect(foregroundValue).toBeDefined();
-    expect(backgroundValue).toBeDefined();
-    expect(contrast(foregroundValue!, backgroundValue!)).toBeGreaterThanOrEqual(4.5);
-  });
-
-  it('defines the stage tokens once, outside the dark theme', () => {
-    const stageRoles = [...themes.light.keys()].filter((role) => role.startsWith('stage-'));
-    expect(stageRoles.sort()).toEqual([
-      'stage-accent',
-      'stage-border',
-      'stage-glass',
-      'stage-text',
-      'stage-text-dim',
-    ]);
-    for (const role of stageRoles) {
-      expect(themes.dark.has(role), `dark --${role}`).toBe(false);
-    }
-  });
-
-  for (const theme of ['dark', 'light'] as const) {
-    it(`keeps the stage hint readable over the ${theme} shadow`, () => {
-      const hint = themes.light.get('stage-text-dim');
-      const shadow = themes[theme].get('shadow');
-      expect(hint).toBeDefined();
-      expect(shadow).toBeDefined();
-      expect(contrast(hint!, shadow!)).toBeGreaterThanOrEqual(4.5);
     });
   }
 });

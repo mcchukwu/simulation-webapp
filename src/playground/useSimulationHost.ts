@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ParamValue, Preset } from '../engine/contract';
+import type { ColorScheme } from '../engine/contract';
 import type { SimHostHandle } from '../engine/host';
 import { QUALITY_TIERS, type QualityTier } from '../engine/quality';
 import type { SimulationEntry } from '../content/types';
@@ -8,8 +9,9 @@ import { initialParams, withPreset } from './controls';
 export type SimulationStatus = 'loading' | 'ready' | 'failed';
 
 /** Mounts a simulation into its container and owns the values the HUD edits. */
-export function useSimulationHost(entry: SimulationEntry) {
+export function useSimulationHost(entry: SimulationEntry, theme: ColorScheme) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const themeRef = useRef(theme);
   const [status, setStatus] = useState<SimulationStatus>('loading');
   const [handle, setHandle] = useState<SimHostHandle | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -17,6 +19,10 @@ export function useSimulationHost(entry: SimulationEntry) {
   const [params, setParams] = useState<Record<string, ParamValue>>(() =>
     initialParams(entry.controls),
   );
+
+  useEffect(() => {
+    themeRef.current = theme;
+  }, [theme]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -36,6 +42,7 @@ export function useSimulationHost(entry: SimulationEntry) {
         }
         const next = await host.mount(target, definition, {
           canvasLabel: entry.meta.title,
+          theme: themeRef.current,
           onTierChange: (value) => {
             if (!disposed) setTier(value);
           },
@@ -68,6 +75,10 @@ export function useSimulationHost(entry: SimulationEntry) {
       mounted?.dispose();
     };
   }, [entry]);
+
+  useEffect(() => {
+    handle?.setTheme(theme);
+  }, [handle, theme]);
 
   const setParam = useCallback(
     (id: string, value: ParamValue) => {

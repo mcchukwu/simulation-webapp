@@ -23,26 +23,21 @@ export function TransportBar({
 }: TransportBarProps) {
   return (
     <TooltipProvider>
-      <div className="glass-overlay pointer-events-auto flex items-center gap-1 p-1">
+      <div className="glass pointer-events-auto flex items-center gap-1 p-1">
         <HudTooltip label={playing ? 'Pause' : 'Play'} shortcut="Space">
-          <Button
-            size="icon-lg"
-            className="rounded-full"
-            aria-label={playing ? 'Pause' : 'Play'}
-            onClick={onTogglePlay}
-          >
+          <Button size="icon-lg" aria-label={playing ? 'Pause' : 'Play'} onClick={onTogglePlay}>
             {playing ? <Pause /> : <Play />}
           </Button>
         </HudTooltip>
 
         <HudTooltip label="Reset" shortcut="R">
-          <Button variant="hud" size="icon" aria-label="Reset" onClick={onReset}>
+          <Button variant="ghost" size="icon" aria-label="Reset" onClick={onReset}>
             <RotateCcw />
           </Button>
         </HudTooltip>
 
         {onOpenPresets && presetCount > 0 ? (
-          <Button ref={presetButtonRef} variant="hud" onClick={onOpenPresets}>
+          <Button ref={presetButtonRef} variant="ghost" onClick={onOpenPresets}>
             <SlidersHorizontal /> Presets
           </Button>
         ) : null}

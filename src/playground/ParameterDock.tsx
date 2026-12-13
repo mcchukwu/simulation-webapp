@@ -20,7 +20,6 @@ interface ParameterDockProps {
   onChange: (id: string, value: ParamValue) => void;
   onCollapse?(): void;
   showHeader?: boolean;
-  tone?: 'default' | 'stage';
 }
 
 export function ParameterDock({
@@ -29,33 +28,21 @@ export function ParameterDock({
   onChange,
   onCollapse,
   showHeader = true,
-  tone = 'default',
 }: ParameterDockProps) {
   const baseId = useId();
-  const stage = tone === 'stage';
-  const labelClass = stage ? 'text-sm font-semibold text-stage-text' : 'text-sm font-semibold';
-  const selectClass = stage
-    ? 'border-stage-border bg-[color-mix(in_oklch,var(--stage-glass)_70%,transparent)] text-stage-text focus-visible:border-stage-accent focus-visible:ring-stage-accent [&_svg]:text-stage-text-dim'
-    : undefined;
 
   return (
     <TooltipProvider>
       <div className="flex min-h-0 flex-1 flex-col">
         {showHeader ? (
           <div className="flex items-center justify-between gap-2 pb-3">
-            <p
-              className={
-                stage
-                  ? 'font-display text-xs font-semibold tracking-[0.14em] text-stage-text-dim uppercase'
-                  : 'font-display text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase'
-              }
-            >
+            <p className="font-display text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">
               Parameters
             </p>
             {onCollapse ? (
               <HudTooltip label="Hide parameters">
                 <Button
-                  variant={stage ? 'hud' : 'ghost'}
+                  variant="ghost"
                   size="icon-sm"
                   aria-label="Hide parameters"
                   onClick={onCollapse}
@@ -83,21 +70,20 @@ export function ParameterDock({
                     max={control.max}
                     step={control.step}
                     unit={control.unit}
-                    tone={tone}
                     onChange={(next) => onChange(control.id, next)}
                   />
                 );
               case 'choice':
                 return (
                   <div className="grid gap-2" key={control.id}>
-                    <label className={labelClass} htmlFor={id}>
+                    <label className="text-sm font-semibold" htmlFor={id}>
                       {control.label}
                     </label>
                     <Select
                       value={typeof value === 'string' ? value : control.default}
                       onValueChange={(next) => onChange(control.id, next)}
                     >
-                      <SelectTrigger id={id} className={selectClass}>
+                      <SelectTrigger id={id}>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -116,12 +102,11 @@ export function ParameterDock({
                     className="flex min-h-11 items-center justify-between gap-3"
                     key={control.id}
                   >
-                    <label className={labelClass} htmlFor={id}>
+                    <label className="text-sm font-semibold" htmlFor={id}>
                       {control.label}
                     </label>
                     <Switch
                       id={id}
-                      tone={tone}
                       checked={typeof value === 'boolean' ? value : control.default}
                       onCheckedChange={(next) => onChange(control.id, next)}
                     />

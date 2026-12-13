@@ -1,10 +1,8 @@
 import { useRef } from 'react';
-import { ChevronDown } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { DesktopDock } from './DesktopDock';
 import { HudTitle } from './HudTitle';
-import { InfoSheet } from './InfoSheet';
+import { InfoPanel } from './InfoPanel';
 import { MobileDock } from './MobileDock';
 import { PresetsDialog } from './PresetsDialog';
 import type { StageHudProps } from './StageHud.types';
@@ -60,17 +58,20 @@ export function StageHud({
     >
       <div
         ref={topRef}
-        className="absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-4 sm:p-6"
+        data-slot="hud-top"
+        className="glass pointer-events-none absolute inset-x-4 top-4 flex items-center justify-between gap-3 p-2 sm:inset-x-6 sm:top-6 sm:p-3"
       >
         <HudTitle category={meta.category} title={meta.title} />
-        <SystemButtons
-          tier={tier}
-          onOpenInfo={() => onInfoOpenChange(true)}
-          canFullscreen={canFullscreen}
-          fullscreen={isFullscreen}
-          onToggleFullscreen={onToggleFullscreen}
-          infoButtonRef={infoButtonRef}
-        />
+        <div className="pointer-events-auto">
+          <SystemButtons
+            tier={tier}
+            onOpenInfo={() => onInfoOpenChange(true)}
+            canFullscreen={canFullscreen}
+            fullscreen={isFullscreen}
+            onToggleFullscreen={onToggleFullscreen}
+            infoButtonRef={infoButtonRef}
+          />
+        </div>
       </div>
 
       {ready && isDesktop ? (
@@ -103,35 +104,17 @@ export function StageHud({
             />
           </div>
 
-          <p
-            data-slot="stage-hint"
-            className={cn(
-              'stage-hint pointer-events-none absolute left-4 max-w-[calc(100%_-_7rem)] text-sm text-stage-text-dim',
-              isDesktop ? 'bottom-4' : 'bottom-[10.75rem]',
-            )}
-          >
-            <span className="hidden lg:inline">Drag to orbit. Click, then scroll to zoom.</span>
-            <span className="hidden md:inline lg:hidden">Drag to orbit.</span>
-            <span className="md:hidden">Drag to orbit. Pinch to zoom.</span>
-          </p>
-
-          <div
-            className={cn(
-              'pointer-events-none absolute right-4',
-              isDesktop ? 'bottom-4' : 'bottom-[10.75rem]',
-            )}
-          >
-            <Button asChild variant="hud" className="pointer-events-auto no-underline">
-              <a href="#about-simulation" aria-label="About this simulation">
-                <ChevronDown className="size-4" />
-                <span className="sm:hidden">About</span>
-                <span className="hidden sm:inline">About this simulation</span>
-              </a>
-            </Button>
-          </div>
+          {isDesktop ? (
+            <p
+              data-slot="stage-hint"
+              className="stage-hint pointer-events-none absolute bottom-[2.125rem] left-4 max-w-[calc(100%_-_7rem)] text-sm text-muted-foreground sm:left-6"
+            >
+              Drag to orbit. Click, then scroll to zoom.
+            </p>
+          ) : null}
 
           {!isDesktop ? (
-            <div ref={peekRef} className="absolute inset-x-3 bottom-3">
+            <div ref={peekRef} className="absolute inset-x-4 bottom-4">
               <MobileDock
                 controls={entry.controls}
                 values={params}
@@ -145,11 +128,10 @@ export function StageHud({
         </>
       ) : null}
 
-      <InfoSheet
+      <InfoPanel
         open={infoOpen}
         onOpenChange={onInfoOpenChange}
         meta={meta}
-        side={isDesktop ? 'left' : 'bottom'}
         onCloseAutoFocus={(event) => {
           event.preventDefault();
           infoButtonRef.current?.focus();

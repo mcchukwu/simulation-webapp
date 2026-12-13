@@ -36,16 +36,16 @@ export function MobileDock({
       <SheetTrigger asChild>
         <button
           type="button"
-          className="glass-overlay pointer-events-auto flex min-h-[72px] w-full cursor-pointer items-center gap-3 px-4 text-left text-stage-text outline-none focus-visible:ring-3 focus-visible:ring-stage-accent"
+          className="glass pointer-events-auto flex min-h-[72px] w-full cursor-pointer items-center gap-3 px-4 text-left text-foreground"
         >
-          <span className="grid size-10 place-items-center rounded-lg border border-stage-border/70 bg-[color-mix(in_oklch,var(--stage-glass)_70%,transparent)]">
+          <span className="grid size-10 place-items-center rounded-md border border-border bg-surface/60">
             <SlidersHorizontal className="size-5" />
           </span>
           <span className="grid min-w-0 flex-1">
             <span className="font-display text-sm font-semibold">Parameters</span>
-            <span className="font-mono text-xs text-stage-text-dim">{tier.shortLabel}</span>
+            <span className="font-mono text-xs text-muted-foreground">{tier.shortLabel}</span>
           </span>
-          <ChevronUp className="size-5 text-stage-text-dim" />
+          <ChevronUp className="size-5 text-muted-foreground" />
         </button>
       </SheetTrigger>
 

@@ -5,9 +5,9 @@ import { cn } from '@/lib/utils';
 import { SITE_NAME } from '../app/site';
 import { neighbours } from '../content/registry';
 import type { SimulationEntry } from '../content/types';
+import { useTheme } from '../theme/useTheme';
 import { useMediaQuery } from '../ui/useMediaQuery';
 import { usePrefersReducedMotion } from '../ui/usePrefersReducedMotion';
-import { AboutSection } from './AboutSection';
 import { StageHud } from './StageHud';
 import { useFullscreen } from './useFullscreen';
 import { useHudVisibility } from './useHudVisibility';
@@ -17,6 +17,7 @@ import { useStageShortcuts, type StageAction } from './useStageShortcuts';
 import { useWheelGate } from './useWheelGate';
 
 export function SimulationStage({ entry }: { entry: SimulationEntry }) {
+  const { theme } = useTheme();
   const {
     containerRef,
     status,
@@ -28,7 +29,7 @@ export function SimulationStage({ entry }: { entry: SimulationEntry }) {
     applyPreset,
     togglePlay,
     reset,
-  } = useSimulationHost(entry);
+  } = useSimulationHost(entry, theme);
   const isDesktop = useMediaQuery('(min-width: 1100px)');
   const reducedMotion = usePrefersReducedMotion();
   const [infoOpen, setInfoOpen] = useState(false);
@@ -98,70 +99,66 @@ export function SimulationStage({ entry }: { entry: SimulationEntry }) {
   });
 
   return (
-    <>
-      <div
-        ref={stageRef}
-        className={cn(
-          'relative w-full overflow-hidden bg-shadow',
-          fullscreen.isFullscreen ? 'h-dvh' : 'stage-height',
-          '[&_canvas:focus-visible]:outline-2 [&_canvas:focus-visible]:outline-offset-[-2px] [&_canvas:focus-visible]:outline-stage-accent',
-        )}
-        onPointerDown={wheel.onPointerDown}
-        onFocus={wheel.onFocus}
-      >
-        <div ref={containerRef} className="absolute inset-0" />
+    <div
+      ref={stageRef}
+      className={cn(
+        'relative w-full overflow-hidden bg-background',
+        fullscreen.isFullscreen ? 'h-dvh' : 'stage-height',
+        '[&_canvas:focus-visible]:outline-2 [&_canvas:focus-visible]:outline-offset-[-2px] [&_canvas:focus-visible]:outline-focus',
+      )}
+      onPointerDown={wheel.onPointerDown}
+      onFocus={wheel.onFocus}
+    >
+      <div ref={containerRef} className="absolute inset-0" />
 
-        <StageHud
-          entry={entry}
-          ready={status === 'ready'}
-          tier={tier}
-          playing={playing}
-          params={params}
-          onParamChange={setParam}
-          onTogglePlay={togglePlay}
-          onReset={reset}
-          presetsOpen={presetsOpen}
-          onPresetsOpenChange={setPresetsOpen}
-          onApplyPreset={applyPreset}
-          infoOpen={infoOpen}
-          onInfoOpenChange={setInfoOpen}
-          mobileDockOpen={mobileDockOpen}
-          onMobileDockOpenChange={setMobileDockOpen}
-          dockCollapsed={dockCollapsed}
-          onDockCollapsedChange={setDockCollapsed}
-          isDesktop={isDesktop}
-          visible={hud.visible}
-          hudRef={hud.hudRef}
-          onPointerOver={hud.onPointerOver}
-          onPointerOut={hud.onPointerOut}
-          topRef={topRef}
-          dockRef={dockRef}
-          transportRef={transportRef}
-          peekRef={peekRef}
-          canFullscreen={fullscreen.canFullscreen}
-          isFullscreen={fullscreen.isFullscreen}
-          onToggleFullscreen={fullscreen.toggle}
-        />
+      <StageHud
+        entry={entry}
+        ready={status === 'ready'}
+        tier={tier}
+        playing={playing}
+        params={params}
+        onParamChange={setParam}
+        onTogglePlay={togglePlay}
+        onReset={reset}
+        presetsOpen={presetsOpen}
+        onPresetsOpenChange={setPresetsOpen}
+        onApplyPreset={applyPreset}
+        infoOpen={infoOpen}
+        onInfoOpenChange={setInfoOpen}
+        mobileDockOpen={mobileDockOpen}
+        onMobileDockOpenChange={setMobileDockOpen}
+        dockCollapsed={dockCollapsed}
+        onDockCollapsedChange={setDockCollapsed}
+        isDesktop={isDesktop}
+        visible={hud.visible}
+        hudRef={hud.hudRef}
+        onPointerOver={hud.onPointerOver}
+        onPointerOut={hud.onPointerOut}
+        topRef={topRef}
+        dockRef={dockRef}
+        transportRef={transportRef}
+        peekRef={peekRef}
+        canFullscreen={fullscreen.canFullscreen}
+        isFullscreen={fullscreen.isFullscreen}
+        onToggleFullscreen={fullscreen.toggle}
+      />
 
-        {status !== 'ready' ? (
-          <div className="pointer-events-none absolute inset-0 z-20 grid place-items-center p-6">
-            <div className="glass-overlay pointer-events-auto grid max-w-[38ch] justify-items-center gap-3 px-5 py-4 text-center">
-              <p className="text-sm text-stage-text-dim">
-                {status === 'loading'
-                  ? 'Loading the simulation...'
-                  : 'This simulation could not start. WebGL may be unavailable in this browser.'}
-              </p>
-              {status === 'failed' ? (
-                <Button variant="hud" onClick={() => window.location.reload()}>
-                  Reload
-                </Button>
-              ) : null}
-            </div>
+      {status !== 'ready' ? (
+        <div className="pointer-events-none absolute inset-0 z-20 grid place-items-center p-6">
+          <div className="glass pointer-events-auto grid max-w-[38ch] justify-items-center gap-3 px-5 py-4 text-center">
+            <p className="text-sm text-muted-foreground">
+              {status === 'loading'
+                ? 'Loading the simulation...'
+                : 'This simulation could not start. WebGL may be unavailable in this browser.'}
+            </p>
+            {status === 'failed' ? (
+              <Button variant="secondary" onClick={() => window.location.reload()}>
+                Reload
+              </Button>
+            ) : null}
           </div>
-        ) : null}
-      </div>
-
-      <AboutSection meta={entry.meta} />
-    </>
+        </div>
+      ) : null}
+    </div>
   );
 }

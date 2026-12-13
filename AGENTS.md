@@ -12,7 +12,7 @@ Tests: Vitest for logic, Playwright for the browser. Lint: oxlint.
 ```
 src/categories/<category-slug>.ts                  one file per category
 src/simulations/<category-slug>/<simulation-slug>/ meta.ts, index.ts, model.ts, index.test.ts
-src/engine/                                        render loop, HUD, quality governor
+src/engine/, src/playground/                       loop, quality, view insets, stage HUD and overlays
 src/index.css, src/components/ui/                  theme tokens and shadcn components
 ```
 
@@ -31,7 +31,7 @@ pnpm test
 
 ## Rules
 
-- Colour, spacing, radii and motion come from tokens in `src/index.css`. No raw colour under `src`, including inside arbitrary values or inline styles: only `var(--token)` and `color-mix()` over tokens. A test enforces this.
+- Colour, spacing, radii and motion come from tokens in `src/index.css`. No raw colour under `src`, including inside arbitrary values or inline styles: only `var(--token)` and `color-mix()` over tokens. A test enforces this. Use the shared controls and the page theme everywhere; the style guide is the source.
 - Any logic that can be pure lives in `model.ts`, with tests first. Never weaken or delete a test to get green.
 - Commit small and focused, in the `type(scope): message` style (`feat(engine):`, `fix(hud):`, `docs:`).
 - Import only what you use from `three` and `three/addons`. Stay inside the performance budget.

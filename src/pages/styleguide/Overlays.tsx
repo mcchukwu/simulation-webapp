@@ -89,40 +89,9 @@ export function SheetSection() {
     <Section
       id="sg-sheet"
       title="Sheet"
-      description="A drawer for text and controls that would crowd the stage. The info button uses a side sheet; the phone parameter dock uses the bottom sheet. Both are real dialogs, so focus and Escape behave."
+      description="A rounded bottom sheet for controls that would crowd a small screen. It is a real dialog, so focus and Escape behave. There are no side drawers in the app."
     >
       <div className="flex flex-wrap gap-3">
-        <Sheet>
-          <SheetTrigger asChild>
-            <Button variant="secondary">Open info drawer</Button>
-          </SheetTrigger>
-          <SheetContent side="left" className="sm:max-w-md">
-            <SheetHeader>
-              <SheetTitle>About this simulation</SheetTitle>
-              <SheetDescription>
-                The Lorenz system is three equations for a fluid warmed from below.
-              </SheetDescription>
-            </SheetHeader>
-            <div className="grid gap-3 px-4 text-sm">
-              <p>
-                It has no randomness, yet it never repeats. Trajectories are drawn toward two
-                points, then thrown to the other wing before they settle.
-              </p>
-              <div className="rounded-lg border border-border/60 bg-surface/60 p-3">
-                <p className="font-display text-sm font-semibold">How to play</p>
-                <p className="text-muted-foreground">
-                  Drag to orbit, then scroll to zoom. Press Space to pause and R to reset.
-                </p>
-              </div>
-            </div>
-            <SheetFooter>
-              <SheetClose asChild>
-                <Button variant="secondary">Close</Button>
-              </SheetClose>
-            </SheetFooter>
-          </SheetContent>
-        </Sheet>
-
         <Sheet>
           <SheetTrigger asChild>
             <Button variant="secondary">Open bottom sheet</Button>
@@ -148,6 +117,11 @@ export function SheetSection() {
                 specification.
               </p>
             </div>
+            <SheetFooter className="pb-[calc(1rem_+_env(safe-area-inset-bottom,0px))]">
+              <SheetClose asChild>
+                <Button variant="secondary">Done</Button>
+              </SheetClose>
+            </SheetFooter>
           </SheetContent>
         </Sheet>
       </div>
@@ -164,10 +138,10 @@ export function TooltipsSection() {
     >
       <TooltipProvider>
         <div className="flex flex-wrap items-center gap-4">
-          <div className="flex items-center gap-2 rounded-xl bg-shadow p-3">
+          <div className="flex items-center gap-2 rounded-lg border border-border bg-surface p-3">
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button variant="hud" size="icon" aria-label="Show info">
+                <Button variant="secondary" size="icon" aria-label="Show info">
                   <Info />
                 </Button>
               </TooltipTrigger>
@@ -175,7 +149,7 @@ export function TooltipsSection() {
                 Info <kbd data-slot="kbd">I</kbd>
               </TooltipContent>
             </Tooltip>
-            <span className="font-mono text-xs text-stage-text-dim">Hover or focus the key</span>
+            <span className="font-mono text-xs text-muted-foreground">Hover or focus the key</span>
           </div>
 
           <Tooltip>

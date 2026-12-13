@@ -11,9 +11,9 @@ test('lists every button variant and state', async ({ page }) => {
   await page.goto('/styleguide');
   const table = page.getByRole('table', { name: 'Button variants and states' });
   await expect(table.getByRole('columnheader', { name: 'Disabled' })).toBeVisible();
-  await expect(table.getByRole('rowheader', { name: 'HUD' })).toBeVisible();
+  await expect(table.getByRole('rowheader', { name: 'Link' })).toBeVisible();
   await expect(table.getByRole('button', { name: 'Primary, disabled' })).toBeDisabled();
-  await expect(table.getByRole('button', { name: 'HUD, focus' })).toBeVisible();
+  await expect(table.getByRole('button', { name: 'Secondary, focus' })).toBeVisible();
 });
 
 test('opens the sample dialog and returns focus to the trigger', async ({ page }) => {
@@ -30,18 +30,22 @@ test('opens the sample dialog and returns focus to the trigger', async ({ page }
   await expect(trigger).toBeFocused();
 });
 
-test('opens the info drawer and the parameter sheet', async ({ page }) => {
+test('opens the rounded bottom sheet and the HUD info dialog', async ({ page }) => {
   await page.goto('/styleguide');
-
-  await page.getByRole('button', { name: 'Open info drawer' }).click();
-  await expect(page.getByRole('dialog', { name: 'About this simulation' })).toBeVisible();
-  await page.keyboard.press('Escape');
 
   await page.getByRole('button', { name: 'Open bottom sheet' }).click();
   const sheet = page.getByRole('dialog', { name: 'Parameters' });
   await expect(sheet).toBeVisible();
+  await expect(sheet).toHaveCSS('border-top-left-radius', '16px');
   await page.keyboard.press('Escape');
   await expect(sheet).toBeHidden();
+
+  await page.getByRole('button', { name: 'Info', exact: true }).click();
+  const info = page.getByRole('dialog', { name: 'About this simulation' });
+  await expect(info).toBeVisible();
+  await expect(info.getByRole('heading', { name: 'Assumptions' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(info).toBeHidden();
 });
 
 test('opens a tooltip on keyboard focus', async ({ page }) => {

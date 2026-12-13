@@ -7,10 +7,6 @@
   container-type: size;
 }
 
-@utility stage-bottom {
-  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
-}
-
 /* On a very short stage the hint would sit on top of the title card. */
 @container (max-height: 240px) {
   .stage-hint {
@@ -31,64 +27,6 @@
   backdrop-filter: blur(18px) saturate(140%);
 }
 
-@utility glass-overlay {
-  border: 1px solid color-mix(in srgb, var(--stage-border) var(--border-opacity), transparent);
-  border-radius: var(--radius-lg);
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--stage-text) 6%, transparent), transparent 42%),
-    color-mix(in srgb, var(--stage-glass) 82%, transparent);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--stage-text) 9%, transparent),
-    0 18px 50px color-mix(in srgb, var(--shadow) 45%, transparent);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  backdrop-filter: blur(18px) saturate(140%);
-}
-
-/* Two corner brackets mark a panel as part of the stage console. */
-@utility hud-frame {
-  position: relative;
-
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    width: 12px;
-    height: 12px;
-    pointer-events: none;
-    border: 1px solid transparent;
-    border-color: color-mix(in srgb, var(--stage-accent) 70%, transparent);
-  }
-
-  &::before {
-    top: 8px;
-    left: 8px;
-    border-right: 0;
-    border-bottom: 0;
-  }
-
-  &::after {
-    right: 8px;
-    bottom: 8px;
-    border-top: 0;
-    border-left: 0;
-  }
-}
-
-@utility glass-stage {
-  background:
-    radial-gradient(
-      circle at 18% 24%,
-      color-mix(in srgb, var(--glow) 38%, transparent),
-      transparent 58%
-    ),
-    radial-gradient(
-      circle at 82% 76%,
-      color-mix(in srgb, var(--glow-warm) 30%, transparent),
-      transparent 58%
-    ),
-    var(--surface);
-}
-
 /* A faint measurement grid for reference surfaces. */
 @utility console-grid {
   background-image:
@@ -105,14 +43,6 @@
   background-size: 28px 28px;
   -webkit-mask-image: radial-gradient(ellipse at center, var(--text) 24%, transparent 78%);
   mask-image: radial-gradient(ellipse at center, var(--text) 24%, transparent 78%);
-}
-
-@utility glow {
-  box-shadow: 0 0 24px color-mix(in srgb, var(--glow) 45%, transparent);
-}
-
-@utility glow-accent {
-  box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
 /* A faded HUD stays focusable for keyboard use, but must not catch pointer events. */

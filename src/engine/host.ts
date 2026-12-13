@@ -9,6 +9,7 @@ import type {
 import { advance, maxStepsFor, resolveFixedStep } from './loop';
 import { QualityGovernor, effectiveRatioFor, type QualityTier } from './quality';
 import { makeRng } from './rng';
+import type { ColorScheme } from './contract';
 import { viewOffsetFor, type ViewInsets } from './viewInsets';
 
 export interface HostOptions {
@@ -18,6 +19,8 @@ export interface HostOptions {
   paused?: boolean;
   /** Accessible name for the focusable canvas. */
   canvasLabel?: string;
+  /** Page theme at mount. Defaults to dark. */
+  theme?: ColorScheme;
   /** Called when the WebGL context is lost. The host stops the loop first. */
   onContextLost?: () => void;
   /** Called with the starting tier and after every governor change. */
@@ -35,6 +38,8 @@ export interface SimHostHandle {
   setParam(id: string, value: ParamValue): void;
   /** Moves the camera target into the free area the HUD leaves, in CSS pixels. */
   setViewInsets(insets: ViewInsets): void;
+  /** Tells the simulation that the page theme changed. */
+  setTheme(theme: ColorScheme): void;
   dispose(): void;
 }
 
@@ -97,6 +102,7 @@ export async function mount(
   let lastFrameMs = 0;
   let accumulator = 0;
   let viewInsets: ViewInsets = { top: 0, right: 0, bottom: 0, left: 0 };
+  let theme: ColorScheme = options.theme ?? 'dark';
 
   function ratioForTier(tier: QualityTier): number {
     return effectiveRatioFor(tier, width, height, window.devicePixelRatio || 1);
@@ -110,6 +116,7 @@ export async function mount(
     renderer,
     rng: makeRng(mountSeed),
     quality: governor.tier,
+    theme,
     width,
     height,
   };
@@ -386,6 +393,16 @@ export async function mount(
         left: insets.left,
       };
       applyViewOffset();
+      if (!isRunning()) {
+        renderOnce();
+      }
+    },
+
+    setTheme(next: ColorScheme): void {
+      if (disposed || next === theme) return;
+      theme = next;
+      context.theme = next;
+      instance?.setTheme?.(next);
       if (!isRunning()) {
         renderOnce();
       }

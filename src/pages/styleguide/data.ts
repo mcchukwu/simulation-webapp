@@ -89,7 +89,6 @@ export const BUTTON_VARIANTS = [
   { name: 'Ghost', variant: 'ghost' },
   { name: 'Destructive', variant: 'destructive' },
   { name: 'Link', variant: 'link' },
-  { name: 'HUD', variant: 'hud' },
 ] as const;
 
 export const BUTTON_STATES = ['Default', 'Hover', 'Active', 'Focus', 'Disabled'] as const;
@@ -99,7 +98,7 @@ export type ButtonState = (typeof BUTTON_STATES)[number];
 
 const HOVER_CLASS: Record<ButtonVariant, string> = {
   default:
-    'brightness-110 shadow-[0_0_30px_color-mix(in_oklch,var(--accent)_55%,transparent),inset_0_1px_0_color-mix(in_oklch,var(--accent-ink)_18%,transparent)]',
+    'brightness-105 shadow-[0_0_28px_color-mix(in_oklch,var(--accent)_45%,transparent),inset_0_1px_0_color-mix(in_oklch,var(--accent-ink)_18%,transparent)]',
   secondary:
     'border-[color-mix(in_oklch,var(--accent)_55%,transparent)] bg-[color-mix(in_oklch,var(--accent)_10%,var(--glass))]',
   outline:
@@ -107,17 +106,17 @@ const HOVER_CLASS: Record<ButtonVariant, string> = {
   ghost: 'bg-[color-mix(in_oklch,var(--glass)_70%,transparent)]',
   destructive: 'bg-[color-mix(in_oklch,var(--danger)_22%,transparent)]',
   link: 'underline',
-  hud: 'border-stage-accent bg-[color-mix(in_oklch,var(--stage-text)_10%,transparent)] text-stage-accent',
 };
 
-const ACTIVE_CLASS: Partial<Record<ButtonVariant, string>> = {
-  default: 'translate-y-px brightness-95',
-  destructive: 'translate-y-px brightness-95',
-};
+const ACTIVE_SHADOW = 'shadow-[inset_0_2px_6px_color-mix(in_oklch,var(--shadow)_24%,transparent)]';
 
-const FOCUS_CLASS: Partial<Record<ButtonVariant, string>> = {
-  hud: 'border-stage-accent ring-3 ring-stage-accent',
-  destructive: 'border-danger ring-3 ring-danger',
+const ACTIVE_CLASS: Record<ButtonVariant, string> = {
+  default: `translate-y-px scale-[0.98] brightness-90 ${ACTIVE_SHADOW}`,
+  secondary: `translate-y-px scale-[0.98] ${ACTIVE_SHADOW}`,
+  outline: `translate-y-px scale-[0.98] ${ACTIVE_SHADOW}`,
+  ghost: `translate-y-px scale-[0.98] ${ACTIVE_SHADOW}`,
+  destructive: `translate-y-px scale-[0.98] brightness-90 ${ACTIVE_SHADOW}`,
+  link: 'translate-y-0 scale-100 shadow-none',
 };
 
 export function stateClass(state: ButtonState, variant: ButtonVariant): string {
@@ -125,10 +124,10 @@ export function stateClass(state: ButtonState, variant: ButtonVariant): string {
     return HOVER_CLASS[variant];
   }
   if (state === 'Active') {
-    return ACTIVE_CLASS[variant] ?? 'translate-y-px';
+    return ACTIVE_CLASS[variant];
   }
   if (state === 'Focus') {
-    return FOCUS_CLASS[variant] ?? 'border-ring ring-3 ring-ring';
+    return 'outline-2 outline-offset-[3px] outline-focus';
   }
   return '';
 }

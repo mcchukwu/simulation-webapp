@@ -1,11 +1,10 @@
 import { useRef, useState } from 'react';
-import { PanelRightOpen } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { ControlSpec, ParamValue, Preset, SimMeta } from '../../engine/contract';
 import { QUALITY_TIERS } from '../../engine/quality';
-import { useMediaQuery } from '../../ui/useMediaQuery';
 import { HudTitle } from '../../playground/HudTitle';
-import { InfoSheet } from '../../playground/InfoSheet';
+import { InfoPanel } from '../../playground/InfoPanel';
 import { ParameterDock } from '../../playground/ParameterDock';
 import { PresetsDialog } from '../../playground/PresetsDialog';
 import { SystemButtons } from '../../playground/SystemButtons';
@@ -51,11 +50,10 @@ const SAMPLE_META: SimMeta = {
   about:
     'A sample of the written material that sits behind the info button and the reading column.',
   howToPlay: 'Drag to orbit, then scroll to zoom. The controls stay live while the scene runs.',
-  assumptions: ['A sample assumption, shown in the drawer and under the stage.'],
+  assumptions: ['A sample assumption, shown in the info dialog.'],
 };
 
 export function HudSample() {
-  const isDesktop = useMediaQuery('(min-width: 768px)');
   const [params, setParams] = useState<Record<string, ParamValue>>(() =>
     initialParams(SAMPLE_CONTROLS),
   );
@@ -76,13 +74,9 @@ export function HudSample() {
   }
 
   return (
-    <div className="relative overflow-hidden rounded-xl bg-shadow p-3 sm:p-6">
-      <div
-        className="console-grid pointer-events-none absolute inset-0 opacity-60"
-        aria-hidden="true"
-      />
+    <div className="relative overflow-hidden rounded-lg border border-border bg-surface p-3 sm:p-6">
       <div className="relative grid gap-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="glass flex items-center justify-between gap-3 p-2 sm:p-3">
           <HudTitle category="Chaos" title="Lorenz attractor" heading="p" />
           <SystemButtons
             tier={tier}
@@ -104,22 +98,21 @@ export function HudSample() {
               onOpenPresets={() => setPresetsOpen(true)}
               presetButtonRef={presetsButtonRef}
             />
-            <p className="max-w-[46ch] text-sm text-stage-text-dim">
+            <p className="max-w-[46ch] text-sm text-muted-foreground">
               The transport, the system strip and the dock are the same components the simulation
               page mounts. The dock below is live: change a value, collapse it, or open the presets.
             </p>
           </div>
 
-          <div className="glass-overlay hud-frame flex min-h-[240px] flex-col p-4">
+          <div className="glass flex min-h-[240px] flex-col p-4">
             {collapsed ? (
               <Button
-                variant="hud"
+                variant="ghost"
                 size="icon"
                 aria-label="Show parameters"
-                title="Show parameters"
                 onClick={() => setCollapsed(false)}
               >
-                <PanelRightOpen />
+                <ChevronLeft />
               </Button>
             ) : (
               <ParameterDock
@@ -127,7 +120,6 @@ export function HudSample() {
                 values={params}
                 onChange={setParam}
                 onCollapse={() => setCollapsed(true)}
-                tone="stage"
               />
             )}
           </div>
@@ -144,11 +136,10 @@ export function HudSample() {
           presetsButtonRef.current?.focus();
         }}
       />
-      <InfoSheet
+      <InfoPanel
         open={infoOpen}
         onOpenChange={setInfoOpen}
         meta={SAMPLE_META}
-        side={isDesktop ? 'left' : 'bottom'}
         onCloseAutoFocus={(event) => {
           event.preventDefault();
           infoButtonRef.current?.focus();

@@ -83,12 +83,6 @@
   --color-glow: var(--glow);
   --color-glow-warm: var(--glow-warm);
   --color-shadow: var(--shadow);
-
-  --color-stage-text: var(--stage-text);
-  --color-stage-text-dim: var(--stage-text-dim);
-  --color-stage-accent: var(--stage-accent);
-  --color-stage-glass: var(--stage-glass);
-  --color-stage-border: var(--stage-border);
 }
 
 :root {
@@ -111,13 +105,6 @@
   --glow: #7c3aed;
   --glow-warm: #d97706;
   --shadow: #0a1220;
-
-  /* The stage stays dark in both themes, so its overlay roles do not follow the theme. */
-  --stage-glass: #0f1728;
-  --stage-border: #223047;
-  --stage-text: #e8f1ff;
-  --stage-text-dim: #93a4bf;
-  --stage-accent: #22d3ee;
 
   --glass-opacity: 86%;
   --border-opacity: 80%;

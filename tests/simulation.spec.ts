@@ -8,12 +8,6 @@ const VIEWPORTS = [
   { width: 844, height: 390 },
 ];
 
-function hintText(width: number): string {
-  if (width >= 1024) return 'Drag to orbit. Click, then scroll to zoom.';
-  if (width >= 768) return 'Drag to orbit.';
-  return 'Drag to orbit. Pinch to zoom.';
-}
-
 for (const viewport of VIEWPORTS) {
   test(`fills the stage below the header at ${viewport.width}x${viewport.height}`, async ({
     page,
@@ -24,14 +18,16 @@ for (const viewport of VIEWPORTS) {
     const heading = page.getByRole('heading', { name: 'Lorenz attractor' });
     await expect(heading).toBeVisible();
 
-    const [headerBox, stageBox, hintBox, cardBox] = await Promise.all([
+    const [headerBox, stageBox, cardBox, hintBox] = await Promise.all([
       page.locator('header').boundingBox(),
       page.locator('main > div').first().boundingBox(),
-      page.getByText(hintText(viewport.width), { exact: true }).boundingBox(),
       heading.locator('..').boundingBox(),
+      viewport.width >= 1100
+        ? page.locator('[data-slot="stage-hint"]').boundingBox()
+        : Promise.resolve(null),
     ]);
 
-    if (!headerBox || !stageBox || !hintBox || !cardBox) {
+    if (!headerBox || !stageBox || !cardBox) {
       throw new Error('stage boxes not found');
     }
 
@@ -43,9 +39,13 @@ for (const viewport of VIEWPORTS) {
     expect(stageBox.y).toBeCloseTo(headerBox.y + headerBox.height, 0);
     expect(stageBox.height).toBeCloseTo(viewport.height - headerBox.height, 0);
     expect(stageBox.y + stageBox.height).toBeLessThanOrEqual(viewport.height + 0.5);
-    expect(hintBox.y).toBeGreaterThanOrEqual(stageBox.y);
-    expect(hintBox.y).toBeGreaterThanOrEqual(cardBox.y + cardBox.height);
-    expect(hintBox.y + hintBox.height).toBeLessThanOrEqual(viewport.height);
+    if (hintBox) {
+      expect(hintBox.y).toBeGreaterThanOrEqual(stageBox.y);
+      expect(hintBox.y).toBeGreaterThanOrEqual(cardBox.y + cardBox.height);
+      expect(hintBox.y + hintBox.height).toBeLessThanOrEqual(viewport.height);
+    } else {
+      expect(await page.locator('[data-slot="stage-hint"]').count()).toBe(0);
+    }
 
     const footerTop = await page
       .locator('footer')
@@ -54,16 +54,15 @@ for (const viewport of VIEWPORTS) {
   });
 }
 
-test('hides the orbit hint when the stage is too short', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 200 });
+test('hides the desktop orbit hint when the stage is too short', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 200 });
   await page.goto('/sim/lorenz');
   await page.evaluate(() => document.fonts.ready);
 
   const heading = page.getByRole('heading', { name: 'Lorenz attractor' });
   await expect(heading).toBeVisible();
 
-  const hint = page.getByText('Drag to orbit. Pinch to zoom.', { exact: true });
-  await expect(hint).toBeHidden();
+  await expect(page.locator('[data-slot="stage-hint"]')).toBeHidden();
 });
 
 test('mounts the Lorenz attractor without errors', async ({ page }) => {

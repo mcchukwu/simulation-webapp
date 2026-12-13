@@ -3,6 +3,8 @@ import type { QualityTier } from './quality';
 
 export type ParamValue = number | string | boolean;
 
+export type ColorScheme = 'light' | 'dark';
+
 /** One control the engine builds for a simulation. Defaults live on the spec. */
 export type ControlSpec =
   | {
@@ -70,6 +72,8 @@ export interface SimContext {
   renderer: WebGLRenderer;
   rng: () => number;
   quality: QualityTier;
+  /** The page theme at mount and after every setTheme call. */
+  theme: ColorScheme;
   width: number;
   height: number;
 }
@@ -83,6 +87,8 @@ export interface SimInstance {
   resize?(width: number, height: number): void;
   /** Called when the quality governor changes tier. */
   setQuality?(tier: QualityTier): void;
+  /** Called when the page theme changes, so materials can follow it. */
+  setTheme?(theme: ColorScheme): void;
   /** 0 to 1, drives ambient sound intensity. */
   energy?(): number;
   dispose(): void;

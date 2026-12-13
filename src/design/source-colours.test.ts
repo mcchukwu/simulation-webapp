@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import indexCss from '../index.css?raw';
 
 /** Every colour lives in src/index.css; this test keeps it that way. */
 const sources = import.meta.glob('../**/*.{css,ts,tsx}', {
@@ -89,10 +88,27 @@ describe('colour sources', () => {
     );
   });
 
-  it('keeps the focus ring at full opacity', () => {
-    const faded = checked.filter(([, source]) => /(?:ring|outline)-ring\/\d/.test(source));
-    expect(faded.map(([path]) => path)).toEqual([]);
-    expect(indexCss).not.toMatch(/outline-ring\/\d/);
+  it('keeps focus on the shared outline, not a Tailwind ring', () => {
+    const controls = [
+      'button.tsx',
+      'input.tsx',
+      'select.tsx',
+      'switch.tsx',
+      'slider.tsx',
+      'badge.tsx',
+    ];
+    const offenders = checked
+      .filter(([path]) => controls.some((file) => path.endsWith(`/${file}`)))
+      .filter(([, source]) =>
+        /focus-visible:ring|focus-visible:outline-none|focus-visible:outline-hidden/.test(source),
+      );
+    expect(offenders.map(([path]) => path)).toEqual([]);
+  });
+
+  it('keeps every button size on the control radius', () => {
+    const button = checked.find(([path]) => path.endsWith('/button.tsx'))?.[1] ?? '';
+    expect(button).not.toMatch(/rounded-(?:full|\[)/);
+    expect(button).toContain('rounded-md');
   });
 
   it('rejects the cases the earlier test missed', () => {

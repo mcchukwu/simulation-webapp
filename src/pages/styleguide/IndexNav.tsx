@@ -4,7 +4,7 @@ const LINK_CLASS =
   'flex min-h-11 items-center rounded-md px-2 text-sm text-muted-foreground no-underline transition-colors hover:bg-[color-mix(in_oklch,var(--glass)_70%,transparent)] hover:text-foreground';
 
 const CHIP_CLASS =
-  'inline-flex min-h-11 shrink-0 items-center rounded-full border border-border/60 px-3 text-sm whitespace-nowrap text-muted-foreground no-underline transition-colors hover:border-[color-mix(in_oklch,var(--accent)_55%,transparent)] hover:text-foreground';
+  'inline-flex min-h-11 shrink-0 items-center rounded-md border border-border/60 px-3 text-sm whitespace-nowrap text-muted-foreground no-underline transition-colors hover:border-[color-mix(in_oklch,var(--accent)_55%,transparent)] hover:text-foreground';
 
 export function IndexNav() {
   return (

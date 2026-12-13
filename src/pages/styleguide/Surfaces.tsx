@@ -13,7 +13,7 @@ export function CardSection() {
       description="A content card for the catalogue. It is a real link target, keeps the text in charge and uses one accent line rather than a wash of colour."
     >
       <div className="max-w-[440px]">
-        <Card className="group relative overflow-hidden border border-border/55 bg-surface/80 transition-transform duration-200 hover:-translate-y-0.5">
+        <Card className="group relative overflow-hidden bg-surface/80 transition-transform duration-200 hover:-translate-y-0.5">
           <span
             className="absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,var(--accent),transparent)]"
             aria-hidden="true"
@@ -47,7 +47,7 @@ export function GlassSection() {
     <Section
       id="sg-glass"
       title="Glass and HUD panels"
-      description="The pieces that float over the scene, shown together on a dark stage. The title card, system strip, transport and dock are the real components. They use the fixed stage roles, so they read the same in the light theme as in the dark one."
+      description="The pieces that float over the simulation, shown on the page surface. The top bar, transport and dock are the real components, using the same glass, border and text roles as the header. Switch the theme and they follow it."
     >
       <HudSample />
     </Section>

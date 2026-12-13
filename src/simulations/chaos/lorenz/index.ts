@@ -1,4 +1,4 @@
-import { AdditiveBlending, Color, LineBasicMaterial, Vector3 } from 'three';
+import { AdditiveBlending, Color, LineBasicMaterial, NormalBlending, Vector3 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type {
   ParamValue,
@@ -23,8 +23,6 @@ function controlDefault(id: string, fallback: number): number {
 }
 
 function create(ctx: SimContext): SimInstance {
-  const dark = new Color(readToken('shadow'));
-  ctx.renderer.setClearColor(dark, 1);
   ctx.camera.fov = 45;
   ctx.camera.updateProjectionMatrix();
 
@@ -39,6 +37,19 @@ function create(ctx: SimContext): SimInstance {
         depthWrite: false,
       }),
   );
+  function applyTheme(): void {
+    const dark = ctx.theme === 'dark';
+    ctx.renderer.setClearColor(new Color(readToken('bg')), 1);
+    materials.forEach((material, index) => {
+      material.color.set(readToken(TRAIL_COLOURS[index % TRAIL_COLOURS.length]!));
+      material.blending = dark ? AdditiveBlending : NormalBlending;
+      material.opacity = dark ? 0.9 : 0.95;
+      material.needsUpdate = true;
+    });
+  }
+
+  applyTheme();
+
   const trails = trajectories.map((_point, index) => {
     const trail = createTrail(materials[index % materials.length]!);
     ctx.scene.add(trail.line);
@@ -151,6 +162,9 @@ function create(ctx: SimContext): SimInstance {
     setQuality(tier) {
       detail = tier.detail;
       refreshTails();
+    },
+    setTheme() {
+      applyTheme();
     },
     energy() {
       let total = 0;

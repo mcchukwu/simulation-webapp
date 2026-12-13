@@ -27,8 +27,8 @@ export default function App() {
           element={
             <Suspense
               fallback={
-                <div className="stage-height grid place-items-center bg-shadow p-6">
-                  <p className="glass-overlay px-5 py-4 text-sm text-stage-text-dim" role="status">
+                <div className="stage-height grid place-items-center bg-background p-6">
+                  <p className="glass px-5 py-4 text-sm text-muted-foreground" role="status">
                     Loading the simulation...
                   </p>
                 </div>

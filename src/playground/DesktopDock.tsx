@@ -1,5 +1,5 @@
 import type { RefObject } from 'react';
-import { PanelRightOpen } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { ControlSpec, ParamValue } from '../engine/contract';
 import { ParameterDock } from './ParameterDock';
@@ -25,31 +25,29 @@ export function DesktopDock({
   return (
     <div
       ref={containerRef}
-      className="pointer-events-none absolute top-[5.5rem] right-4 bottom-[5.25rem]"
+      className="pointer-events-none absolute top-[6.25rem] right-4 bottom-[5rem] sm:right-6"
     >
       {collapsed ? (
-        <div className="glass-overlay pointer-events-auto p-1">
+        <div className="glass pointer-events-auto p-1">
           <Button
-            variant="hud"
+            variant="ghost"
             size="icon"
             aria-label="Show parameters"
-            title="Show parameters"
             onClick={() => onCollapsedChange(false)}
           >
-            <PanelRightOpen />
+            <ChevronLeft />
           </Button>
         </div>
       ) : (
         <div
           data-slot="parameter-dock"
-          className="glass-overlay hud-frame pointer-events-auto flex h-full w-[320px] max-w-[calc(100vw_-_2rem)] flex-col p-4"
+          className="glass pointer-events-auto flex h-full w-[320px] max-w-[calc(100vw_-_2rem)] flex-col p-3"
         >
           <ParameterDock
             controls={controls}
             values={values}
             onChange={onChange}
             onCollapse={() => onCollapsedChange(true)}
-            tone="stage"
           />
         </div>
       )}

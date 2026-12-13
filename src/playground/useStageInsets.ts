@@ -70,14 +70,14 @@ export function useStageInsets({
     }
     if (desktop) {
       return {
-        top: sizes.top + 24,
-        right: sizes.dock > 0 ? sizes.dock + 16 : 0,
+        top: sizes.top + 36,
+        right: sizes.dock > 0 ? sizes.dock + 24 : 0,
         bottom: sizes.transport > 0 ? sizes.transport + 24 : 0,
         left: 0,
       };
     }
     return {
-      top: sizes.top + 24,
+      top: sizes.top + 28,
       right: 0,
       bottom: sizes.transport + sizes.peek + 36,
       left: 0,
