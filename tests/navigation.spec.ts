@@ -30,3 +30,107 @@ test('shows both edge key states in the style guide', async ({ page }) => {
   await expect(next).toBeVisible();
   await expect(next).toBeEnabled();
 });
+
+test('moves the primary navigation to the floating bar on phones', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const header = page.locator('[data-slot="site-header"]');
+  await expect(header.getByRole('navigation', { name: 'Primary' })).toBeHidden();
+  await expect(header.getByRole('button', { name: 'Profile, coming soon' })).toBeHidden();
+
+  const bar = page.locator('[data-slot="bottom-nav"]');
+  await expect(bar).toBeVisible();
+  const home = bar.getByRole('link', { name: 'Home', exact: true });
+  const explore = bar.getByRole('link', { name: 'Explore', exact: true });
+  await expect(home).toHaveAttribute('aria-current', 'page');
+  await expect(explore).not.toHaveAttribute('aria-current', 'page');
+  await expect(bar.getByRole('button', { name: 'Profile, coming soon' })).toBeVisible();
+  await expect(bar.getByRole('button', { name: 'Profile, coming soon' })).toBeDisabled();
+  await expect(home).toHaveCSS('min-height', '48px');
+});
+
+test('uses the top bar at the tablet breakpoint', async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto('/');
+  const top = page.getByRole('navigation', { name: 'Primary' });
+  await expect(top).toBeVisible();
+  await expect(page.locator('[data-slot="bottom-nav"]')).toBeHidden();
+  await expect(
+    page.locator('[data-slot="site-header"]').getByRole('button', { name: 'Profile, coming soon' }),
+  ).toBeVisible();
+});
+
+test('slides the active indicator to the current item', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/explore');
+  const bar = page.locator('[data-slot="bottom-nav"]');
+  const explore = bar.getByRole('link', { name: 'Explore', exact: true });
+  await expect(explore).toHaveAttribute('aria-current', 'page');
+
+  await page.addStyleTag({ content: '* { transition: none !important; }' });
+  const transform = await bar
+    .locator('[data-slot="bottom-nav-indicator"]')
+    .evaluate((element) => getComputedStyle(element).transform);
+  expect(transform).not.toBe('none');
+  expect(transform).not.toBe('matrix(1, 0, 0, 1, 0, 0)');
+});
+
+test('keeps the footer clear of the floating bar', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const bar = page.locator('[data-slot="bottom-nav"]');
+  await expect(bar).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+
+  const barBox = await bar.boundingBox();
+  const last = await page.getByText('MIT licensed. Built in the open.').boundingBox();
+  if (!barBox || !last) {
+    throw new Error('floating bar or footer text not found');
+  }
+  expect(last.y + last.height).toBeLessThanOrEqual(barBox.y);
+});
+
+test('keeps the top bar control boxes still on hover', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+
+  const header = page.locator('[data-slot="site-header"]');
+  const items = [
+    header.getByRole('link', { name: 'Home', exact: true }),
+    header.getByRole('link', { name: 'Explore', exact: true }),
+    header.getByRole('button', { name: /Mute sound|Unmute sound/ }),
+    header.getByRole('button', { name: /Switch to .* theme/ }),
+    header.getByRole('button', { name: 'Profile, coming soon' }),
+  ];
+  const before = await Promise.all(items.map((item) => item.boundingBox()));
+  if (before.some((box) => !box)) {
+    throw new Error('top bar control not found');
+  }
+
+  for (const box of before) {
+    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
+  }
+  const after = await Promise.all(items.map((item) => item.boundingBox()));
+  expect(after).toEqual(before);
+});
+
+test('hides the site navigation on the stage route', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/sim/lorenz');
+  await expect(page.locator('[data-slot="site-header"]')).toHaveCount(0);
+  await expect(page.locator('[data-slot="bottom-nav"]')).toHaveCount(0);
+});
+
+test('shows the floating bar preview in the style guide', async ({ page }) => {
+  await page.goto('/styleguide');
+  const preview = page.getByRole('navigation', { name: 'Primary navigation preview' });
+  await expect(preview).toBeVisible();
+  await expect(preview.getByRole('link', { name: 'Explore', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  await expect(preview.getByRole('button', { name: 'Profile, coming soon' })).toBeDisabled();
+});

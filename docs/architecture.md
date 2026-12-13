@@ -10,6 +10,8 @@ This document explains how the app fits together, why the simulation page is lai
 
 Browsing and reading pages sit in a 1200 px column with the site header and footer. The simulation page does not: the site header and footer are hidden, and the stage is the whole viewport. The stage bar overlays the top edge and the canvas runs behind it; the camera inset keeps the subject below the bar. There is no content section below it.
 
+The site header holds the brand, Home and Explore, the sound and theme controls and the profile placeholder on wide screens. Below 768 px Home, Explore and Profile move to one floating glass bar above the safe-area inset, the header keeps the brand, sound and theme, and the footer gets enough bottom padding that the bar never covers its last line. Both the site nav and the floating bar are hidden on `/sim/*`; the stage has its own chrome.
+
 There is no fixed side rail and no canvas width cap. A rail takes a slice of the scene; a cap leaves black bars on wide monitors. The scene fills the edge, and controls float over it as small glass docks. What is capped is cost: rendered resolution follows the pixel budget below, and the camera adapts to any aspect ratio.
 
 The stage is `100dvh`. `dvh` follows phone browser bars; `vh` does not, and the bottom of the scene gets cut off. The site header is removed on stage routes, so `--header-height` is 0 and the stage height is the viewport height.
@@ -52,6 +54,7 @@ These are the decisions the interface is held to. The source tests and browser t
 - Sliders align the number box with the slider track, with the unit inside the box, min and max helper text below and a 44 px target. Labels stay above the row. The compact box turns its own border violet on focus so the focus never overlays the track or the label.
 - Tooltips are the shadcn Tooltip only, with a `kbd` shortcut when one exists. Icon-only buttons carry an `aria-label`; there are no native `title` attributes.
 - Small screens show the stage bar, the compact edge keys and one bottom tray; the tray opens the parameter sheet. The hint and the side dock are desktop only. Nothing except the wheel gate blocks the page scroll.
+- The primary navigation is one floating bar below 768 px: a 16 px glass surface with 44 px items, labels and a 12 px active indicator, not a pill. The indicator moves with a transform, and reduced motion removes the transition. The bar sits above the safe-area inset and the footer keeps clear of it. The profile item is a disabled coming-soon placeholder until accounts exist.
 - The style guide is the source of truth. A control, nav item, text link, status card, stage bar, edge key, tray or HUD piece changes in the shared component first, then the guide and every page use it. The card arrow is reserved for a card's open action; other buttons use text only.
 - Loading, failure and empty states use the shared StatusCard. The card arrow, the status card and the navigation pieces are shown in the guide and used by the app.
 
@@ -152,7 +155,7 @@ Interaction sounds (tap, toggle, reset) are small parameter objects rendered to 
 
 ## Deliberately left out
 
-This phase is a static site: no backend, accounts, payments, tracking or premium tier. Video export, side-by-side compare, embeds and internationalisation are also out for now.
+This phase is a static site: no backend, accounts, payments, tracking or premium tier. The Profile control is a disabled coming-soon placeholder in the header and the phone bar, not a sign-in. Video export, side-by-side compare, embeds and internationalisation are also out for now.
 
 None of that is blocked. Simulation code sits behind one interface, and the engine has a single place to swap in three's `WebGPURenderer` later. Embeds, when they come, will size from their container rather than the window.
 

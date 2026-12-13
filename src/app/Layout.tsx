@@ -1,10 +1,12 @@
 import { useRef } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
-import { Moon, Sun } from 'lucide-react';
+import { Moon, Sun, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { NavItem, textLinkClass, TextLink } from '@/components/ui/nav';
+import { navItemClass, textLinkClass, TextLink } from '@/components/ui/nav';
 import { cn } from '@/lib/utils';
 import { useTheme } from '../theme/useTheme';
+import { BottomNav } from './BottomNav';
+import { navigationSection } from './navigation';
 import { PAGE_COLUMN } from './pageColumn';
 import { REPOSITORY_URL, SITE_NAME } from './site';
 import { SoundControl } from './SoundControl';
@@ -21,6 +23,7 @@ export function Layout() {
   const headerRef = useRef<HTMLElement>(null);
   const nextTheme = theme === 'dark' ? 'light' : 'dark';
   const stage = isStagePath(pathname);
+  const section = navigationSection(pathname);
 
   useHeaderHeight(headerRef, pathname);
 
@@ -47,21 +50,46 @@ export function Layout() {
               {SITE_NAME}
             </Link>
 
-            <nav className="ml-auto" aria-label="Primary">
-              <NavItem to="/explore">Explore</NavItem>
-            </nav>
+            <div className="ml-auto flex items-center gap-2">
+              <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
+                <Link
+                  to="/"
+                  className={navItemClass}
+                  aria-current={section === 'home' ? 'page' : undefined}
+                >
+                  Home
+                </Link>
+                <Link
+                  to="/explore"
+                  className={navItemClass}
+                  aria-current={section === 'explore' ? 'page' : undefined}
+                >
+                  Explore
+                </Link>
+              </nav>
 
-            <div className="flex items-center gap-1">
-              <SoundControl />
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={toggleTheme}
-                aria-label={`Switch to ${nextTheme} theme`}
-              >
-                {theme === 'dark' ? <Moon className="size-5" /> : <Sun className="size-5" />}
-              </Button>
+              <div className="flex items-center gap-1">
+                <SoundControl />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={toggleTheme}
+                  aria-label={`Switch to ${nextTheme} theme`}
+                >
+                  {theme === 'dark' ? <Moon className="size-5" /> : <Sun className="size-5" />}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Profile, coming soon"
+                  className="hidden md:inline-flex"
+                  disabled
+                >
+                  <User className="size-5" />
+                </Button>
+              </div>
             </div>
           </div>
         </header>
@@ -73,7 +101,7 @@ export function Layout() {
 
       {!stage ? (
         <footer className="border-t border-border/70 bg-surface">
-          <div className="page-gutter mx-auto flex w-full max-w-[var(--content-width)] flex-wrap items-center gap-x-6 gap-y-3 py-6">
+          <div className="page-gutter mx-auto flex w-full max-w-[var(--content-width)] flex-wrap items-center gap-x-6 gap-y-3 pt-6 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:pb-6">
             <p className="max-w-[36ch] text-sm text-muted-foreground">
               A free, open source library of interactive 3D simulations with a game-like feel.
             </p>
@@ -90,6 +118,8 @@ export function Layout() {
           </div>
         </footer>
       ) : null}
+
+      {!stage ? <BottomNav /> : null}
     </div>
   );
 }
