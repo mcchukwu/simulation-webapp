@@ -6,6 +6,7 @@ import type {
   SimInstance,
   SimulationDefinition,
 } from '../../../engine/contract';
+import { readToken } from '../../../design/readToken';
 import { makeRng } from '../../../engine/rng';
 import { CLASSIC_PARAMS, createTrajectories, energy, step, type LorenzParams } from './model';
 import { definition } from './meta';
@@ -16,17 +17,13 @@ const TRAIL_COLOURS = ['accent', 'glow', 'glow-warm'] as const;
 const WARM_UP_STEPS = 3600;
 const SUBSTEP = 1 / 120;
 
-function token(name: string): string {
-  return getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim();
-}
-
 function controlDefault(id: string, fallback: number): number {
   const control = definition.controls.find((candidate) => candidate.id === id);
   return control?.kind === 'range' ? control.default : fallback;
 }
 
 function create(ctx: SimContext): SimInstance {
-  const dark = new Color(token('shadow'));
+  const dark = new Color(readToken('shadow'));
   ctx.renderer.setClearColor(dark, 1);
   ctx.camera.fov = 45;
   ctx.camera.updateProjectionMatrix();
@@ -35,7 +32,7 @@ function create(ctx: SimContext): SimInstance {
   const materials = TRAIL_COLOURS.map(
     (name) =>
       new LineBasicMaterial({
-        color: new Color(token(name)),
+        color: new Color(readToken(name)),
         transparent: true,
         opacity: 0.9,
         blending: AdditiveBlending,
@@ -102,7 +99,6 @@ function create(ctx: SimContext): SimInstance {
   function refreshTails(): void {
     const visible = visibleTail();
     for (const trail of trails) {
-      trail.attribute.needsUpdate = true;
       showTail(trail, visible);
     }
   }

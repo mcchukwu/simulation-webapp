@@ -14,7 +14,7 @@ export const definition = {
       'Drag to orbit and scroll to zoom. Change sigma and rho to move the system between a steady point and chaos; shorten the trail to see where each path is going now.',
     assumptions: [
       'This is an idealised fluid model, not a weather forecast.',
-      'RK4 integration at a fixed 60 Hz step is accurate enough for the picture, not for research.',
+      'RK4 integration with substeps of at most 1/120 s is accurate enough for the picture, not for research.',
       'The bundle starts one thousandth apart in z; real uncertainty would be spread wider.',
     ],
   },

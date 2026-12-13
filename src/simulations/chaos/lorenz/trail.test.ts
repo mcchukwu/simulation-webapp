@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LineBasicMaterial } from 'three';
+import { DynamicDrawUsage, LineBasicMaterial } from 'three';
 import { appendLink, createTrail, showTail } from './trail';
 
 function drawnVertices(trail: ReturnType<typeof createTrail>): number[] {
@@ -41,5 +41,22 @@ describe('trail ring buffer', () => {
     showTail(trail, 4);
 
     expect(trail.geometry.drawRange.count).toBe(0);
+  });
+
+  it('uploads only the link ranges written since the last frame', () => {
+    const trail = createTrail(material, 4);
+    expect(trail.attribute.usage).toBe(DynamicDrawUsage);
+
+    const version = trail.attribute.version;
+    appendLink(trail, 1, 2, 3, { x: 4, y: 5, z: 6 });
+    appendLink(trail, 7, 8, 9, { x: 10, y: 11, z: 12 });
+
+    expect(trail.attribute.version).toBeGreaterThan(version);
+    expect(trail.attribute.updateRanges).toEqual([
+      { start: 0, count: 6 },
+      { start: 24, count: 6 },
+      { start: 6, count: 6 },
+      { start: 30, count: 6 },
+    ]);
   });
 });

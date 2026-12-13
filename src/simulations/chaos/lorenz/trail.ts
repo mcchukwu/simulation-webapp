@@ -1,4 +1,10 @@
-import { BufferAttribute, BufferGeometry, type LineBasicMaterial, LineSegments } from 'three';
+import {
+  BufferAttribute,
+  BufferGeometry,
+  DynamicDrawUsage,
+  type LineBasicMaterial,
+  LineSegments,
+} from 'three';
 
 export const TRAIL_CAPACITY = 4000;
 
@@ -16,6 +22,7 @@ export function createTrail(material: LineBasicMaterial, capacity = TRAIL_CAPACI
   const geometry = new BufferGeometry();
   const positions = new Float32Array(capacity * 2 * 2 * 3);
   const attribute = new BufferAttribute(positions, 3);
+  attribute.setUsage(DynamicDrawUsage);
   geometry.setAttribute('position', attribute);
   geometry.setDrawRange(0, 0);
 
@@ -50,6 +57,9 @@ export function appendLink(
   trail.positions[mirrored + 3] = to.x;
   trail.positions[mirrored + 4] = to.y;
   trail.positions[mirrored + 5] = to.z;
+  trail.attribute.addUpdateRange(slot, 6);
+  trail.attribute.addUpdateRange(mirrored, 6);
+  trail.attribute.needsUpdate = true;
   trail.head = (trail.head + 1) % trail.capacity;
   trail.filled = Math.min(trail.filled + 1, trail.capacity);
 }

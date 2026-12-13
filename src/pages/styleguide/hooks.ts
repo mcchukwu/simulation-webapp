@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import { COLOUR_TOKENS } from '../../design/colours';
+import { readToken } from '../../design/readToken';
 
 export function useColourValues(theme: string): Record<string, string> {
   const [values, setValues] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    const styles = getComputedStyle(document.documentElement);
     const next: Record<string, string> = {};
     for (const token of COLOUR_TOKENS) {
-      next[token] = styles.getPropertyValue(`--${token}`).trim();
+      next[token] = readToken(token);
     }
     // The computed values live in the DOM, so this effect is the sync point.
     // oxlint-disable-next-line react/set-state-in-effect

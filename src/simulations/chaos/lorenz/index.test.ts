@@ -1,14 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { makeRng } from '../../../engine/rng';
-import {
-  createTrajectories,
-  energy,
-  fixedPoints,
-  speed,
-  step,
-  type LorenzParams,
-  type Vec3,
-} from './model';
+import { createTrajectories, energy, speed, step, type LorenzParams, type Vec3 } from './model';
 
 const CLASSIC: LorenzParams = { sigma: 10, rho: 28, beta: 8 / 3 };
 const STEP = 1 / 60;
@@ -24,6 +16,17 @@ function advance(trajectories: Vec3[], seconds: number, params: LorenzParams): v
 
 function distance(a: Vec3, b: Vec3): number {
   return Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+}
+
+/** The two symmetric equilibria, derived from the equations rather than the app. */
+function fixedPoints(params: LorenzParams): Vec3[] {
+  if (params.rho <= 1) return [];
+  const radius = Math.sqrt(params.beta * (params.rho - 1));
+  const z = params.rho - 1;
+  return [
+    { x: radius, y: radius, z },
+    { x: -radius, y: -radius, z },
+  ];
 }
 
 describe('lorenz model', () => {

@@ -179,6 +179,32 @@ describe('non-text contrast', () => {
   }
 });
 
+describe('stage overlay contrast', () => {
+  const stagePairs = [
+    ['stage-text', 'stage-glass'],
+    ['stage-text-dim', 'stage-glass'],
+    ['stage-accent', 'stage-glass'],
+  ] as const;
+
+  it.each(stagePairs)('%s on %s meets 4.5:1', (foreground, background) => {
+    const foregroundValue = themes.light.get(foreground);
+    const backgroundValue = themes.light.get(background);
+    expect(foregroundValue).toBeDefined();
+    expect(backgroundValue).toBeDefined();
+    expect(contrast(foregroundValue!, backgroundValue!)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  for (const theme of ['dark', 'light'] as const) {
+    it(`keeps the stage hint readable over the ${theme} shadow`, () => {
+      const hint = themes.light.get('stage-text-dim');
+      const shadow = themes[theme].get('shadow');
+      expect(hint).toBeDefined();
+      expect(shadow).toBeDefined();
+      expect(contrast(hint!, shadow!)).toBeGreaterThanOrEqual(4.5);
+    });
+  }
+});
+
 describe('colour sources', () => {
   it('scans the source tree', () => {
     const files = checked.map(([path]) => path.split('/').pop());

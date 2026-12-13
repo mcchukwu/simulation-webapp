@@ -59,22 +59,6 @@ export function step(point: Vec3, dt: number, params: LorenzParams): void {
 }
 
 /**
- * The two symmetric fixed points, C+ and C-, or none when rho is at most one
- * and the origin is the only equilibrium.
- */
-export function fixedPoints(params: LorenzParams): Vec3[] {
-  if (params.rho <= 1) {
-    return [];
-  }
-  const radius = Math.sqrt(params.beta * (params.rho - 1));
-  const z = params.rho - 1;
-  return [
-    { x: radius, y: radius, z },
-    { x: -radius, y: -radius, z },
-  ];
-}
-
-/**
  * Trajectories that start within `separation` of each other. The random start
  * makes reset(seed) visible: a new seed moves the whole bundle.
  */

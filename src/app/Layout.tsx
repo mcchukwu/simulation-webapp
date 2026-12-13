@@ -1,9 +1,11 @@
+import { useRef } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { Moon, Sun, Volume2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useTheme } from '../theme/useTheme';
 import { REPOSITORY_URL, SITE_NAME } from './site';
+import { useHeaderHeight } from './useHeaderHeight';
 
 /** The simulation route is a full-bleed stage; everything else uses the content cap. */
 function isFullBleedPath(pathname: string): boolean {
@@ -13,7 +15,10 @@ function isFullBleedPath(pathname: string): boolean {
 export function Layout() {
   const { theme, toggleTheme } = useTheme();
   const { pathname } = useLocation();
+  const headerRef = useRef<HTMLElement>(null);
   const nextTheme = theme === 'dark' ? 'light' : 'dark';
+
+  useHeaderHeight(headerRef);
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -24,7 +29,10 @@ export function Layout() {
         Skip to content
       </a>
 
-      <header className="sticky top-0 z-30 border-b border-border/70 bg-background/85 backdrop-blur-md">
+      <header
+        ref={headerRef}
+        className="sticky top-0 z-30 border-b border-border/70 bg-background/85 backdrop-blur-md"
+      >
         <div className="page-gutter mx-auto flex w-full max-w-[var(--content-width)] items-center gap-4 py-2">
           <Link
             className="inline-flex min-h-11 items-center font-display text-lg font-semibold tracking-tight text-foreground no-underline transition-colors hover:text-primary"

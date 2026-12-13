@@ -1,5 +1,50 @@
 import { expect, test } from '@playwright/test';
 
+const VIEWPORTS = [
+  { width: 1280, height: 800 },
+  { width: 390, height: 844 },
+  { width: 360, height: 740 },
+  { width: 320, height: 640 },
+  { width: 844, height: 390 },
+];
+
+for (const viewport of VIEWPORTS) {
+  test(`fills the stage below the header at ${viewport.width}x${viewport.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.goto('/sim/lorenz');
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.getByRole('heading', { name: 'Lorenz attractor' })).toBeVisible();
+
+    const [headerBox, stageBox, hintBox] = await Promise.all([
+      page.locator('header').boundingBox(),
+      page.locator('main > div').first().boundingBox(),
+      page.getByText('Drag to orbit. Scroll to zoom.').boundingBox(),
+    ]);
+
+    if (!headerBox || !stageBox || !hintBox) {
+      throw new Error('stage boxes not found');
+    }
+
+    const published = await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue('--header-height').trim(),
+    );
+
+    expect(parseFloat(published)).toBeCloseTo(headerBox.height, 0);
+    expect(stageBox.y).toBeCloseTo(headerBox.y + headerBox.height, 0);
+    expect(stageBox.height).toBeCloseTo(viewport.height - headerBox.height, 0);
+    expect(stageBox.y + stageBox.height).toBeLessThanOrEqual(viewport.height + 0.5);
+    expect(hintBox.y).toBeGreaterThanOrEqual(stageBox.y);
+    expect(hintBox.y + hintBox.height).toBeLessThanOrEqual(viewport.height);
+
+    const footerTop = await page
+      .locator('footer')
+      .evaluate((element) => element.getBoundingClientRect().top);
+    expect(footerTop).toBeGreaterThanOrEqual(viewport.height - 0.5);
+  });
+}
+
 test('mounts the Lorenz attractor without errors', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -19,5 +64,9 @@ test('mounts the Lorenz attractor without errors', async ({ page }) => {
 
 test('reports a slug that does not exist', async ({ page }) => {
   await page.goto('/sim/not-a-simulation');
-  await expect(page.getByRole('heading', { name: 'Simulation not found' })).toBeVisible();
+  const heading = page.getByRole('heading', { name: 'Simulation not found' });
+  await expect(heading).toBeVisible();
+
+  const box = await heading.boundingBox();
+  expect(box?.x ?? 0).toBeGreaterThanOrEqual(16);
 });

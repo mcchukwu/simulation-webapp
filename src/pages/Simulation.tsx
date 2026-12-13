@@ -47,43 +47,45 @@ export function Simulation() {
 
   if (!entry) {
     return (
-      <Page eyebrow="Simulation" title="Simulation not found">
-        <p className="max-w-[60ch] text-lg text-muted-foreground">
-          There is no simulation with the address <code>{slug || '(empty)'}</code>.
-        </p>
-        <p>
-          <Link to="/explore">Browse every simulation</Link>
-        </p>
-      </Page>
+      <div className="page-gutter mx-auto w-full max-w-[var(--content-width)] pt-20 pb-24">
+        <Page eyebrow="Simulation" title="Simulation not found">
+          <p className="max-w-[60ch] text-lg text-muted-foreground">
+            There is no simulation with the address <code>{slug || '(empty)'}</code>.
+          </p>
+          <p>
+            <Link to="/explore">Browse every simulation</Link>
+          </p>
+        </Page>
+      </div>
     );
   }
 
   return (
-    <div className="relative h-[calc(100dvh-4rem)] min-h-[420px] w-full overflow-hidden bg-shadow">
+    <div className="stage-height relative w-full overflow-hidden bg-shadow">
       <div ref={containerRef} className="absolute inset-0" />
 
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-4 p-4 sm:p-6">
-        <div className="glass pointer-events-auto px-4 py-3">
-          <p className="font-display text-xs font-semibold tracking-[0.14em] text-primary uppercase">
+        <div className="glass-overlay pointer-events-auto px-4 py-3">
+          <p className="font-display text-xs font-semibold tracking-[0.14em] text-stage-accent uppercase">
             {entry.category.replace(/-/g, ' ')}
           </p>
-          <h1 className="text-xl text-text">{entry.meta.title}</h1>
+          <h1 className="text-xl text-stage-text">{entry.meta.title}</h1>
         </div>
         <Link
-          className="glass pointer-events-auto inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold text-text no-underline transition-colors hover:text-primary"
+          className="glass-overlay pointer-events-auto inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold text-stage-text no-underline transition-colors hover:text-stage-accent"
           to="/explore"
         >
           Explore
         </Link>
       </div>
 
-      <p className="pointer-events-none absolute inset-x-0 bottom-4 text-center text-sm text-text-dim">
+      <p className="stage-bottom pointer-events-none absolute inset-x-0 text-center text-sm text-stage-text-dim">
         Drag to orbit. Scroll to zoom.
       </p>
 
       {status !== 'ready' && (
         <div className="absolute inset-0 grid place-items-center p-6">
-          <p className="glass max-w-[38ch] px-5 py-4 text-center text-sm text-text-dim">
+          <p className="glass-overlay max-w-[38ch] px-5 py-4 text-center text-sm text-stage-text-dim">
             {status === 'loading'
               ? 'Loading the attractor...'
               : 'This simulation could not start. WebGL may be unavailable in this browser.'}
