@@ -1,0 +1,116 @@
+# Adding a simulation
+
+You add one folder. You do not edit any shared file: the registry finds your simulation by itself.
+
+## 1. Pick a category
+
+Categories live in `src/categories/`, one file per category. The current slugs are:
+
+- `chaos`
+- `crowds-and-traffic`
+- `electricity-and-magnetism`
+- `fluids-and-particles`
+- `gravity-and-space`
+- `life-and-swarms`
+- `math-and-probability`
+- `waves-and-light`
+
+If none fits, read [adding a category](adding-a-category.md) first.
+
+## 2. Create the folder
+
+```bash
+pnpm new:simulation <category-slug> <simulation-slug> "Readable Title"
+```
+
+The command takes exactly three arguments. The category must already exist, the category and simulation slugs are lowercase words joined by hyphens, and the title must be a non-blank single line. It refuses to overwrite an existing folder. Example:
+
+```bash
+pnpm new:simulation chaos double-pendulum "Double pendulum"
+```
+
+This creates four files:
+
+```
+src/simulations/<category-slug>/<simulation-slug>/
+  meta.ts        title, summary, difficulty, info text, controls, ambient sound
+  model.ts       the maths and physics, plain TypeScript, no three.js
+  index.ts       the three.js scene
+  index.test.ts  tests for the model
+```
+
+The registry discovers `meta.ts` with an eager `import.meta.glob` and `index.ts` with a lazy one, so the folder names and the two export names matter:
+
+- `meta.ts` exports `definition`, typed with `satisfies Omit<SimulationDefinition, 'create'>`.
+- `index.ts` default-exports `{ ...definition, create }`, typed `satisfies SimulationDefinition`.
+
+Both files import the contract from `../../../engine/contract`, three folders up. `meta.slug` must match the simulation folder and `meta.category` must match the category folder; `pnpm check` verifies that.
+
+Run `pnpm dev` and open `/sim/<simulation-slug>` to load the page for your slug. The registry and the validation tests already see the folder.
+
+## 3. Write the model first
+
+Put the behaviour in `model.ts` as plain functions on plain data. Take the time step as an argument instead of reading the clock, and use the seeded random function from `ctx.rng`, so the same seed always gives the same result. Then test it against something true: a conserved quantity, a known period, a stability condition, a limiting case. Tests that only compare the code with itself do not count.
+
+`reset(seed)` receives a new seed, but a model with no randomness can ignore it.
+
+## 4. Draw it in `index.ts`
+
+The engine hands your `create` function a `SimContext`:
+
+```ts
+interface SimContext {
+  scene: Scene;
+  camera: PerspectiveCamera;
+  renderer: WebGLRenderer;
+  rng: () => number;
+  quality: QualityTier;
+  width: number;
+  height: number;
+}
+```
+
+Return a `SimInstance`: `update(dt)`, `setParam(id, value)`, `reset(seed)` and `dispose()` are required; `pointer(event)`, `resize(width, height)`, `setQuality(tier)` and `energy()` are optional. The engine calls `update` with a fixed step and wires the rest to the page.
+
+Rules that keep it fast and reviewable:
+
+- Create geometry, materials and arrays once. Never allocate inside `update`.
+- Use instancing for many similar objects, and points or shader work for particles.
+- Read colours from the design tokens. The template's `token()` helper reads a CSS variable such as `--accent`; never hard-code a colour.
+- Scale counts and detail by `ctx.quality`: `detail` is a fraction of your detail budget, `pixelRatio` caps resolution and `effects` says whether optional effects may run.
+- Dispose every geometry, material and texture in `dispose()`. The page may open and close your simulation many times.
+- It must be moving when it opens. A still scene feels broken.
+
+## 5. Controls and words
+
+List your controls in `meta.ts`. There are three kinds, and the engine builds the control panel, keyboard support and touch layout from them:
+
+```ts
+// range: min must be below max, step must be positive, default inside the range
+{ kind: 'range', id: 'speed', label: 'Speed', min: 0.2, max: 3, step: 0.1, default: 1 }
+
+// choice: default must be one of the option values
+{ kind: 'choice', id: 'mode', label: 'Mode', options: [
+  { value: 'predator', label: 'Predator' },
+  { value: 'food', label: 'Food' },
+], default: 'predator' }
+
+// toggle: default is true or false
+{ kind: 'toggle', id: 'trails', label: 'Trails', default: true }
+```
+
+Ids must be unique and labels non-blank. `pnpm check` checks all of that, plus the difficulty (`beginner`, `intermediate` or `advanced`) and the ambient profile. Optional `presets` are a list of `{ id, label, params }` that the transport bar can offer.
+
+Write the info text in `meta.about`, `meta.howToPlay` and `meta.assumptions`: what you are looking at, how to play, and what the simulation assumes or leaves out.
+
+## 6. Sound
+
+Pick an ambient profile in `meta.ts`: `space`, `water`, `wind`, `electric`, `swarm` or `none`. If your simulation reports `energy()` between 0 and 1, the sound gets busier as it rises. Do not add audio files unless they are CC0 or CC-BY and listed in `ATTRIBUTION.md` at the repository root.
+
+## 7. Check and open the pull request
+
+```bash
+pnpm check
+```
+
+Test by hand at a phone width (about 390 px) and on a wide screen. Then fill in the pull request template. A screen recording helps reviewers a lot.

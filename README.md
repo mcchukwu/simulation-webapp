@@ -51,8 +51,15 @@ contract: [docs/architecture.md](docs/architecture.md).
 ## Contributing
 
 Contributions are very welcome, and the structure is designed for them: one folder per
-simulation, no shared file to edit, no conflicts. The contributor guide is coming soon, in
-`CONTRIBUTING.md`. Until then, open an issue and say what you would like to build.
+simulation, no shared file to edit, no conflicts.
+
+- [CONTRIBUTING.md](CONTRIBUTING.md): set up, the quality bar and how pull requests work.
+- [docs/adding-a-simulation.md](docs/adding-a-simulation.md): the whole path from one
+  `pnpm new:simulation` command to a merged scene.
+- [docs/adding-a-category.md](docs/adding-a-category.md): what a new category file needs.
+
+To suggest something first, open an issue with the "Propose a simulation" or "Propose a
+category" template.
 
 ## License
 
