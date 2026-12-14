@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { StatusCard } from '@/components/ui/status-card';
 import { cn } from '@/lib/utils';
 import { SITE_NAME } from '../app/site';
+import { useDocumentTitle } from '../app/useDocumentTitle';
 import { categoryNeighbours } from '../content/registry';
 import type { SimulationEntry } from '../content/types';
 import { soundBus } from '../engine/audio/bus';
@@ -62,6 +63,7 @@ export function SimulationStage({ entry }: { entry: SimulationEntry }) {
     () => categoryNeighbours(entry.category, entry.slug),
     [entry.category, entry.slug],
   );
+  useDocumentTitle(`${entry.meta.title} | ${SITE_NAME}`);
 
   useEffect(() => {
     handle?.setViewInsets(insets);
@@ -75,14 +77,6 @@ export function SimulationStage({ entry }: { entry: SimulationEntry }) {
     }
     return () => soundBus.stopAmbient();
   }, [entry.ambient, status, playing]);
-
-  useEffect(() => {
-    const previousTitle = document.title;
-    document.title = `${entry.meta.title} | ${SITE_NAME}`;
-    return () => {
-      document.title = previousTitle;
-    };
-  }, [entry.meta.title]);
 
   function togglePlayWithSound() {
     soundBus.play('tap');

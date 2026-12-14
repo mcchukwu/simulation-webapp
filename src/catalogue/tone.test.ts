@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { COLOUR_TONES } from '../../design/colours';
+import { COLOUR_TONES } from '../design/colours';
 import { TONE_BADGE, TONE_CLASS } from './tone';
 
 describe('category tones', () => {

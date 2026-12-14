@@ -16,6 +16,8 @@ The hero module is imported after first paint, so it never delays reading. It sh
 
 Below the hero, the home page renders the catalogue from the registry, so a new simulation or category appears without editing the page. "Play now" links every simulation card to its stage; "Categories" links one card per category and counts its simulations. The category accents tint the glow with one of the five tone roles, and the decoration is CSS only: no images and no second canvas. The hero's metrics line uses the same counts, and a closing strip links to `CONTRIBUTING.md` in the repository.
 
+`/explore` keeps the same cards and filters them in the browser. The search field covers the title, summary and category title; the category chips narrow the list and show each field's count. On phones the chip row scrolls sideways instead of stacking into nine rows. `/category/:slug` reads the field from the same registry, shows its description and lists only its simulations. An unknown slug gets a plain not-found page, and a field with no simulations invites a contribution. Both pages set their own document title and announce their result count.
+
 ## The stage and the HUD
 
 Browsing and reading pages sit in a 1200 px column with the site header and footer. The simulation page does not: the site header and footer are hidden, and the stage is the whole viewport. The stage bar overlays the top edge and the canvas runs behind it; the camera inset keeps the subject below the bar. There is no content section below it.
@@ -101,6 +103,7 @@ src/
   playground/   stage, stage bar, edge keys, HUD, parameter dock, phone tray, overlays
   ui/           shared React components such as NumberSlider and media hooks
   pages/        route components
+  catalogue/    shared cards, counts, tone mapping and the explore filter
   design/       colour role names used by the style guide
   content/      registry, which discovers simulations with import.meta.glob
   categories/   one small file per category

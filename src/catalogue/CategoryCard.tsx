@@ -1,8 +1,8 @@
 import { Link } from 'react-router';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
-import type { Category } from '../../content/types';
-import { countLabel } from './catalogue';
+import type { Category } from '../content/types';
+import { countLabel } from './counts';
 import { TONE_CLASS } from './tone';
 
 interface CategoryCardProps {

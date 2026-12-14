@@ -1,4 +1,4 @@
-import type { ToneToken } from '../../design/colours';
+import type { ToneToken } from '../design/colours';
 
 type BadgeTone = 'accent' | 'success' | 'warning' | 'destructive' | 'info';
 

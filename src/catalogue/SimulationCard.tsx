@@ -3,8 +3,8 @@ import { Link } from 'react-router';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
-import type { Category, SimulationEntry } from '../../content/types';
-import { sentenceCase } from '../../playground/labels';
+import type { Category, SimulationEntry } from '../content/types';
+import { sentenceCase } from '../playground/labels';
 import { TONE_BADGE, TONE_CLASS } from './tone';
 
 interface SimulationCardProps {

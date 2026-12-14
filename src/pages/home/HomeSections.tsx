@@ -1,15 +1,14 @@
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { CONTRIBUTING_URL } from '../../app/site';
+import { CategoryCard } from '../../catalogue/CategoryCard';
+import { SimulationGrid } from '../../catalogue/SimulationGrid';
+import { categoryCounts } from '../../catalogue/counts';
 import { allCategories, allSimulations } from '../../content/registry';
-import { categoryCounts } from './catalogue';
-import { CategoryCard } from './CategoryCard';
-import { SimulationCard } from './SimulationCard';
 
 const simulations = allSimulations();
 const categories = allCategories();
 const counts = categoryCounts(simulations);
-const categoryBySlug = new Map(categories.map((category) => [category.slug, category]));
 
 export function HomeSections() {
   return (
@@ -36,20 +35,7 @@ export function HomeSections() {
           </Button>
         </header>
 
-        <ul
-          data-slot="simulation-grid"
-          className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
-        >
-          {simulations.map((entry) => {
-            const category = categoryBySlug.get(entry.category);
-            if (!category) return null;
-            return (
-              <li key={entry.slug} className="h-full">
-                <SimulationCard entry={entry} category={category} />
-              </li>
-            );
-          })}
-        </ul>
+        <SimulationGrid entries={simulations} categories={categories} className="mt-8" />
       </section>
 
       <section aria-labelledby="categories-title" className="mt-20">

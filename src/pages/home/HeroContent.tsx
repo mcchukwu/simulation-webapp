@@ -2,7 +2,7 @@ import type { RefObject } from 'react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { allCategories, allSimulations } from '../../content/registry';
-import { catalogueSummary } from './catalogue';
+import { catalogueSummary } from '../../catalogue/counts';
 
 const metricsLine = catalogueSummary(allSimulations().length, allCategories().length);
 

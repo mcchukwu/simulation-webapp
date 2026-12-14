@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { SimulationEntry } from '../../content/types';
-import { catalogueSummary, categoryCounts, countLabel } from './catalogue';
+import type { SimulationEntry } from '../content/types';
+import { catalogueSummary, categoryCounts, countLabel } from './counts';
 
 function entry(category: string, slug: string): SimulationEntry {
   return {
