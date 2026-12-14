@@ -14,6 +14,8 @@ The galaxy is a particle model, not a video: a warm bulge and bar, a thicker dis
 
 The hero module is imported after first paint, so it never delays reading. It shares the engine's quality governor: three tiers scale stars, haze, knots, halo and sky stars, and the no-effects tier hides the two full-disk glow planes. It pauses when off screen or hidden, respects reduced motion with the CSS poster, and falls back to that poster when WebGL is missing or the context is lost. The canvas is decorative; the h1 stays real text. One word breathes between the text colour and the accent in a six-second loop, and the primary action carries a quiet six-second sheen; both hold still under reduced motion.
 
+Below the hero, the home page renders the catalogue from the registry, so a new simulation or category appears without editing the page. "Play now" links every simulation card to its stage; "Categories" links one card per category and counts its simulations. The category accents tint the glow with one of the five tone roles, and the decoration is CSS only: no images and no second canvas. The hero's metrics line uses the same counts, and a closing strip links to `CONTRIBUTING.md` in the repository.
+
 ## The stage and the HUD
 
 Browsing and reading pages sit in a 1200 px column with the site header and footer. The simulation page does not: the site header and footer are hidden, and the stage is the whole viewport. The stage bar overlays the top edge and the canvas runs behind it; the camera inset keeps the subject below the bar. There is no content section below it.

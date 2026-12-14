@@ -1,7 +1,9 @@
 export const SITE_NAME = 'Simulation Lab';
 
-/** Placeholder until the repository is public. */
-export const REPOSITORY_URL = 'https://github.com';
+export const REPOSITORY_URL = 'https://github.com/mcchukwu/simulation-webapp';
+
+/** The docs ship with the repository, not as pages of the app. */
+export const CONTRIBUTING_URL = `${REPOSITORY_URL}/blob/main/CONTRIBUTING.md`;
 
 export type SocialName = 'GitHub' | 'X' | 'YouTube' | 'Facebook' | 'Instagram' | 'TikTok';
 

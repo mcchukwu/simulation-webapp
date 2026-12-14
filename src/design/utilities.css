@@ -86,3 +86,34 @@
     transparent 82%
   );
 }
+
+/* Category accents. The home cards set --tone and paint from it. */
+.tone-accent {
+  --tone: var(--accent);
+}
+
+.tone-success {
+  --tone: var(--success);
+}
+
+.tone-warning {
+  --tone: var(--warning);
+}
+
+.tone-danger {
+  --tone: var(--danger);
+}
+
+.tone-info {
+  --tone: var(--info);
+}
+
+@utility category-glow {
+  background:
+    radial-gradient(
+      ellipse 75% 65% at 85% 0%,
+      color-mix(in oklch, var(--tone) 24%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(160deg, color-mix(in oklch, var(--tone) 7%, transparent), transparent 58%);
+}

@@ -2,11 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
+import { allCategories, allSimulations } from '../../content/registry';
 import { usePrefersReducedMotion } from '../../ui/usePrefersReducedMotion';
 import { useTheme } from '../../theme/useTheme';
 import type { HeroHandle } from '../../home/hero/mount';
+import { catalogueSummary } from './catalogue';
 
 type HeroStatus = 'poster' | 'live' | 'static';
+
+const metricsLine = catalogueSummary(allSimulations().length, allCategories().length);
 
 /**
  * The home hero: a particle galaxy that orbits on a flat rotation curve,
@@ -194,7 +198,7 @@ export function HomeHero() {
       <div className="page-gutter relative z-10 mx-auto flex min-h-[clamp(560px,92dvh,900px)] w-full max-w-[var(--content-width)] flex-col justify-end pt-[calc(var(--header-height)+4rem)] pb-[calc(9rem+env(safe-area-inset-bottom))] md:pb-24">
         <div className="mx-auto max-w-3xl text-center">
           <p className="font-display text-[0.7rem] font-semibold tracking-[0.16em] text-foreground/80 uppercase">
-            1 live simulation · 8 categories
+            {metricsLine}
           </p>
           <h1
             id="home-title"
