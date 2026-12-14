@@ -8,11 +8,11 @@ This document explains how the app fits together, why the simulation page is lai
 
 ## The home hero
 
-The home page opens with a full-bleed galaxy. It is a fixed dark window in both themes: the header and footer follow the page theme, the hero does not, because a night sky reads as a window rather than a panel. The headline is ordinary text above a scrim, not part of the canvas.
+The home page opens with a full-bleed galaxy that blends into the page. In the dark theme it is a luminous night sky; in the light theme the same galaxy sits in a soft dark nebula pool that fades into the page at the top and bottom, so the page stays light and the header and copy stay readable. The header floats over the hero with no bar until the page scrolls, then becomes the glass header.
 
-The galaxy is a particle model, not a video: a warm bulge, a smooth disk and two log-spiral arms, all on a flat rotation curve so inner stars lap outer ones and the arms shear slowly. A soft haze, a multiply-blended dust-lane plane and bright star-forming knots sit on the arms. The pointer parallaxes the camera and a click fires a nova.
+The galaxy is a particle model, not a video: a warm bulge and bar, a thicker disk, two unequal log-spiral arms with clumps and spurs, a halo of old stars, a faint outskirts population with a stellar stream and a small companion, dust lanes, haze and star-forming knots. Stars orbit on a flat rotation curve, so inner stars lap outer ones and the arms shear slowly; a warp keeps the disk from reading as a flat oval. The pointer pulls nearby stars and carries a small aura, dragging turns and tilts the disk, and a click fires a nova ring, a flash, a particle burst, a ripple through the disk and a short camera shake.
 
-The hero module is imported after first paint, so it never delays reading. It shares the engine's quality governor: three tiers scale stars, haze, knots and sky stars, and the no-effects tier hides the two full-disk glow planes. It pauses when off screen or hidden, respects reduced motion with a CSS poster, and falls back to that poster when WebGL is missing or the context is lost. The canvas is decorative; the h1 stays real text.
+The hero module is imported after first paint, so it never delays reading. It shares the engine's quality governor: three tiers scale stars, haze, knots, halo and sky stars, and the no-effects tier hides the two full-disk glow planes. It pauses when off screen or hidden, respects reduced motion with the CSS poster, and falls back to that poster when WebGL is missing or the context is lost. The canvas is decorative; the h1 stays real text.
 
 ## The stage and the HUD
 

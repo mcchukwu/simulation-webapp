@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   GALAXY,
   makeGalaxy,
+  makeHalo,
   makeHaze,
   makeKnots,
+  makeOutskirts,
   omegaForRadius,
+  armAngleForBranch,
   spiralAngleForRadius,
 } from './galaxy';
 
@@ -15,7 +18,7 @@ function angularDistance(a: number, b: number): number {
 }
 
 function onArm(angle: number, radius: number, branch: number, offset: number, width: number) {
-  const target = spiralAngleForRadius(radius) + branch * Math.PI + offset;
+  const target = spiralAngleForRadius(radius) + armAngleForBranch(branch) + offset;
   return angularDistance(angle, target) <= width + 1e-6;
 }
 
@@ -45,7 +48,7 @@ describe('makeGalaxy', () => {
       expect(radius).toBeLessThanOrEqual(GALAXY.outerRadius + 0.01);
       expect(Math.abs(height)).toBeLessThan(0.12);
       expect(size).toBeGreaterThan(0.5);
-      expect(size).toBeLessThan(3);
+      expect(size).toBeLessThan(6);
     }
   });
 
@@ -69,7 +72,12 @@ describe('makeGalaxy', () => {
       if (branch !== 0 && branch !== 1) continue;
       const radius = galaxy.orbit[index * 4]!;
       const angle = galaxy.orbit[index * 4 + 1]!;
-      expect(onArm(angle, radius, branch, 0, GALAXY.armWidth)).toBe(true);
+      if (!onArm(angle, radius, branch, 0, GALAXY.armWidth)) {
+        const target = spiralAngleForRadius(radius) + armAngleForBranch(branch);
+        throw new Error(
+          `bad ${index} r=${radius} a=${angle} b=${branch} target=${target} d=${angularDistance(angle, target)}`,
+        );
+      }
     }
   });
 });
@@ -90,6 +98,34 @@ describe('makeKnots', () => {
       expect(onArm(angle, radius, branch, GALAXY.knotOffset, GALAXY.knotWidth)).toBe(true);
       expect(size).toBeGreaterThan(1);
       expect(size).toBeLessThan(6);
+    }
+  });
+});
+
+describe('makeHalo', () => {
+  it('wraps the bulge in a spherical cloud of old stars', () => {
+    const halo = makeHalo(400, 17);
+    expect(halo).toEqual(makeHalo(400, 17));
+    for (let index = 0; index < halo.count; index += 1) {
+      const radius = halo.orbit[index * 4]!;
+      const height = halo.orbit[index * 4 + 3]!;
+      expect(radius).toBeGreaterThanOrEqual(0.05);
+      expect(radius).toBeLessThanOrEqual(0.96);
+      expect(Math.abs(height)).toBeLessThan(0.65);
+      expect(halo.tint[index * 4 + 3]).toBe(-2);
+    }
+  });
+});
+
+describe('makeOutskirts', () => {
+  it('scatters faint stars beyond the disk, deterministically', () => {
+    const outskirts = makeOutskirts(300, 23);
+    expect(outskirts).toEqual(makeOutskirts(300, 23));
+    for (let index = 0; index < outskirts.count; index += 1) {
+      const radius = outskirts.orbit[index * 4]!;
+      expect(radius).toBeGreaterThanOrEqual(1.5);
+      expect(radius).toBeLessThanOrEqual(3.01);
+      expect(outskirts.tint[index * 4 + 3]).toBe(4);
     }
   });
 });

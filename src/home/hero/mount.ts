@@ -1,4 +1,5 @@
 import { Color, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
+import type { ColorScheme } from '../../engine/contract';
 import { observeContextLoss } from '../../engine/contextLoss';
 import { QualityGovernor, effectiveRatioFor } from '../../engine/quality';
 import { readToken } from '../../design/readToken';
@@ -9,16 +10,21 @@ const CAMERA_FOCAL = 2.1445; // 1 / tan(25deg) for a 50 degree field of view
 const MAX_DELTA = 1 / 30;
 
 export interface HeroOptions {
+  /** Page theme at mount. Defaults to dark. */
+  theme?: ColorScheme;
   /** Called when the WebGL context is lost. The page falls back to the poster. */
   onLost?: () => void;
 }
 
 export interface HeroHandle {
+  setTheme(theme: ColorScheme): void;
   /** Parallaxes the sky towards a point in hero CSS pixels. */
   setPointer(x: number, y: number): void;
   pointerLeave(): void;
   /** Fires a supernova at a point in hero CSS pixels. */
   tap(x: number, y: number): void;
+  /** Drags the disk by a pixel delta. */
+  dragBy(dx: number, dy: number): void;
   dispose(): void;
 }
 
@@ -47,7 +53,8 @@ export async function mountHero(
     return null;
   }
 
-  renderer.setClearColor(new Color(readToken('hero-bg')), 1);
+  let theme: ColorScheme = options.theme ?? 'dark';
+  renderer.setClearColor(new Color(readToken('bg')), 1);
 
   let width = Math.max(1, Math.round(container.clientWidth));
   let height = Math.max(1, Math.round(container.clientHeight));
@@ -62,7 +69,7 @@ export async function mountHero(
   });
 
   container.dataset.heroTier = governor.tier.id;
-  let hero: HeroScene = createHeroScene(HERO_TIERS[heroTierIndexFor(governor.tier)]!);
+  let hero: HeroScene = createHeroScene(HERO_TIERS[heroTierIndexFor(governor.tier)]!, theme);
   hero.setEffects(governor.tier.effects);
   let tierIndex = heroTierIndexFor(governor.tier);
   scene.add(hero.root);
@@ -78,6 +85,7 @@ export async function mountHero(
   let appliedRatio = -1;
   let pointerX = 0;
   let pointerY = 0;
+  let shake = 0;
 
   function isRunning(): boolean {
     return inView && !document.hidden && !lost && !disposed;
@@ -135,8 +143,11 @@ export async function mountHero(
     const nextIndex = heroTierIndexFor(governor.tier);
     if (nextIndex === tierIndex) return;
     tierIndex = nextIndex;
-    const next = createHeroScene(HERO_TIERS[tierIndex]!);
+    const spin = hero.galaxy.rotation.z;
+    const tilt = hero.galaxy.rotation.x;
+    const next = createHeroScene(HERO_TIERS[tierIndex]!, theme);
     next.setEffects(governor.tier.effects);
+    next.galaxy.rotation.set(tilt, 0, spin);
     scene.remove(hero.root);
     hero.dispose();
     hero = next;
@@ -170,12 +181,14 @@ export async function mountHero(
 
     const delta = Math.min(frameMs / 1000, MAX_DELTA);
     time += delta;
-    hero.setTime(time);
-    hero.nova.update(delta);
+    hero.update(delta, time);
 
     const ease = Math.min(1, delta * 3.5);
-    camera.position.x += (pointerX * 0.12 - camera.position.x) * ease;
-    camera.position.y += (pointerY * 0.07 - camera.position.y) * ease;
+    shake *= Math.exp(-3.2 * delta);
+    camera.position.x +=
+      (pointerX * 0.2 - camera.position.x) * ease + Math.sin(time * 71) * 0.008 * shake;
+    camera.position.y +=
+      (pointerY * 0.11 - camera.position.y) * ease + Math.cos(time * 63) * 0.008 * shake;
     camera.position.z = CAMERA_FOCAL;
     camera.lookAt(0, 0, 0);
 
@@ -202,16 +215,29 @@ export async function mountHero(
     const [nx, ny] = normalisedPoint(x, y);
     pointerX = Math.min(1, Math.max(-1, nx));
     pointerY = Math.min(1, Math.max(-1, ny));
+    hero.setPointer(nx * camera.aspect, ny, true);
+    renderOnce();
   }
 
   function pointerLeave(): void {
     pointerX = 0;
     pointerY = 0;
+    hero.setPointer(0, 0, false);
+    renderOnce();
   }
 
   function tap(x: number, y: number): void {
     const [nx, ny] = normalisedPoint(x, y);
-    hero.nova.fire(nx * camera.aspect, ny);
+    hero.impact(nx * camera.aspect, ny, time);
+    shake = 1;
+    renderOnce();
+  }
+
+  /** Turns the disk like a held object; the vertical drag tilts it. */
+  function dragBy(dx: number, dy: number): void {
+    if (disposed || lost) return;
+    hero.galaxy.rotation.z += dx * 0.004;
+    hero.galaxy.rotation.x = Math.min(1.3, Math.max(0.35, hero.galaxy.rotation.x + dy * 0.003));
     renderOnce();
   }
 
@@ -261,9 +287,18 @@ export async function mountHero(
   applySize();
 
   const handle: HeroHandle = {
+    setTheme(next: ColorScheme): void {
+      if (disposed) return;
+      theme = next;
+      hero.setTheme(next);
+      renderer.setClearColor(new Color(readToken('bg')), 1);
+      renderOnce();
+    },
+
     setPointer,
     pointerLeave,
     tap,
+    dragBy,
 
     dispose(): void {
       if (disposed) return;

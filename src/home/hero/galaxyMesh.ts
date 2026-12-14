@@ -1,5 +1,4 @@
 import {
-  AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
   Color,
@@ -9,10 +8,21 @@ import {
   PlaneGeometry,
   Points,
   ShaderMaterial,
+  Vector3,
   type IUniform,
 } from 'three';
-import { readToken } from '../../design/readToken';
-import { GALAXY, makeGalaxy, makeHaze, makeKnots, makeSky, type GalaxyData } from './galaxy';
+import type { ColorScheme } from '../../engine/contract';
+import {
+  GALAXY,
+  makeGalaxy,
+  makeHalo,
+  makeHaze,
+  makeKnots,
+  makeOutskirts,
+  makeSky,
+  type GalaxyData,
+} from './galaxy';
+import { applyGalaxyTheme, type ThemeLayer, type ThemeTargets } from './galaxyTheme';
 import { createNova, type NovaHandle } from './nova';
 import {
   BACKGROUND_FRAGMENT,
@@ -21,6 +31,7 @@ import {
   CORE_VERTEX,
   DISK_GLOW_FRAGMENT,
   DUST_PLANE_FRAGMENT,
+  HALO_GLOW_FRAGMENT,
   HAZE_FRAGMENT,
   KNOT_FRAGMENT,
   POINT_VERTEX,
@@ -37,11 +48,14 @@ export interface HeroScene {
   root: Group;
   galaxy: Group;
   nova: NovaHandle;
+  setTheme(theme: ColorScheme): void;
   /** The no-effects tier hides the two full-disk glow planes. */
   setEffects(enabled: boolean): void;
   setPixelScale(scale: number): void;
   setAspect(aspect: number): void;
-  setTime(time: number): void;
+  setPointer(x: number, y: number, active: boolean): void;
+  impact(x: number, y: number, time: number): void;
+  update(dt: number, time: number): void;
   dispose(): void;
 }
 
@@ -81,29 +95,40 @@ function fullscreenTriangle(): BufferGeometry {
 }
 
 /**
- * Builds the whole galaxy scene: a one-triangle night sky, distant stars, and
- * the tilted disk with its warm core, haze, dust lanes, stars and star-forming
- * knots. The hero is a fixed dark window in both themes, so its colours come
- * from the fixed hero tokens.
+ * Builds the whole galaxy scene: a one-triangle sky, distant stars, the tilted
+ * disk with its warm core, bar, haze, dust lanes, stars and star-forming
+ * knots, plus a faint outskirts population. Both themes are supported; the
+ * page switches colours and blending through applyGalaxyTheme.
  */
-export function createHeroScene(tier: HeroTier): HeroScene {
+export function createHeroScene(tier: HeroTier, theme: ColorScheme): HeroScene {
   const root = new Group();
-  const accent = new Color(readToken('hero-accent'));
-  const glow = new Color(readToken('hero-glow'));
-  const warm = new Color(readToken('hero-warm'));
-  const text = new Color(readToken('hero-text'));
-  const danger = new Color(readToken('hero-danger'));
-  const bg = new Color(readToken('hero-bg'));
+  const palette = {
+    accent: new Color(),
+    glow: new Color(),
+    warm: new Color(),
+    text: new Color(),
+    star: new Color(),
+    glowTint: new Color(),
+    danger: new Color(),
+    bg: new Color(),
+    shadow: new Color(),
+    dust: new Color(),
+  };
 
   const shared: Record<string, IUniform> = {
     time: { value: 0 },
     pixelScale: { value: 1 },
-    accent: { value: accent },
-    glow: { value: glow },
-    warm: { value: warm },
-    text: { value: text },
-    danger: { value: danger },
-    bg: { value: bg },
+    accent: { value: palette.accent },
+    glow: { value: palette.glow },
+    warm: { value: palette.warm },
+    text: { value: palette.star },
+    glowTint: { value: palette.glowTint },
+    danger: { value: palette.danger },
+    bg: { value: palette.bg },
+    pointer: { value: new Vector3() },
+    pointerActive: { value: 0 },
+    shock: { value: new Vector3() },
+    shockTime: { value: -1e9 },
   };
 
   const backgroundMaterial = new ShaderMaterial({
@@ -114,6 +139,9 @@ export function createHeroScene(tier: HeroTier): HeroScene {
       uGlow: shared.glow!,
       uGlowWarm: shared.warm!,
       uAspect: { value: 1 },
+      uVignette: { value: 0.7 },
+      uPoolColor: { value: new Color() },
+      uPool: { value: 0 },
     },
     vertexShader: BACKGROUND_VERTEX,
     fragmentShader: BACKGROUND_FRAGMENT,
@@ -124,6 +152,16 @@ export function createHeroScene(tier: HeroTier): HeroScene {
   background.frustumCulled = false;
   background.renderOrder = -20;
   root.add(background);
+
+  const layers: ThemeLayer[] = [];
+  const base = {
+    time: shared.time!,
+    uPixelScale: shared.pixelScale!,
+    uPointer: shared.pointer!,
+    uPointerActive: shared.pointerActive!,
+    uShock: shared.shock!,
+    uShockTime: shared.shockTime!,
+  };
 
   const skyCount = tier.sky;
   const skyData = makeSky(skyCount, SKY_SEED);
@@ -149,15 +187,15 @@ export function createHeroScene(tier: HeroTier): HeroScene {
     transparent: true,
     depthTest: false,
     depthWrite: false,
-    blending: AdditiveBlending,
   });
   const sky = new Points(skyGeometry, skyMaterial);
   sky.frustumCulled = false;
   sky.renderOrder = -19;
   root.add(sky);
+  layers.push({ material: skyMaterial, darkAlpha: 0.55, lightAlpha: 0.32 });
 
   const galaxy = new Group();
-  galaxy.rotation.set(GALAXY.tilt, 0, GALAXY.positionAngle);
+  galaxy.rotation.set(GALAXY.tilt, GALAXY.yaw, GALAXY.positionAngle);
   galaxy.position.set(0, GALAXY.centreY, GALAXY.depth);
   root.add(galaxy);
 
@@ -165,7 +203,7 @@ export function createHeroScene(tier: HeroTier): HeroScene {
     name: 'HeroCoreGlow',
     uniforms: {
       uWarm: shared.warm!,
-      uText: shared.text!,
+      uText: shared.glowTint!,
       uAlpha: { value: 0.6 },
     },
     vertexShader: CORE_VERTEX,
@@ -173,7 +211,6 @@ export function createHeroScene(tier: HeroTier): HeroScene {
     transparent: true,
     depthTest: false,
     depthWrite: false,
-    blending: AdditiveBlending,
   });
   const core = new Mesh(new PlaneGeometry(3.0, 3.0), coreMaterial);
   core.position.set(0, 0, -0.02);
@@ -188,20 +225,38 @@ export function createHeroScene(tier: HeroTier): HeroScene {
   bar.renderOrder = -11;
   galaxy.add(bar);
 
+  const haloGlowMaterial = new ShaderMaterial({
+    name: 'HeroHaloGlow',
+    uniforms: {
+      uWarm: shared.warm!,
+      uText: shared.glowTint!,
+      uAlpha: { value: 0.09 },
+    },
+    vertexShader: CORE_VERTEX,
+    fragmentShader: HALO_GLOW_FRAGMENT,
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const haloGlow = new Mesh(new PlaneGeometry(5.5, 5.5), haloGlowMaterial);
+  haloGlow.position.set(0, 0, -0.05);
+  haloGlow.frustumCulled = false;
+  haloGlow.renderOrder = -13;
+  galaxy.add(haloGlow);
+
   const diskGlowMaterial = new ShaderMaterial({
     name: 'HeroDiskGlow',
     uniforms: {
       uTime: shared.time!,
       uWarm: shared.warm!,
-      uText: shared.text!,
-      uAlpha: { value: 0.3 },
+      uText: shared.glowTint!,
+      uAlpha: { value: 0.16 },
     },
     vertexShader: CORE_VERTEX,
     fragmentShader: DISK_GLOW_FRAGMENT,
     transparent: true,
     depthTest: false,
     depthWrite: false,
-    blending: AdditiveBlending,
   });
   const diskGlow = new Mesh(new PlaneGeometry(4.6, 4.6), diskGlowMaterial);
   diskGlow.position.set(0, 0, -0.01);
@@ -209,18 +264,17 @@ export function createHeroScene(tier: HeroTier): HeroScene {
   diskGlow.renderOrder = -12;
   galaxy.add(diskGlow);
 
-  const base = { time: shared.time!, uPixelScale: shared.pixelScale! };
   const add = (
     data: GalaxyData,
     fragment: string,
     uniforms: Record<string, IUniform>,
     order: number,
-    premultipliedAlpha = false,
-  ) => {
+    darkAlpha: number,
+    lightAlpha: number,
+  ): ShaderMaterial => {
     const { points, material } = buildLayer(data, fragment, uniforms, order);
-    material.premultipliedAlpha = premultipliedAlpha;
-    material.blending = premultipliedAlpha ? MultiplyBlending : AdditiveBlending;
     galaxy.add(points);
+    layers.push({ material, darkAlpha, lightAlpha });
     return material;
   };
 
@@ -237,6 +291,26 @@ export function createHeroScene(tier: HeroTier): HeroScene {
       uText: shared.text!,
     },
     -10,
+    0.06,
+    0.035,
+  );
+
+  add(
+    makeOutskirts(tier.outskirts, 0x0d5),
+    STAR_FRAGMENT,
+    {
+      ...base,
+      uSizeScale: { value: 0.0032 },
+      uAlpha: { value: 0.35 },
+      uTwinkleAmount: { value: 0.35 },
+      uText: shared.text!,
+      uAccent: shared.accent!,
+      uGlow: shared.glow!,
+      uGlowWarm: shared.warm!,
+    },
+    -8,
+    0.35,
+    0.32,
   );
 
   add(
@@ -244,7 +318,7 @@ export function createHeroScene(tier: HeroTier): HeroScene {
     STAR_FRAGMENT,
     {
       ...base,
-      uSizeScale: { value: 0.0038 },
+      uSizeScale: { value: 0.0042 },
       uAlpha: { value: 0.7 },
       uTwinkleAmount: { value: 0.5 },
       uText: shared.text!,
@@ -253,6 +327,26 @@ export function createHeroScene(tier: HeroTier): HeroScene {
       uGlowWarm: shared.warm!,
     },
     -8,
+    0.7,
+    0.5,
+  );
+
+  add(
+    makeHalo(tier.halo, 0x4a10),
+    STAR_FRAGMENT,
+    {
+      ...base,
+      uSizeScale: { value: 0.003 },
+      uAlpha: { value: 0.5 },
+      uTwinkleAmount: { value: 0.4 },
+      uText: shared.text!,
+      uAccent: shared.accent!,
+      uGlow: shared.glow!,
+      uGlowWarm: shared.warm!,
+    },
+    -8,
+    0.5,
+    0.42,
   );
 
   // Smooth dust lanes multiply over the starlight, so the arms read as gas.
@@ -260,10 +354,8 @@ export function createHeroScene(tier: HeroTier): HeroScene {
     name: 'HeroDustLanes',
     uniforms: {
       uTime: shared.time!,
-      uDust: {
-        value: new Color(readToken('hero-bg')).lerp(new Color(readToken('hero-warm')), 0.22),
-      },
-      uStrength: { value: 0.9 },
+      uDust: { value: palette.dust },
+      uStrength: { value: 0.55 },
     },
     vertexShader: CORE_VERTEX,
     fragmentShader: DUST_PLANE_FRAGMENT,
@@ -284,21 +376,44 @@ export function createHeroScene(tier: HeroTier): HeroScene {
     KNOT_FRAGMENT,
     {
       ...base,
-      uSizeScale: { value: 0.0065 },
-      uAlpha: { value: 0.8 },
+      uSizeScale: { value: 0.0075 },
+      uAlpha: { value: 0.9 },
       uDanger: shared.danger!,
       uAccent: shared.accent!,
     },
     -7,
+    0.9,
+    0.9,
   );
 
-  const nova = createNova();
+  const nova = createNova(theme);
   root.add(nova.mesh);
+  root.add(nova.flash);
+  root.add(nova.burst);
+  root.add(nova.aura);
+
+  const targets: ThemeTargets = {
+    palette,
+    layers,
+    dust: dustMaterial,
+    core: coreMaterial,
+    diskGlow: diskGlowMaterial,
+    haloGlow: haloGlowMaterial,
+    background: backgroundMaterial,
+    nova,
+  };
+  applyGalaxyTheme(targets, theme);
+
+  const localPoint = new Vector3();
 
   const scene: HeroScene = {
     root,
     galaxy,
     nova,
+
+    setTheme(next: ColorScheme): void {
+      applyGalaxyTheme(targets, next);
+    },
 
     setEffects(enabled: boolean): void {
       dustPlane.visible = enabled;
@@ -307,29 +422,47 @@ export function createHeroScene(tier: HeroTier): HeroScene {
 
     setPixelScale(scale: number): void {
       shared.pixelScale!.value = scale;
+      nova.setPixelScale(scale);
     },
 
     setAspect(aspect: number): void {
       backgroundMaterial.uniforms.uAspect!.value = aspect;
       if (aspect < 1) {
-        galaxy.scale.setScalar(0.4);
-        galaxy.position.set(0, 0.5, GALAXY.depth);
+        galaxy.scale.setScalar(0.46);
+        galaxy.position.set(0, 0.6, GALAXY.depth);
       } else {
         galaxy.scale.setScalar(0.54);
-        galaxy.position.set(0, 0.2, GALAXY.depth);
+        galaxy.position.set(0, 0.52, GALAXY.depth);
       }
     },
 
-    setTime(time: number): void {
+    setPointer(x: number, y: number, active: boolean): void {
+      root.updateMatrixWorld(true);
+      localPoint.set(x, y, 0);
+      galaxy.worldToLocal(localPoint);
+      shared.pointer!.value.copy(localPoint);
+      shared.pointerActive!.value = active ? 1 : 0;
+      nova.setAura(x, y, active);
+    },
+
+    impact(x: number, y: number, time: number): void {
+      root.updateMatrixWorld(true);
+      localPoint.set(x, y, 0);
+      galaxy.worldToLocal(localPoint);
+      shared.shock!.value.copy(localPoint);
+      shared.shockTime!.value = time;
+      nova.fire(x, y);
+    },
+
+    update(dt: number, time: number): void {
       shared.time!.value = time;
+      nova.update(dt, time);
     },
 
     dispose(): void {
       for (const child of galaxy.children) {
-        if (child instanceof Points) {
-          child.geometry.dispose();
-          (child.material as ShaderMaterial).dispose();
-        } else if (child instanceof Mesh && child !== core) {
+        if (child === core || child === bar) continue;
+        if (child instanceof Points || child instanceof Mesh) {
           child.geometry.dispose();
           (child.material as ShaderMaterial).dispose();
         }

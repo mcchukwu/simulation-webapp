@@ -24,6 +24,8 @@ describe('HERO_TIERS', () => {
       expect(current.stars).toBeLessThan(previous.stars);
       expect(current.haze).toBeLessThan(previous.haze);
       expect(current.knots).toBeLessThan(previous.knots);
+      expect(current.halo).toBeLessThan(previous.halo);
+      expect(current.outskirts).toBeLessThan(previous.outskirts);
     }
   });
 

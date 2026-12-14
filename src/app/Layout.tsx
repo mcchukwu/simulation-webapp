@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
 import { Moon, Sun, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -29,10 +29,25 @@ export function Layout() {
   const headerRef = useRef<HTMLElement>(null);
   const nextTheme = theme === 'dark' ? 'light' : 'dark';
   const stage = isStagePath(pathname);
+  const home = pathname === '/';
   const fullBleed = isFullBleedPath(pathname);
   const section = navigationSection(pathname);
+  const [scrolled, setScrolled] = useState(false);
+  const overHero = home && !scrolled;
 
   useHeaderHeight(headerRef, pathname);
+
+  // The home header floats over the hero until the page scrolls, then becomes glass.
+  useEffect(() => {
+    if (!home) {
+      setScrolled(false);
+      return;
+    }
+    const update = () => setScrolled(window.scrollY > 8);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, [home]);
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -47,7 +62,14 @@ export function Layout() {
         <header
           ref={headerRef}
           data-slot="site-header"
-          className="sticky top-0 z-30 border-b border-border/70 bg-background/85 backdrop-blur-md"
+          data-over-hero={overHero ? 'true' : undefined}
+          className={cn(
+            'z-30',
+            home ? 'fixed inset-x-0 top-0' : 'sticky top-0',
+            overHero
+              ? 'bg-transparent'
+              : 'border-b border-border/70 bg-background/85 backdrop-blur-md',
+          )}
         >
           <div className="page-gutter mx-auto flex w-full max-w-[var(--content-width)] items-center gap-4 py-2">
             <Link
@@ -112,11 +134,11 @@ export function Layout() {
 
       {!stage ? (
         <footer className="border-t border-border/70 bg-surface">
-          <div className="page-gutter mx-auto flex w-full max-w-[var(--content-width)] flex-col gap-3 pt-6 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:flex-row md:items-center md:pb-6">
-            <p className="text-sm text-muted-foreground">
-              © 2026 {SITE_NAME}. MIT licensed. Built in the open.
-            </p>
-            <nav className="flex flex-wrap items-center gap-1 md:ml-auto" aria-label="Social">
+          <div className="page-gutter mx-auto flex w-full max-w-[var(--content-width)] flex-col items-center gap-2 pt-6 pb-[calc(6.5rem+env(safe-area-inset-bottom))] text-center md:flex-row md:items-center md:gap-3 md:pb-6 md:text-left">
+            <nav
+              className="order-1 flex flex-wrap items-center justify-center gap-1 md:order-2 md:ml-auto"
+              aria-label="Social"
+            >
               {SOCIAL_LINKS.map(({ name, url }) => (
                 <Button key={name} asChild variant="ghost" size="icon" aria-label={name}>
                   <a href={url} target="_blank" rel="noreferrer">
@@ -125,6 +147,9 @@ export function Layout() {
                 </Button>
               ))}
             </nav>
+            <p className="order-2 text-sm text-muted-foreground md:order-1">
+              © 2026 {SITE_NAME}. MIT licensed. Built in the open.
+            </p>
           </div>
         </footer>
       ) : null}

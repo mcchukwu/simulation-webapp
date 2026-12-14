@@ -53,36 +53,44 @@
 /* The home hero's first paint: a token galaxy behind the live canvas. */
 @utility hero-poster {
   background:
+    linear-gradient(to bottom, var(--bg) 4%, transparent 26%),
     radial-gradient(
-      circle at 50% 34%,
-      color-mix(in oklch, var(--hero-warm) 70%, transparent) 0%,
-      color-mix(in oklch, var(--hero-warm) 22%, transparent) 4%,
-      transparent 12%
+      ellipse 64% 52% at 50% 30%,
+      color-mix(in oklch, var(--hero-bg) 96%, transparent) 0%,
+      color-mix(in oklch, var(--hero-bg) 72%, transparent) 55%,
+      transparent 100%
     ),
     radial-gradient(
-      ellipse 62% 28% at 50% 40%,
-      color-mix(in oklch, var(--hero-accent) 24%, transparent),
+      circle at 50% 28%,
+      color-mix(in oklch, var(--hero-warm) 34%, transparent) 0%,
+      color-mix(in oklch, var(--hero-warm) 12%, transparent) 8%,
+      transparent 16%
+    ),
+    radial-gradient(
+      ellipse 54% 24% at 50% 36%,
+      color-mix(in oklch, var(--hero-accent) 20%, transparent),
       transparent 72%
     ),
     radial-gradient(
-      ellipse 46% 30% at 28% 50%,
-      color-mix(in oklch, var(--hero-glow) 20%, transparent),
+      ellipse 40% 24% at 28% 44%,
+      color-mix(in oklch, var(--hero-glow) 18%, transparent),
       transparent 72%
     ),
     radial-gradient(
-      ellipse 46% 30% at 72% 50%,
-      color-mix(in oklch, var(--hero-glow) 20%, transparent),
+      ellipse 40% 24% at 72% 44%,
+      color-mix(in oklch, var(--hero-glow) 18%, transparent),
       transparent 72%
     ),
-    var(--hero-bg);
+    var(--bg);
 }
 
 /* Keeps the headline readable where it meets the galaxy. */
 @utility hero-scrim {
   background: linear-gradient(
     to top,
-    var(--hero-bg) 10%,
-    color-mix(in oklch, var(--hero-bg) 80%, transparent) 44%,
+    var(--bg) 10%,
+    color-mix(in oklch, var(--bg) 92%, transparent) 48%,
+    color-mix(in oklch, var(--bg) 65%, transparent) 64%,
     transparent 82%
   );
 }
