@@ -69,7 +69,7 @@ A simulation is ready for review when:
 
 - One simulation, or one category together with its first simulation, per pull request, so review stays easy.
 - Fill in the template. Add a short screen recording or screenshots at phone and desktop width.
-- `pnpm check` must pass. Run the browser tests too if your change touches layout or the simulation page.
+- `pnpm check` must pass. Run the browser tests too if your change touches layout or the simulation page. GitHub Actions runs both on every pull request.
 - Use clear commit messages in the form `feat(sim): add double pendulum`.
 - By contributing you agree your work is released under the MIT license.
 

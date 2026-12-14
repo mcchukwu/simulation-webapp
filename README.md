@@ -46,6 +46,8 @@ On a machine with a system Chromium, skip the install and point at it:
 PW_CHROMIUM=/usr/bin/chromium pnpm test:e2e
 ```
 
+GitHub Actions runs `pnpm check` and the browser tests on every pull request.
+
 How the app is put together, the layout rules, the performance budget and the simulation
 contract: [docs/architecture.md](docs/architecture.md).
 
