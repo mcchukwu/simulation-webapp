@@ -1,4 +1,4 @@
-import { neighbourCandidates, type SpatialGrid } from './grid';
+import type { SpatialGrid } from './grid';
 import { MAX_NEIGHBOURS, PERCEPTION_SQUARED, SEPARATION_SQUARED } from './tuning';
 
 /** The sums one boid collects from its neighbours in a step. */
@@ -43,55 +43,24 @@ export function resetSums(sums: NeighbourSums): void {
   sums.count = 0;
 }
 
-const query: {
-  positions: Float32Array<ArrayBufferLike>;
-  velocities: Float32Array<ArrayBufferLike>;
-  px: number;
-  py: number;
-  pz: number;
-  sums: NeighbourSums;
-} = {
-  positions: new Float32Array(0),
-  velocities: new Float32Array(0),
-  px: 0,
-  py: 0,
-  pz: 0,
-  sums: createSums(),
-};
-
-function visit(other: number): boolean {
-  const positions = query.positions;
-  const j = other * 3;
-  const qx = positions[j]!;
-  const qy = positions[j + 1]!;
-  const qz = positions[j + 2]!;
-  const dx = query.px - qx;
-  const dy = query.py - qy;
-  const dz = query.pz - qz;
-  const squared = dx * dx + dy * dy + dz * dz;
-  if (squared > PERCEPTION_SQUARED) return true;
-
-  const sums = query.sums;
-  sums.count += 1;
-  const velocities = query.velocities;
-  sums.alignmentX += velocities[j]!;
-  sums.alignmentY += velocities[j + 1]!;
-  sums.alignmentZ += velocities[j + 2]!;
-  sums.cohesionX += qx;
-  sums.cohesionY += qy;
-  sums.cohesionZ += qz;
-  if (squared < SEPARATION_SQUARED && squared > 1e-6) {
-    const inverse = 1 / squared;
-    sums.separationX += dx * inverse;
-    sums.separationY += dy * inverse;
-    sums.separationZ += dz * inverse;
+const NEIGHBOUR_CELLS: ReadonlyArray<readonly [number, number, number]> = (() => {
+  const cells: Array<[number, number, number, number]> = [];
+  for (let dz = -1; dz <= 1; dz += 1) {
+    for (let dy = -1; dy <= 1; dy += 1) {
+      for (let dx = -1; dx <= 1; dx += 1) {
+        cells.push([dx, dy, dz, dx * dx + dy * dy + dz * dz]);
+      }
+    }
   }
-  return sums.count < MAX_NEIGHBOURS;
-}
+  cells.sort((a, b) => a[3] - b[3]);
+  return cells.map(([dx, dy, dz]) => [dx, dy, dz] as const);
+})();
 
 /**
  * Collects the neighbours of one boid into a reused sums object. The scan is
  * capped at MAX_NEIGHBOURS because a tight flock shares a few grid buckets.
+ * The bucket walk is inlined and starts with the point's own cell, so a dense
+ * flock finds its local neighbours without scanning every far cell around it.
  */
 export function gatherNeighbours(
   grid: SpatialGrid,
@@ -103,11 +72,68 @@ export function gatherNeighbours(
   pz: number,
   sums: NeighbourSums,
 ): void {
-  query.positions = positions;
-  query.velocities = velocities;
-  query.px = px;
-  query.py = py;
-  query.pz = pz;
-  query.sums = sums;
-  neighbourCandidates(grid, index, visit);
+  let separationX = sums.separationX;
+  let separationY = sums.separationY;
+  let separationZ = sums.separationZ;
+  let alignmentX = sums.alignmentX;
+  let alignmentY = sums.alignmentY;
+  let alignmentZ = sums.alignmentZ;
+  let cohesionX = sums.cohesionX;
+  let cohesionY = sums.cohesionY;
+  let cohesionZ = sums.cohesionZ;
+  let count = sums.count;
+
+  const { axis, starts, entries, cellOf } = grid;
+  const cell = cellOf[index]!;
+  const ix = cell % axis;
+  const iy = Math.floor(cell / axis) % axis;
+  const iz = Math.floor(cell / (axis * axis));
+
+  outer: for (let offset = 0; offset < NEIGHBOUR_CELLS.length; offset += 1) {
+    const [dx, dy, dz] = NEIGHBOUR_CELLS[offset]!;
+    const x = ix + dx;
+    const y = iy + dy;
+    const z = iz + dz;
+    if (x < 0 || y < 0 || z < 0 || x >= axis || y >= axis || z >= axis) continue;
+    const bucket = x + axis * (y + axis * z);
+    for (let slot = starts[bucket]!; slot < starts[bucket + 1]!; slot += 1) {
+      const other = entries[slot]!;
+      if (other === index) continue;
+      const j = other * 3;
+      const qx = positions[j]!;
+      const qy = positions[j + 1]!;
+      const qz = positions[j + 2]!;
+      const rx = px - qx;
+      const ry = py - qy;
+      const rz = pz - qz;
+      const squared = rx * rx + ry * ry + rz * rz;
+      if (squared > PERCEPTION_SQUARED) continue;
+
+      count += 1;
+      alignmentX += velocities[j]!;
+      alignmentY += velocities[j + 1]!;
+      alignmentZ += velocities[j + 2]!;
+      cohesionX += qx;
+      cohesionY += qy;
+      cohesionZ += qz;
+      if (squared < SEPARATION_SQUARED && squared > 1e-6) {
+        const inverse = 1 / squared;
+        separationX += rx * inverse;
+        separationY += ry * inverse;
+        separationZ += rz * inverse;
+      }
+      if (count >= MAX_NEIGHBOURS) break outer;
+    }
+  }
+
+  sums.separationX = separationX;
+  sums.separationY = separationY;
+  sums.separationZ = separationZ;
+  sums.alignmentX = alignmentX;
+  sums.alignmentY = alignmentY;
+  sums.alignmentZ = alignmentZ;
+  sums.cohesionX = cohesionX;
+  sums.cohesionY = cohesionY;
+  sums.cohesionZ = cohesionZ;
+  sums.count = count;
 }

@@ -46,13 +46,13 @@ function addSteer(
   vz: number,
   weight: number,
 ): void {
-  const length = Math.hypot(dirX, dirY, dirZ);
+  const length = Math.sqrt(dirX * dirX + dirY * dirY + dirZ * dirZ);
   if (length < 1e-9 || weight === 0) return;
   const scale = MAX_SPEED / length;
   let fx = dirX * scale - vx;
   let fy = dirY * scale - vy;
   let fz = dirZ * scale - vz;
-  const force = Math.hypot(fx, fy, fz);
+  const force = Math.sqrt(fx * fx + fy * fy + fz * fz);
   if (force > MAX_FORCE) {
     const clamp = MAX_FORCE / force;
     fx *= clamp;
@@ -89,7 +89,7 @@ export function applyForces(
       let sx = sums.separationX * scale;
       let sy = sums.separationY * scale;
       let sz = sums.separationZ * scale;
-      const push = Math.hypot(sx, sy, sz);
+      const push = Math.sqrt(sx * sx + sy * sy + sz * sz);
       if (push > SEPARATION_MAX) {
         const cap = SEPARATION_MAX / push;
         sx *= cap;
@@ -112,7 +112,7 @@ export function applyForces(
     );
   }
 
-  const radius = Math.hypot(px, py, pz);
+  const radius = Math.sqrt(px * px + py * py + pz * pz);
   if (radius > SOFT_LIMIT) {
     const over = Math.min(1, (radius - SOFT_LIMIT) / (WORLD_LIMIT - SOFT_LIMIT));
     const push = (BOUNDARY_FORCE * over) / radius;
@@ -125,7 +125,7 @@ export function applyForces(
     const dx = px - predator.x;
     const dy = py - predator.y;
     const dz = pz - predator.z;
-    const distance = Math.hypot(dx, dy, dz);
+    const distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
     const away = params.pointerMode === 'predator';
     const reach = away ? PREDATOR_RADIUS : FOOD_RADIUS;
     if (distance > 1e-6 && distance < reach) {

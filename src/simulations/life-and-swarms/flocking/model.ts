@@ -56,7 +56,7 @@ export function stepFlock(
     vx += force.x * dt;
     vy += force.y * dt;
     vz += force.z * dt;
-    let speed = Math.hypot(vx, vy, vz);
+    let speed = Math.sqrt(vx * vx + vy * vy + vz * vz);
     if (speed < 1e-6) {
       vx = MIN_SPEED;
       vy = 0;
@@ -73,7 +73,7 @@ export function stepFlock(
     py += vy * dt;
     pz += vz * dt;
 
-    const outside = Math.hypot(px, py, pz);
+    const outside = Math.sqrt(px * px + py * py + pz * pz);
     if (outside > WORLD_LIMIT) {
       const fit = WORLD_LIMIT / outside;
       px *= fit;
@@ -88,7 +88,7 @@ export function stepFlock(
         vy -= ny * outward;
         vz -= nz * outward;
       }
-      speed = Math.hypot(vx, vy, vz);
+      speed = Math.sqrt(vx * vx + vy * vy + vz * vz);
       if (speed > 1e-6) {
         const restore = Math.max(MIN_SPEED, speed) / speed;
         vx *= restore;
@@ -111,11 +111,10 @@ export function averageSpeed(state: FlockState, active: number = state.count): n
   const count = Math.min(state.count, Math.max(0, Math.floor(active)));
   let total = 0;
   for (let index = 0; index < count; index += 1) {
-    total += Math.hypot(
-      state.velocities[index * 3]!,
-      state.velocities[index * 3 + 1]!,
-      state.velocities[index * 3 + 2]!,
-    );
+    const vx = state.velocities[index * 3]!;
+    const vy = state.velocities[index * 3 + 1]!;
+    const vz = state.velocities[index * 3 + 2]!;
+    total += Math.sqrt(vx * vx + vy * vy + vz * vz);
   }
   return count === 0 ? 0 : Math.min(1, total / count / MAX_SPEED);
 }
