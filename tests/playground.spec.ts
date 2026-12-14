@@ -32,7 +32,7 @@ test('mounts the full playground HUD', async ({ page }) => {
   await expect(page.locator('[data-slot="hud-top"]')).toBeVisible();
   await expect(page.locator('[data-slot="quality"]')).toBeVisible();
   await expect(page.getByText('Parameters', { exact: true }).first()).toBeVisible();
-  expect(await page.title()).toBe('Lorenz attractor | Simulation Lab');
+  expect(await page.title()).toBe('Lorenz attractor | Twirl Lab');
   expect(errors).toEqual([]);
 });
 

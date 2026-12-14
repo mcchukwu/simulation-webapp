@@ -24,7 +24,7 @@ The catalogue, registry, validation, scaffold and full stage are in place. `/sim
 
 ```bash
 git clone <your fork>
-cd simulation-webapp
+cd twirlab
 pnpm install
 pnpm dev          # prints the local URL, usually http://localhost:5173
 pnpm check        # format, lint, typecheck, tests and build; run this before every pull request

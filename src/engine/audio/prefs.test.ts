@@ -22,17 +22,17 @@ describe('sound preferences', () => {
   });
 
   it('only treats the stored true flag as muted', () => {
-    expect(readStoredMute(memoryStorage({ 'sim-lab-mute': 'true' }))).toBe(true);
-    expect(readStoredMute(memoryStorage({ 'sim-lab-mute': 'false' }))).toBe(false);
-    expect(readStoredMute(memoryStorage({ 'sim-lab-mute': 'yes' }))).toBe(false);
+    expect(readStoredMute(memoryStorage({ 'twirlab-mute': 'true' }))).toBe(true);
+    expect(readStoredMute(memoryStorage({ 'twirlab-mute': 'false' }))).toBe(false);
+    expect(readStoredMute(memoryStorage({ 'twirlab-mute': 'yes' }))).toBe(false);
   });
 
   it('persists the mute choice', () => {
     const storage = memoryStorage();
     storeMute(storage, true);
-    expect(storage.values['sim-lab-mute']).toBe('true');
+    expect(storage.values['twirlab-mute']).toBe('true');
     storeMute(storage, false);
-    expect(storage.values['sim-lab-mute']).toBe('false');
+    expect(storage.values['twirlab-mute']).toBe('false');
   });
 
   it('survives storage that throws', () => {

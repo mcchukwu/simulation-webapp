@@ -1,4 +1,4 @@
-# Simulation Lab
+# Twirl Lab
 
 A free, open source library of interactive 3D simulations that feel like toys you can play with.
 Pick a category, open a scene, move the pointer, drag the sliders, and watch the system respond.

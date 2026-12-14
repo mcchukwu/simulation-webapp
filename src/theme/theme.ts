@@ -1,7 +1,7 @@
 export type Theme = 'dark' | 'light';
 
 /** Must match the inline theme script in index.html. */
-export const THEME_STORAGE_KEY = 'sim-lab-theme';
+export const THEME_STORAGE_KEY = 'twirlab-theme';
 
 /** The subset of Storage the theme needs, so tests can pass a fake. */
 export interface ThemeStorage {

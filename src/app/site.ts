@@ -1,6 +1,6 @@
-export const SITE_NAME = 'Simulation Lab';
+export const SITE_NAME = 'Twirl Lab';
 
-export const REPOSITORY_URL = 'https://github.com/mcchukwu/simulation-webapp';
+export const REPOSITORY_URL = 'https://github.com/mcchukwu/twirlab';
 
 /** The docs ship with the repository, not as pages of the app. */
 export const CONTRIBUTING_URL = `${REPOSITORY_URL}/blob/main/CONTRIBUTING.md`;

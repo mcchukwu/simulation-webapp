@@ -1,5 +1,5 @@
 /** Must match the key the sound controls read and write. */
-export const MUTE_STORAGE_KEY = 'sim-lab-mute';
+export const MUTE_STORAGE_KEY = 'twirlab-mute';
 
 /** Ambient sits about 24 dB below full scale by default. */
 export const MASTER_VOLUME_DB = -24;
