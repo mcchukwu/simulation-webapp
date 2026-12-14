@@ -44,7 +44,7 @@ export function InfoPanel({ open, onOpenChange, meta, onCloseAutoFocus }: InfoPa
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent
-          className="max-h-[85dvh] overflow-y-auto sm:max-w-2xl"
+          className="max-h-[85dvh] overflow-y-auto sm:max-w-3xl"
           onCloseAutoFocus={onCloseAutoFocus}
         >
           <DialogHeader>

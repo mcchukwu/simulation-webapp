@@ -71,6 +71,18 @@ test('keeps phone sheet slider tracks between 220 and 300px wide', async ({ page
   }
 });
 
+test('keeps the info dialog reading column between 680 and 760px wide', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/sim/lorenz');
+  await page.getByRole('button', { name: 'Info', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'About this simulation' });
+  await expect(dialog).toBeVisible();
+  const box = await dialog.locator('section p').first().boundingBox();
+  if (!box) throw new Error('about paragraph box not found');
+  expect(box.width).toBeGreaterThanOrEqual(680);
+  expect(box.width).toBeLessThanOrEqual(760);
+});
+
 test('enters and leaves fullscreen', async ({ page }) => {
   await page.goto('/sim/lorenz');
   const enter = page.getByRole('button', { name: 'Enter fullscreen' });
