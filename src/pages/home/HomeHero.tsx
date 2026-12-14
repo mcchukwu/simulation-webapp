@@ -1,16 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
-import { Link } from 'react-router';
-import { Button } from '@/components/ui/button';
-import { allCategories, allSimulations } from '../../content/registry';
 import { usePrefersReducedMotion } from '../../ui/usePrefersReducedMotion';
 import { useTheme } from '../../theme/useTheme';
 import type { HeroHandle } from '../../home/hero/mount';
-import { catalogueSummary } from './catalogue';
+import { HeroContent } from './HeroContent';
 
 type HeroStatus = 'poster' | 'live' | 'static';
 
-const metricsLine = catalogueSummary(allSimulations().length, allCategories().length);
+const DRAG_THRESHOLD_PX = 5;
 
 /**
  * The home hero: a particle galaxy that orbits on a flat rotation curve,
@@ -129,7 +126,7 @@ export function HomeHero() {
       const totalY = Math.abs(event.clientY - drag.startY);
       if (totalX > 6 && totalX < totalY) return;
     }
-    if (drag.moved > 4) handleRef.current?.dragBy(dx, dy);
+    if (drag.moved >= DRAG_THRESHOLD_PX) handleRef.current?.dragBy(dx, dy);
   }
 
   function onPointerLeave(event: ReactPointerEvent<HTMLElement>) {
@@ -162,7 +159,7 @@ export function HomeHero() {
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
-    if (!cancelled && drag.moved < 6) {
+    if (!cancelled && drag.moved < DRAG_THRESHOLD_PX) {
       const [x, y] = localPoint(event);
       handleRef.current?.tap(x, y);
     }
@@ -186,39 +183,9 @@ export function HomeHero() {
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerCancel}
       onPointerLeave={onPointerLeave}
-      className="relative isolate cursor-grab touch-pan-y overflow-hidden bg-background select-none active:cursor-grabbing"
+      className="relative isolate cursor-grab touch-pan-y overflow-hidden bg-background active:cursor-grabbing"
     >
-      <div aria-hidden className="hero-poster absolute inset-0" />
-      <div ref={hostRef} aria-hidden className="absolute inset-0" />
-      <div
-        aria-hidden
-        className="hero-scrim pointer-events-none absolute inset-x-0 bottom-0 h-[70%]"
-      />
-
-      <div className="page-gutter relative z-10 mx-auto flex min-h-[clamp(560px,92dvh,900px)] w-full max-w-[var(--content-width)] flex-col justify-end pt-[calc(var(--header-height)+4rem)] pb-[calc(9rem+env(safe-area-inset-bottom))] md:pb-24">
-        <div className="mx-auto max-w-3xl text-center">
-          <p className="font-display text-[0.7rem] font-semibold tracking-[0.16em] text-foreground/80 uppercase">
-            {metricsLine}
-          </p>
-          <h1
-            id="home-title"
-            className="mt-4 text-balance font-display text-[clamp(2.8rem,7vw,5.2rem)] font-semibold leading-[0.98] tracking-tight text-foreground"
-          >
-            Poke the <span className="headline-shimmer">universe.</span>
-          </h1>
-          <p className="mx-auto mt-5 max-w-[46ch] text-base text-muted-foreground sm:text-lg">
-            An open-source lab of simulations for the systems behind everyday life.
-          </p>
-          <p className="mt-7 flex flex-wrap justify-center gap-3">
-            <Button asChild className="button-loop">
-              <Link to="/explore">Enter the lab</Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link to="/sim/lorenz">See chaos unfold</Link>
-            </Button>
-          </p>
-        </div>
-      </div>
+      <HeroContent hostRef={hostRef} />
     </section>
   );
 }

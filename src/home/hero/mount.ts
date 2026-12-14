@@ -1,31 +1,16 @@
-import { Color, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
+import { Color } from 'three';
 import type { ColorScheme } from '../../engine/contract';
-import { readToken } from '../../design/readToken';
-import { observeContextLoss } from '../../engine/contextLoss';
-import { QualityGovernor, effectiveRatioFor } from '../../engine/quality';
-import { createHeroScene, type HeroScene } from './galaxyMesh';
-import { HERO_TIERS, heroTierIndexFor } from './tiers';
+import { applyDrag, normalisedPoint } from './heroPointer';
+import { observeTilt } from './heroTilt';
+import { CAMERA_FOCAL, createHeroStage, type HeroStage } from './heroStage';
+import type { HeroHandle, HeroOptions, HeroSnapshot } from './heroHandle';
 
-const CAMERA_FOCAL = 2.1445; // 1 / tan(25deg) for a 50 degree field of view
+export type { HeroHandle, HeroOptions, HeroSnapshot } from './heroHandle';
+
 const MAX_DELTA = 1 / 30;
 
-export interface HeroOptions {
-  /** Page theme at mount. Defaults to dark. */
-  theme?: ColorScheme;
-  /** Called when the WebGL context is lost. The page falls back to the poster. */
-  onLost?: () => void;
-}
-
-export interface HeroHandle {
-  setTheme(theme: ColorScheme): void;
-  /** Parallaxes the sky towards a point in hero CSS pixels. */
-  setPointer(x: number, y: number): void;
-  pointerLeave(): void;
-  /** Fires a supernova at a point in hero CSS pixels. */
-  tap(x: number, y: number): void;
-  /** Drags the disk by a pixel delta. */
-  dragBy(dx: number, dy: number): void;
-  dispose(): void;
+interface HeroDebugWindow extends Window {
+  __heroHandle?: HeroHandle;
 }
 
 /**
@@ -38,56 +23,21 @@ export async function mountHero(
   container: HTMLElement,
   options: HeroOptions = {},
 ): Promise<HeroHandle | null> {
-  const canvas = document.createElement('canvas');
-  canvas.style.display = 'block';
-  canvas.style.width = '100%';
-  canvas.style.height = '100%';
-  canvas.setAttribute('aria-hidden', 'true');
-  container.appendChild(canvas);
-
-  let renderer: WebGLRenderer;
-  try {
-    renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
-  } catch {
-    canvas.remove();
-    return null;
-  }
-
-  let theme: ColorScheme = options.theme ?? 'dark';
-  renderer.setClearColor(new Color(readToken('bg')), 1);
-
-  let width = Math.max(1, Math.round(container.clientWidth));
-  let height = Math.max(1, Math.round(container.clientHeight));
-  const scene = new Scene();
-  const camera = new PerspectiveCamera(50, width / height, 0.1, 100);
-  camera.position.z = CAMERA_FOCAL;
-
-  const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
-  const governor = new QualityGovernor({
-    initialTier: coarsePointer ? 'medium' : 'high',
-    effectiveRatio: (tier) => effectiveRatioFor(tier, width, height, window.devicePixelRatio || 1),
-  });
-
-  let hero: HeroScene = createHeroScene(HERO_TIERS[heroTierIndexFor(governor.tier)]!, theme);
-  hero.setEffects(governor.tier.effects);
-  let tierIndex = heroTierIndexFor(governor.tier);
-  scene.add(hero.root);
-
+  let stage: HeroStage | null = null;
   let disposed = false;
-  let lost = false;
-  let inView = true;
   let raf = 0;
   let lastFrameMs = 0;
   let time = 0;
-  let appliedWidth = 0;
-  let appliedHeight = 0;
-  let appliedRatio = -1;
   let pointerX = 0;
   let pointerY = 0;
   let shake = 0;
+  let novaCount = 0;
+  let frames = 0;
+  let renders = 0;
+  const clear = new Color();
 
   function isRunning(): boolean {
-    return inView && !document.hidden && !lost && !disposed;
+    return !disposed && (stage?.session.isVisible() ?? false);
   }
 
   function stopLoop(): void {
@@ -106,61 +56,20 @@ export async function mountHero(
     raf = requestAnimationFrame(frame);
   }
 
-  function renderOnce(): void {
-    if (!disposed && !lost) {
-      renderer.render(scene, camera);
+  function renderScene(): void {
+    if (stage?.session.isVisible()) {
+      stage.session.renderer.render(stage.scene, stage.camera);
+      renders += 1;
     }
-  }
-
-  function applySize(): void {
-    if (disposed) return;
-    width = Math.max(1, Math.round(canvas.clientWidth));
-    height = Math.max(1, Math.round(canvas.clientHeight));
-    const ratio = effectiveRatioFor(governor.tier, width, height, window.devicePixelRatio || 1);
-    const sizeChanged = width !== appliedWidth || height !== appliedHeight;
-
-    if (ratio !== appliedRatio) {
-      renderer.setPixelRatio(ratio);
-      appliedRatio = ratio;
-    }
-    if (sizeChanged) {
-      renderer.setSize(width, height, false);
-      appliedWidth = width;
-      appliedHeight = height;
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
-      hero.setAspect(width / height);
-    }
-    hero.setPixelScale(appliedRatio * (height / 2) * CAMERA_FOCAL);
-
-    if (!isRunning()) {
-      renderOnce();
-    }
-  }
-
-  function rebuildScene(): void {
-    const nextIndex = heroTierIndexFor(governor.tier);
-    if (nextIndex === tierIndex) return;
-    tierIndex = nextIndex;
-    const spin = hero.galaxy.rotation.z;
-    const tilt = hero.galaxy.rotation.x;
-    const next = createHeroScene(HERO_TIERS[tierIndex]!, theme);
-    next.setEffects(governor.tier.effects);
-    next.galaxy.rotation.set(tilt, 0, spin);
-    scene.remove(hero.root);
-    hero.dispose();
-    hero = next;
-    scene.add(hero.root);
-    hero.setAspect(width / height);
-    hero.setPixelScale(appliedRatio * (height / 2) * CAMERA_FOCAL);
   }
 
   function frame(now: number): void {
-    if (!isRunning()) {
+    if (!stage || !isRunning()) {
       raf = 0;
       return;
     }
     raf = requestAnimationFrame(frame);
+    frames += 1;
 
     if (lastFrameMs === 0) {
       lastFrameMs = now;
@@ -169,18 +78,16 @@ export async function mountHero(
     const frameMs = now - lastFrameMs;
     lastFrameMs = now;
 
-    const previousTier = governor.tier;
-    const tier = governor.sample(frameMs, now);
-    if (tier !== previousTier) {
-      hero.setEffects(tier.effects);
-      applySize();
-      rebuildScene();
+    const previousTier = stage.governor.tier;
+    if (stage.governor.sample(frameMs, now) !== previousTier) {
+      stage.syncTier();
     }
 
     const delta = Math.min(frameMs / 1000, MAX_DELTA);
     time += delta;
-    hero.update(delta, time);
+    stage.getHero().update(delta, time);
 
+    const { camera } = stage;
     const ease = Math.min(1, delta * 3.5);
     shake *= Math.exp(-3.2 * delta);
     camera.position.x +=
@@ -190,108 +97,59 @@ export async function mountHero(
     camera.position.z = CAMERA_FOCAL;
     camera.lookAt(0, 0, 0);
 
-    renderer.render(scene, camera);
-  }
-
-  function onVisibilityChange(): void {
-    if (isRunning()) {
-      startLoop();
-    } else {
-      stopLoop();
-    }
-    renderOnce();
-  }
-
-  function normalisedPoint(x: number, y: number): [number, number] {
-    const rect = container.getBoundingClientRect();
-    const w = Math.max(1, rect.width);
-    const h = Math.max(1, rect.height);
-    return [(x / w) * 2 - 1, -((y / h) * 2 - 1)];
+    renderScene();
   }
 
   function setPointer(x: number, y: number): void {
-    const [nx, ny] = normalisedPoint(x, y);
+    const [nx, ny] = normalisedPoint(container.getBoundingClientRect(), x, y);
     pointerX = Math.min(1, Math.max(-1, nx));
     pointerY = Math.min(1, Math.max(-1, ny));
-    hero.setPointer(nx * camera.aspect, ny, true);
-    renderOnce();
+    stage?.getHero().setPointer(nx * stage.camera.aspect, ny, true);
   }
 
   function pointerLeave(): void {
     pointerX = 0;
     pointerY = 0;
-    hero.setPointer(0, 0, false);
-    renderOnce();
+    stage?.getHero().setPointer(0, 0, false);
   }
 
   function tap(x: number, y: number): void {
-    const [nx, ny] = normalisedPoint(x, y);
-    hero.impact(nx * camera.aspect, ny, time);
+    if (!stage) return;
+    const [nx, ny] = normalisedPoint(container.getBoundingClientRect(), x, y);
+    stage.getHero().impact(nx * stage.camera.aspect, ny, time);
+    novaCount += 1;
     shake = 1;
-    renderOnce();
   }
 
-  /** Turns the disk like a held object; the vertical drag tilts it. */
   function dragBy(dx: number, dy: number): void {
-    if (disposed || lost) return;
-    hero.galaxy.rotation.z += dx * 0.004;
-    hero.galaxy.rotation.x = Math.min(1.3, Math.max(0.35, hero.galaxy.rotation.x + dy * 0.003));
-    renderOnce();
+    if (!stage || disposed) return;
+    applyDrag(stage.getHero().galaxy.rotation, dx, dy);
   }
 
-  function onDeviceOrientation(event: DeviceOrientationEvent): void {
-    const gamma = typeof event.gamma === 'number' ? event.gamma : 0;
-    const beta = typeof event.beta === 'number' ? event.beta : 45;
-    pointerX = Math.min(1, Math.max(-1, gamma / 25)) * 0.8;
-    pointerY = Math.min(1, Math.max(-1, (beta - 45) / 22)) * 0.6;
-  }
-  // Tilt joins for free where it needs no permission prompt; iOS keeps asking,
-  // so it is skipped there rather than interrupting the hero.
-  const TiltEvent = window.DeviceOrientationEvent;
-  const tiltAvailable = typeof TiltEvent !== 'undefined' && !('requestPermission' in TiltEvent);
-  if (tiltAvailable) {
-    window.addEventListener('deviceorientation', onDeviceOrientation as EventListener);
-  }
-
-  const offContextLoss = observeContextLoss(canvas, () => {
-    lost = true;
-    stopLoop();
-    if (!disposed) {
-      options.onLost?.();
+  function sync(): void {
+    if (isRunning()) {
+      startLoop();
+    } else {
+      stopLoop();
     }
+  }
+
+  stage = createHeroStage(container, options.theme ?? 'dark', {
+    onLost: options.onLost,
+    onActivity: sync,
   });
+  if (!stage) {
+    return null;
+  }
 
-  const resizeObserver = new ResizeObserver(() => applySize());
-  resizeObserver.observe(canvas);
-
-  const intersectionObserver = new IntersectionObserver(
-    (entries) => {
-      const entry = entries[entries.length - 1];
-      inView = entry ? entry.isIntersecting : true;
-      if (isRunning()) {
-        startLoop();
-      } else {
-        stopLoop();
-      }
-      renderOnce();
-    },
-    { threshold: 0.01 },
-  );
-  intersectionObserver.observe(container);
-
-  document.addEventListener('visibilitychange', onVisibilityChange);
-  window.addEventListener('resize', applySize);
-
-  applySize();
+  const stopTilt = observeTilt((x, y) => {
+    pointerX = x;
+    pointerY = y;
+  });
 
   const handle: HeroHandle = {
     setTheme(next: ColorScheme): void {
-      if (disposed) return;
-      theme = next;
-      hero.setTheme(next);
-      renderer.setClearColor(new Color(readToken('bg')), 1);
-      renderer.setClearColor(new Color(readToken('bg')), 1);
-      renderOnce();
+      if (!disposed) stage?.setTheme(next);
     },
 
     setPointer,
@@ -299,25 +157,42 @@ export async function mountHero(
     tap,
     dragBy,
 
+    snapshot(): HeroSnapshot {
+      const current = stage!.getHero();
+      stage!.session.renderer.getClearColor(clear);
+      return {
+        rotationX: current.galaxy.rotation.x,
+        rotationZ: current.galaxy.rotation.z,
+        cameraX: stage!.camera.position.x,
+        cameraY: stage!.camera.position.y,
+        novaCount,
+        clearColor: `#${clear.getHexString()}`,
+        clearAlpha: stage!.session.renderer.getClearAlpha(),
+        builds: [...stage!.builds],
+        frames,
+        renders,
+      };
+    },
+
     dispose(): void {
       if (disposed) return;
       disposed = true;
       stopLoop();
-      offContextLoss();
-      resizeObserver.disconnect();
-      intersectionObserver.disconnect();
-      document.removeEventListener('visibilitychange', onVisibilityChange);
-      window.removeEventListener('resize', applySize);
-      if (tiltAvailable) {
-        window.removeEventListener('deviceorientation', onDeviceOrientation as EventListener);
+      stopTilt();
+      stage?.dispose();
+      stage = null;
+      if (import.meta.env.DEV) {
+        const debugWindow = window as HeroDebugWindow;
+        if (debugWindow.__heroHandle === handle) {
+          delete debugWindow.__heroHandle;
+        }
       }
-      scene.remove(hero.root);
-      hero.dispose();
-      renderer.dispose();
-      canvas.remove();
     },
   };
 
+  if (import.meta.env.DEV) {
+    (window as HeroDebugWindow).__heroHandle = handle;
+  }
   raf = requestAnimationFrame(frame);
   return handle;
 }

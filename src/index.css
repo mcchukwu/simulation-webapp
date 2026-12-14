@@ -106,7 +106,7 @@
   --glow-warm: #d97706;
   --shadow: #0a1220;
 
-  /* Fixed hero palette: the galaxy stays luminous over a dark nebula pool. */
+  /* The dark-theme galaxy palette. The light theme uses the page tokens directly. */
   --hero-bg: #05070d;
   --hero-text: #e8f1ff;
   --hero-accent: #22d3ee;

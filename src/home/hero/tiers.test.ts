@@ -26,10 +26,12 @@ describe('HERO_TIERS', () => {
       expect(current.knots).toBeLessThan(previous.knots);
       expect(current.halo).toBeLessThan(previous.halo);
       expect(current.outskirts).toBeLessThan(previous.outskirts);
+      expect(current.sky).toBeLessThan(previous.sky);
     }
   });
 
   it('keeps the decided star counts', () => {
     expect(HERO_TIERS.map((tier) => tier.stars)).toEqual([147_456, 65_536, 16_384]);
+    expect(HERO_TIERS.map((tier) => tier.sky)).toEqual([3_600, 2_200, 1_200]);
   });
 });

@@ -2,6 +2,27 @@
   padding-inline: max(1.5rem, env(safe-area-inset-left)) max(1.5rem, env(safe-area-inset-right));
 }
 
+/* The hero is the first screen on tall displays, and never taller than the viewport on short ones. */
+@utility hero-frame {
+  min-height: clamp(560px, 92dvh, 900px);
+  padding-top: calc(var(--header-height) + 4rem);
+  padding-bottom: calc(9rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 48rem) {
+  .hero-frame {
+    padding-bottom: 6rem;
+  }
+}
+
+@media (max-height: 560px) {
+  .hero-frame {
+    min-height: 100dvh;
+    padding-top: calc(var(--header-height) + 1rem);
+    padding-bottom: 1.5rem;
+  }
+}
+
 @utility stage-height {
   height: calc(100dvh - var(--header-height) - env(safe-area-inset-bottom, 0px));
   container-type: size;

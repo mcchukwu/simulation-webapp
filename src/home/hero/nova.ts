@@ -1,28 +1,17 @@
 import {
-  BufferAttribute,
-  BufferGeometry,
-  Color,
   AdditiveBlending,
+  Color,
   Mesh,
   NormalBlending,
   PlaneGeometry,
   Points,
   ShaderMaterial,
-  Vector3,
   type IUniform,
 } from 'three';
-import { makeRng } from '../../engine/rng';
 import type { ColorScheme } from '../../engine/contract';
 import { readToken } from '../../design/readToken';
-import {
-  AURA_FRAGMENT,
-  BURST_FRAGMENT,
-  BURST_VERTEX,
-  CORE_VERTEX,
-  FLASH_FRAGMENT,
-  NOVA_FRAGMENT,
-  NOVA_VERTEX,
-} from './shaders';
+import { createNovaBurst } from './novaBurst';
+import { AURA_FRAGMENT, CORE_VERTEX, FLASH_FRAGMENT, NOVA_FRAGMENT, NOVA_VERTEX } from './shaders';
 
 export interface NovaHandle {
   mesh: Mesh;
@@ -38,7 +27,6 @@ export interface NovaHandle {
 }
 
 const DURATION = 1.25;
-const BURST_COUNT = 240;
 
 /** The god spark at the pointer, the nova ring, the flash and the burst. */
 export function createNova(theme: ColorScheme): NovaHandle {
@@ -64,43 +52,6 @@ export function createNova(theme: ColorScheme): NovaHandle {
   mesh.frustumCulled = false;
   mesh.renderOrder = 10;
   mesh.visible = false;
-
-  const rng = makeRng(0xb0057);
-  const directions = new Float32Array(BURST_COUNT * 3);
-  const seeds = new Float32Array(BURST_COUNT);
-  for (let index = 0; index < BURST_COUNT; index += 1) {
-    const theta = rng() * Math.PI * 2;
-    const z = rng() * 1.4 - 0.7;
-    const flat = Math.sqrt(1 - z * z);
-    directions[index * 3 + 0] = Math.cos(theta) * flat;
-    directions[index * 3 + 1] = Math.sin(theta) * flat;
-    directions[index * 3 + 2] = z;
-    seeds[index] = rng();
-  }
-  const burstGeometry = new BufferGeometry();
-  burstGeometry.setAttribute('position', new BufferAttribute(new Float32Array(BURST_COUNT * 3), 3));
-  burstGeometry.setAttribute('direction', new BufferAttribute(directions, 3));
-  burstGeometry.setAttribute('seed', new BufferAttribute(seeds, 1));
-  const burstUniforms: Record<string, IUniform> = {
-    uOrigin: { value: new Vector3() },
-    uProgress: { value: 1 },
-    uPixelScale: { value: 1 },
-    uAccent: { value: accent },
-    uWarm: { value: warm },
-  };
-  const burstMaterial = new ShaderMaterial({
-    name: 'HeroNovaBurst',
-    uniforms: burstUniforms,
-    vertexShader: BURST_VERTEX,
-    fragmentShader: BURST_FRAGMENT,
-    transparent: true,
-    depthWrite: false,
-    depthTest: false,
-  });
-  const burst = new Points(burstGeometry, burstMaterial);
-  burst.frustumCulled = false;
-  burst.renderOrder = 11;
-  burst.visible = false;
 
   const flashUniforms: Record<string, IUniform> = {
     uWarm: { value: warm },
@@ -141,6 +92,7 @@ export function createNova(theme: ColorScheme): NovaHandle {
   aura.renderOrder = 9;
   aura.visible = false;
 
+  const burst = createNovaBurst(accent, warm);
   let active = false;
   let progress = 0;
 
@@ -152,9 +104,9 @@ export function createNova(theme: ColorScheme): NovaHandle {
     text.set(token('text'));
     const blending = dark ? AdditiveBlending : NormalBlending;
     ringMaterial.blending = blending;
-    burstMaterial.blending = blending;
     flashMaterial.blending = blending;
     auraMaterial.blending = blending;
+    burst.setTheme(dark);
   }
 
   setTheme(theme);
@@ -162,7 +114,7 @@ export function createNova(theme: ColorScheme): NovaHandle {
   return {
     mesh,
     flash,
-    burst,
+    burst: burst.points,
     aura,
 
     fire(x: number, y: number): void {
@@ -170,8 +122,7 @@ export function createNova(theme: ColorScheme): NovaHandle {
       mesh.visible = true;
       flash.position.set(x, y, 0.4);
       flash.visible = true;
-      burstUniforms.uOrigin!.value.set(x, y, 0.25);
-      burst.visible = true;
+      burst.fire(x, y);
       active = true;
       progress = 0;
     },
@@ -183,7 +134,7 @@ export function createNova(theme: ColorScheme): NovaHandle {
     },
 
     setPixelScale(scale: number): void {
-      burstUniforms.uPixelScale!.value = scale;
+      burst.setPixelScale(scale);
     },
 
     setTheme,
@@ -193,7 +144,7 @@ export function createNova(theme: ColorScheme): NovaHandle {
       if (!active) return;
       progress = Math.min(1, progress + dt / DURATION);
       ringUniforms.uProgress!.value = progress;
-      burstUniforms.uProgress!.value = progress;
+      burst.setProgress(progress);
       flashUniforms.uProgress!.value = progress;
       mesh.scale.setScalar(0.25 + progress * 2.2);
       flash.scale.setScalar(0.5 + progress * 0.8);
@@ -201,7 +152,7 @@ export function createNova(theme: ColorScheme): NovaHandle {
         active = false;
         mesh.visible = false;
         flash.visible = false;
-        burst.visible = false;
+        burst.points.visible = false;
       }
     },
 
@@ -210,10 +161,9 @@ export function createNova(theme: ColorScheme): NovaHandle {
       ringMaterial.dispose();
       flash.geometry.dispose();
       flashMaterial.dispose();
-      burstGeometry.dispose();
-      burstMaterial.dispose();
       aura.geometry.dispose();
       auraMaterial.dispose();
+      burst.dispose();
     },
   };
 }

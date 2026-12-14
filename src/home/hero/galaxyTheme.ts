@@ -23,7 +23,6 @@ export interface GalaxyPalette {
   star: Color;
   glowTint: Color;
   danger: Color;
-  bg: Color;
   shadow: Color;
   dust: Color;
   paper: Color;
@@ -71,7 +70,6 @@ export function applyGalaxyTheme(targets: ThemeTargets, theme: ColorScheme): voi
     p.dust.set(readToken('shadow'));
     p.paper.copy(new Color(1, 1, 1)).lerp(p.warm, 0.06);
   }
-  p.bg.set(readToken('bg'));
 
   for (const layer of targets.layers) {
     layer.material.blending = dark ? AdditiveBlending : NormalBlending;

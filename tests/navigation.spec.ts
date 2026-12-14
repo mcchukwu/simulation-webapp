@@ -1,4 +1,15 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+
+async function accentColour(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--accent)';
+    document.body.appendChild(probe);
+    const colour = getComputedStyle(probe).color;
+    probe.remove();
+    return colour;
+  });
+}
 
 test('marks the current header item with the accent', async ({ page }) => {
   await page.goto('/explore');
@@ -8,11 +19,13 @@ test('marks the current header item with the accent', async ({ page }) => {
   await expect(explore).toHaveAttribute('aria-current', 'page');
 
   await page.addStyleTag({ content: '* { transition: none !important; }' });
-  const [activeColour, idleColour] = await Promise.all([
+  const [activeColour, idleColour, accent] = await Promise.all([
     explore.evaluate((element) => getComputedStyle(element).color),
     home.evaluate((element) => getComputedStyle(element).color),
+    accentColour(page),
   ]);
-  expect(activeColour).not.toBe(idleColour);
+  expect(activeColour).toBe(accent);
+  expect(idleColour).not.toBe(accent);
 });
 
 test('shares the same navigation pieces in the style guide', async ({ page }) => {
@@ -22,13 +35,15 @@ test('shares the same navigation pieces in the style guide', async ({ page }) =>
   await expect(current).toHaveAttribute('aria-current', 'page');
 
   await page.addStyleTag({ content: '* { transition: none !important; }' });
-  const [activeColour, idleColour] = await Promise.all([
+  const [activeColour, idleColour, accent] = await Promise.all([
     current.evaluate((element) => getComputedStyle(element).color),
     section
       .getByRole('link', { name: 'Browse every simulation' })
       .evaluate((element) => getComputedStyle(element).color),
+    accentColour(page),
   ]);
-  expect(activeColour).not.toBe(idleColour);
+  expect(activeColour).toBe(accent);
+  expect(idleColour).not.toBe(accent);
   await expect(section.getByRole('link', { name: 'Browse every simulation' })).toBeVisible();
 });
 
@@ -78,11 +93,13 @@ test('marks the current floating-bar item with the accent', async ({ page }) => 
   await expect(explore).toHaveAttribute('aria-current', 'page');
 
   await page.addStyleTag({ content: '* { transition: none !important; }' });
-  const [activeColour, idleColour] = await Promise.all([
+  const [activeColour, idleColour, accent] = await Promise.all([
     explore.evaluate((element) => getComputedStyle(element).color),
     home.evaluate((element) => getComputedStyle(element).color),
+    accentColour(page),
   ]);
-  expect(activeColour).not.toBe(idleColour);
+  expect(activeColour).toBe(accent);
+  expect(idleColour).not.toBe(accent);
 });
 
 test('keeps the footer clear of the floating bar', async ({ page }) => {

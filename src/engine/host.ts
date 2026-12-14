@@ -1,4 +1,4 @@
-import { PerspectiveCamera, Scene, WebGLRenderer } from 'three';
+import { PerspectiveCamera, Scene } from 'three';
 import type {
   ParamValue,
   PointerInfo,
@@ -10,7 +10,7 @@ import { advance, maxStepsFor, resolveFixedStep } from './loop';
 import { QualityGovernor, effectiveRatioFor, type QualityTier } from './quality';
 import { makeRng } from './rng';
 import type { ColorScheme } from './contract';
-import { observeContextLoss } from './contextLoss';
+import { createCanvasSession } from './canvasSession';
 import { viewOffsetFor, type ViewInsets } from './viewInsets';
 
 export interface AudioIntensity {
@@ -63,27 +63,6 @@ export async function mount(
   definition: SimulationDefinition,
   options: HostOptions = {},
 ): Promise<SimHostHandle> {
-  const canvas = document.createElement('canvas');
-  canvas.style.display = 'block';
-  canvas.style.width = '100%';
-  canvas.style.height = '100%';
-  canvas.style.touchAction = 'none';
-  canvas.tabIndex = 0;
-  canvas.setAttribute('aria-label', options.canvasLabel ?? 'Interactive 3D scene');
-  container.appendChild(canvas);
-
-  let renderer: WebGLRenderer;
-  try {
-    renderer = new WebGLRenderer({
-      canvas,
-      antialias: true,
-      powerPreference: 'high-performance',
-    });
-  } catch (error) {
-    canvas.remove();
-    throw error;
-  }
-
   const scene = new Scene();
   const camera = new PerspectiveCamera(50, 1, 0.1, 1000);
   camera.position.set(0, 0, 5);
@@ -97,12 +76,7 @@ export async function mount(
 
   let width = 1;
   let height = 1;
-  let appliedWidth = 0;
-  let appliedHeight = 0;
-  let appliedRatio = -1;
   let userRunning = options.paused !== true && !reduceMotion;
-  let inView = true;
-  let lost = false;
   let disposed = false;
   let instance: SimInstance | null = null;
   let resetSeed = mountSeed;
@@ -113,6 +87,39 @@ export async function mount(
   let theme: ColorScheme = options.theme ?? 'dark';
   let energyFrames = 0;
 
+  const session = createCanvasSession({
+    container,
+    antialias: true,
+    onResize(nextWidth, nextHeight) {
+      width = nextWidth;
+      height = nextHeight;
+      const aspect = width / height;
+      if (camera.aspect !== aspect) {
+        camera.aspect = aspect;
+        camera.updateProjectionMatrix();
+      }
+      applyViewOffset();
+      context.width = width;
+      context.height = height;
+      instance?.resize?.(width, height);
+      invalidate();
+    },
+    onActivity() {
+      sync();
+      invalidate();
+    },
+    onContextLost() {
+      options.onContextLost?.();
+    },
+  });
+
+  const canvas = session.canvas;
+  canvas.style.touchAction = 'none';
+  canvas.tabIndex = 0;
+  canvas.setAttribute('aria-label', options.canvasLabel ?? 'Interactive 3D scene');
+  width = session.width;
+  height = session.height;
+
   function ratioForTier(tier: QualityTier): number {
     return effectiveRatioFor(tier, width, height, window.devicePixelRatio || 1);
   }
@@ -122,7 +129,7 @@ export async function mount(
   const context: SimContext = {
     scene,
     camera,
-    renderer,
+    renderer: session.renderer,
     rng: makeRng(mountSeed),
     quality: governor.tier,
     theme,
@@ -131,17 +138,23 @@ export async function mount(
   };
 
   function isRunning(): boolean {
-    return userRunning && inView && !document.hidden && !lost && !disposed && instance !== null;
+    return userRunning && instance !== null && session.isVisible();
   }
 
   function notifyPlayback(): void {
     options.onPlaybackChange?.(userRunning);
   }
 
-  function renderOnce(): void {
-    const active = instance;
-    if (active && inView && !document.hidden && !lost && !disposed) {
-      renderer.render(scene, camera);
+  function renderScene(): void {
+    if (instance && session.isVisible()) {
+      session.renderer.render(scene, camera);
+    }
+  }
+
+  /** Renders immediately only when the loop is paused but the canvas is visible. */
+  function invalidate(): void {
+    if (!isRunning()) {
+      renderScene();
     }
   }
 
@@ -155,43 +168,6 @@ export async function mount(
       return;
     }
     camera.setViewOffset(width, height, offset.x, offset.y, width, height);
-  }
-
-  function applySize(): void {
-    if (disposed) return;
-
-    width = Math.max(1, Math.round(canvas.clientWidth));
-    height = Math.max(1, Math.round(canvas.clientHeight));
-
-    const ratio = ratioForTier(governor.tier);
-    const ratioChanged = ratio !== appliedRatio;
-
-    if (ratioChanged) {
-      renderer.setPixelRatio(ratio);
-      appliedRatio = ratio;
-    }
-
-    const sizeChanged = width !== appliedWidth || height !== appliedHeight;
-    if (sizeChanged) {
-      renderer.setSize(width, height, false);
-      appliedWidth = width;
-      appliedHeight = height;
-
-      const aspect = width / height;
-      if (camera.aspect !== aspect) {
-        camera.aspect = aspect;
-        camera.updateProjectionMatrix();
-      }
-      applyViewOffset();
-
-      context.width = width;
-      context.height = height;
-      instance?.resize?.(width, height);
-    }
-
-    if (!isRunning() && (sizeChanged || ratioChanged)) {
-      renderOnce();
-    }
   }
 
   function stopLoop(): void {
@@ -223,7 +199,7 @@ export async function mount(
     if (tier !== previousTier) {
       context.quality = tier;
       active.setQuality?.(tier);
-      applySize();
+      session.setPixelRatio(ratioForTier(tier));
       options.onTierChange?.(tier);
     }
 
@@ -244,7 +220,7 @@ export async function mount(
       }
     }
 
-    renderer.render(scene, camera);
+    renderScene();
   }
 
   function startLoop(): void {
@@ -260,13 +236,6 @@ export async function mount(
       startLoop();
     } else {
       stopLoop();
-    }
-  }
-
-  function onVisibilityChange(): void {
-    sync();
-    if (!isRunning()) {
-      renderOnce();
     }
   }
 
@@ -290,9 +259,7 @@ export async function mount(
 
   function dispatchPointer(event: PointerEvent, type: PointerInfo['type']): void {
     instance?.pointer?.(pointerInfo(event, type));
-    if (!isRunning()) {
-      renderOnce();
-    }
+    invalidate();
   }
 
   function onPointerDown(event: PointerEvent): void {
@@ -331,32 +298,6 @@ export async function mount(
     dispatchPointer(event, 'leave');
   }
 
-  const resizeObserver = new ResizeObserver(() => applySize());
-  resizeObserver.observe(canvas);
-
-  const intersectionObserver = new IntersectionObserver(
-    (entries) => {
-      const entry = entries[entries.length - 1];
-      inView = entry ? entry.isIntersecting : true;
-      sync();
-      if (!isRunning()) {
-        renderOnce();
-      }
-    },
-    { threshold: 0.01 },
-  );
-  intersectionObserver.observe(container);
-
-  const offContextLoss = observeContextLoss(canvas, () => {
-    lost = true;
-    stopLoop();
-    if (!disposed) {
-      options.onContextLost?.();
-    }
-  });
-
-  document.addEventListener('visibilitychange', onVisibilityChange);
-  window.addEventListener('resize', applySize);
   canvas.addEventListener('pointerdown', onPointerDown);
   canvas.addEventListener('pointermove', onPointerMove);
   canvas.addEventListener('pointerup', onPointerUp);
@@ -376,7 +317,7 @@ export async function mount(
       if (disposed) return;
       userRunning = false;
       sync();
-      renderOnce();
+      invalidate();
       notifyPlayback();
     },
 
@@ -389,17 +330,13 @@ export async function mount(
       resetSeed = seed;
       accumulator = 0;
       instance?.reset(seed);
-      if (!isRunning()) {
-        renderOnce();
-      }
+      invalidate();
     },
 
     setParam(id: string, value: ParamValue): void {
       if (disposed) return;
       instance?.setParam(id, value);
-      if (!isRunning()) {
-        renderOnce();
-      }
+      invalidate();
     },
 
     setViewInsets(insets: ViewInsets): void {
@@ -411,9 +348,7 @@ export async function mount(
         left: insets.left,
       };
       applyViewOffset();
-      if (!isRunning()) {
-        renderOnce();
-      }
+      invalidate();
     },
 
     setTheme(next: ColorScheme): void {
@@ -421,20 +356,13 @@ export async function mount(
       theme = next;
       context.theme = next;
       instance?.setTheme?.(next);
-      if (!isRunning()) {
-        renderOnce();
-      }
+      invalidate();
     },
 
     dispose(): void {
       if (disposed) return;
       disposed = true;
       stopLoop();
-      offContextLoss();
-      document.removeEventListener('visibilitychange', onVisibilityChange);
-      window.removeEventListener('resize', applySize);
-      resizeObserver.disconnect();
-      intersectionObserver.disconnect();
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('pointerup', onPointerUp);
@@ -446,14 +374,13 @@ export async function mount(
       try {
         active?.dispose();
       } finally {
-        renderer.forceContextLoss();
-        renderer.dispose();
-        canvas.remove();
+        session.dispose();
       }
     },
   };
 
-  applySize();
+  session.setPixelRatio(ratioForTier(governor.tier));
+  session.resize();
 
   try {
     instance = await definition.create(context);
@@ -468,7 +395,7 @@ export async function mount(
   if (isRunning()) {
     sync();
   } else {
-    renderOnce();
+    invalidate();
   }
 
   return handle;

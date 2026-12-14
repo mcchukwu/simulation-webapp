@@ -15,7 +15,7 @@ export interface HeroTier {
   sky: number;
 }
 
-/** The three galaxy fields, strongest first, aligned with the governor tiers. */
+/** The three galaxy tiers, strongest first, aligned with the governor tiers. */
 export const HERO_TIERS: readonly HeroTier[] = [
   { stars: 147_456, haze: 3_072, knots: 320, halo: 4_096, outskirts: 4_608, sky: 3_600 },
   { stars: 65_536, haze: 1_365, knots: 180, halo: 1_800, outskirts: 2_048, sky: 2_200 },

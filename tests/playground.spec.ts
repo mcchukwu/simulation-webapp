@@ -94,7 +94,8 @@ test('opens the info dialog and returns focus', async ({ page }) => {
 
 test('opens the info dialog with the I key', async ({ page }) => {
   await page.goto('/sim/lorenz');
-  await expect(page.getByRole('heading', { name: 'Lorenz attractor' })).toBeVisible();
+  await expect(page.locator('[data-slot="stage"]')).toHaveAttribute('data-status', 'ready');
+  await page.locator('canvas').focus();
   await page.keyboard.press('i');
 
   const dialog = page.getByRole('dialog', { name: 'About this simulation' });

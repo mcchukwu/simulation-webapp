@@ -56,6 +56,7 @@ test('enters and leaves fullscreen', async ({ page }) => {
 
 for (const viewport of [
   { width: 1280, height: 800 },
+  { width: 844, height: 390 },
   { width: 768, height: 800 },
   { width: 640, height: 800 },
   { width: 390, height: 844 },

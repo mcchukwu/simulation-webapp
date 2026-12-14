@@ -1,4 +1,34 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+
+interface HeroSnapshot {
+  rotationX: number;
+  rotationZ: number;
+  cameraX: number;
+  cameraY: number;
+  novaCount: number;
+  clearColor: string;
+  clearAlpha: number;
+  builds: string[];
+  frames: number;
+  renders: number;
+}
+
+type HeroWindow = Window & { __heroHandle?: { snapshot(): HeroSnapshot } };
+
+async function waitForHero(page: Page): Promise<void> {
+  await page.waitForFunction(() => Boolean((window as unknown as HeroWindow).__heroHandle));
+}
+
+async function heroState(page: Page): Promise<HeroSnapshot> {
+  return page.evaluate(() => (window as unknown as HeroWindow).__heroHandle!.snapshot());
+}
+
+async function cssToken(page: Page, name: string): Promise<string> {
+  return page.evaluate(
+    (token) => getComputedStyle(document.documentElement).getPropertyValue(token).trim(),
+    `--${name}`,
+  );
+}
 
 test.describe('home hero', () => {
   test.describe.configure({ timeout: 60_000 });
@@ -46,14 +76,22 @@ test.describe('home hero', () => {
     await page.goto('/');
     const hero = page.locator('[data-slot="hero"]');
     await expect(hero).toHaveAttribute('data-status', 'live', { timeout: 20_000 });
+    await waitForHero(page);
 
     const box = await hero.boundingBox();
     if (!box) throw new Error('hero box not found');
+    const before = await heroState(page);
     await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.3);
     await page.mouse.move(box.x + box.width * 0.75, box.y + box.height * 0.35, { steps: 12 });
+    await expect
+      .poll(async () => (await heroState(page)).cameraX, { timeout: 5_000 })
+      .toBeGreaterThan(before.cameraX + 0.02);
+
+    const beforeClick = await heroState(page);
     await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.3);
-    await page.waitForTimeout(250);
-    await expect(hero).toHaveAttribute('data-status', 'live');
+    await expect
+      .poll(async () => (await heroState(page)).novaCount)
+      .toBe(beforeClick.novaCount + 1);
     await expect(hero.locator('canvas')).toBeVisible();
   });
 
@@ -61,7 +99,17 @@ test.describe('home hero', () => {
     await page.goto('/');
     const hero = page.locator('[data-slot="hero"]');
     await expect(hero).toHaveAttribute('data-status', 'live', { timeout: 20_000 });
+    await waitForHero(page);
+
+    const before = await heroState(page);
+    expect(before.clearColor.toLowerCase()).toBe((await cssToken(page, 'bg')).toLowerCase());
     await page.getByRole('button', { name: /Switch to .* theme/ }).click();
+    await expect
+      .poll(async () => (await heroState(page)).clearColor.toLowerCase())
+      .not.toBe(before.clearColor.toLowerCase());
+    expect((await heroState(page)).clearColor.toLowerCase()).toBe(
+      (await cssToken(page, 'bg')).toLowerCase(),
+    );
     await expect(hero).toHaveAttribute('data-status', 'live');
     await expect(hero.locator('canvas')).toBeVisible();
   });
@@ -87,7 +135,9 @@ test.describe('home hero', () => {
     await page.goto('/');
     const hero = page.locator('[data-slot="hero"]');
     await expect(hero).toHaveAttribute('data-status', 'live', { timeout: 20_000 });
+    await waitForHero(page);
 
+    const before = await heroState(page);
     const box = await hero.boundingBox();
     if (!box) throw new Error('hero box not found');
     await page.mouse.move(box.x + box.width * 0.35, box.y + box.height * 0.3);
@@ -95,9 +145,96 @@ test.describe('home hero', () => {
     await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.36, { steps: 16 });
     await page.mouse.up();
 
+    const after = await heroState(page);
+    expect(Math.abs(after.rotationZ - before.rotationZ)).toBeGreaterThan(0.05);
+    expect(Math.abs(after.rotationX - before.rotationX)).toBeGreaterThan(0.001);
+
     const selected = await page.evaluate(() => window.getSelection()?.toString() ?? '');
     expect(selected).toBe('');
     await expect(hero).toHaveAttribute('data-status', 'live');
+  });
+
+  test('uses one 5px threshold for tap and drag', async ({ page }) => {
+    await page.goto('/');
+    const hero = page.locator('[data-slot="hero"]');
+    await expect(hero).toHaveAttribute('data-status', 'live', { timeout: 20_000 });
+    await waitForHero(page);
+
+    const box = await hero.boundingBox();
+    if (!box) throw new Error('hero box not found');
+    const x = box.x + box.width * 0.4;
+    const y = box.y + box.height * 0.3;
+    const beforeTap = await heroState(page);
+
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 4, y);
+    await page.mouse.up();
+    await expect.poll(async () => (await heroState(page)).novaCount).toBe(beforeTap.novaCount + 1);
+
+    const beforeDrag = await heroState(page);
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 10, y + 2);
+    await page.mouse.up();
+    const afterDrag = await heroState(page);
+    expect(afterDrag.novaCount).toBe(beforeDrag.novaCount);
+    expect(Math.abs(afterDrag.rotationZ - beforeDrag.rotationZ)).toBeGreaterThan(0.01);
+  });
+
+  test('lets the headline and paragraph be selected', async ({ page }) => {
+    await page.goto('/');
+    const paragraph = page.getByText(
+      'An open-source lab of simulations for the systems behind everyday life.',
+    );
+    await paragraph.click({ clickCount: 3 });
+    const selected = await page.evaluate(() => window.getSelection()?.toString() ?? '');
+    expect(selected).toContain('open-source lab');
+  });
+
+  test('does not render twice for one pointer move', async ({ page }) => {
+    await page.goto('/');
+    const hero = page.locator('[data-slot="hero"]');
+    await expect(hero).toHaveAttribute('data-status', 'live', { timeout: 20_000 });
+    await waitForHero(page);
+
+    const box = await hero.boundingBox();
+    if (!box) throw new Error('hero box not found');
+    await page.waitForTimeout(500);
+    const before = await heroState(page);
+    for (let step = 0; step < 12; step += 1) {
+      await page.mouse.move(box.x + 120 + step * 12, box.y + 120);
+    }
+    await page.waitForTimeout(150);
+    const after = await heroState(page);
+
+    expect(after.frames).toBeGreaterThan(before.frames);
+    expect(after.renders - before.renders).toBeLessThanOrEqual(after.frames - before.frames + 1);
+  });
+
+  test('starts at the medium galaxy tier instead of building high first', async ({ page }) => {
+    await page.goto('/');
+    const hero = page.locator('[data-slot="hero"]');
+    await expect(hero).toHaveAttribute('data-status', 'live', { timeout: 20_000 });
+    await waitForHero(page);
+
+    expect((await heroState(page)).builds[0]).toBe('medium');
+    await page.waitForTimeout(1_500);
+    expect((await heroState(page)).builds).not.toContain('high');
+  });
+
+  test('keeps the primary sheen under the label', async ({ page }) => {
+    await page.goto('/');
+    const action = page.getByRole('link', { name: 'Enter the lab' });
+    await expect(action).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const zIndex = await action.evaluate((element) => getComputedStyle(element, '::after').zIndex);
+    expect(zIndex).toBe('-1');
+
+    const rest = await action.screenshot();
+    await page.waitForTimeout(5_200);
+    const sweep = await action.screenshot();
+    expect(Buffer.compare(rest, sweep)).not.toBe(0);
   });
 
   test('stacks the footer links above the copyright on phones', async ({ page }) => {
@@ -128,6 +265,7 @@ test.describe('home hero', () => {
 
   for (const viewport of [
     { width: 390, height: 844 },
+    { width: 844, height: 390 },
     { width: 1280, height: 800 },
   ]) {
     test(`fills the width and keeps the calls to action in view at ${viewport.width}px`, async ({
@@ -143,6 +281,9 @@ test.describe('home hero', () => {
       );
       expect(overflow).toBeLessThanOrEqual(0);
 
+      const heroBox = await hero.boundingBox();
+      if (!heroBox) throw new Error('hero box not found');
+      expect(heroBox.height).toBeLessThanOrEqual(viewport.height + 0.5);
       await expect(page.getByRole('link', { name: 'Enter the lab' })).toBeInViewport();
       await expect(page.getByRole('link', { name: 'See chaos unfold' })).toBeInViewport();
       await expect(

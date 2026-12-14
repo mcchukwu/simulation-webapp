@@ -4,3 +4,4 @@ playwright-report
 pnpm-lock.yaml
 playbook
 test-results
+*.glsl

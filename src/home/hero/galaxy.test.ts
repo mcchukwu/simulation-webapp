@@ -3,13 +3,11 @@ import {
   GALAXY,
   makeGalaxy,
   makeHalo,
-  makeHaze,
-  makeKnots,
-  makeOutskirts,
   omegaForRadius,
   armAngleForBranch,
   spiralAngleForRadius,
 } from './galaxy';
+import { makeHaze, makeKnots, makeOutskirts } from './galaxyFields';
 
 function angularDistance(a: number, b: number): number {
   const turn = Math.PI * 2;

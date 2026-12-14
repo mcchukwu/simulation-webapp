@@ -118,6 +118,7 @@
   transform: translateX(-130%);
   animation: button-loop-sheen 6.5s var(--ease-in-out) infinite;
   pointer-events: none;
+  z-index: -1;
 }
 
 @keyframes button-loop-sheen {
