@@ -43,7 +43,7 @@ Overlays must not cover the subject. The engine measures the free area between t
 
 The whole simulation page follows the light and dark choice. The canvas clears to `--bg`; the HUD uses the page glass, border and text roles. The engine passes the current theme to the simulation at mount and calls `setTheme` when it changes. The Lorenz attractor switches from additive trails on the dark field to normal blending and stronger opacity on the light one. There is no permanently dark stage.
 
-Wheel zoom works only after the canvas is clicked or focused; before that the stage leaves the wheel alone, so the page never traps the visitor. The info button opens one scrollable dialog on wide screens or one rounded bottom sheet on small screens. That is the only about surface: there is no side drawer and no separate chevron. Sliders use a 180 to 300 px track; the editable number box sits on the same top line as the track, the unit lives inside that box, and the min and max helper sits below it.
+Wheel zoom works only after the canvas is clicked or focused; before that the stage leaves the wheel alone, so the page never traps the visitor. The info button opens one scrollable dialog on wide screens or one rounded bottom sheet on small screens. That is the only about surface: there is no side drawer and no separate chevron. Sliders use a 220 to 300 px track in the dock and phone sheet, with a 180 px floor on the narrowest phones; the editable number box sits on the same top line as the track, the unit lives inside that box, and the min and max helper sits below it.
 
 ### Simulation page conventions
 

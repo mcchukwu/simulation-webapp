@@ -40,6 +40,37 @@ test('edits the same controls from the phone tray', async ({ page }) => {
   ).toHaveValue('2');
 });
 
+test('keeps dock slider tracks between 220 and 300px wide', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/sim/lorenz');
+  const dock = page.locator('[data-slot="parameter-dock"]');
+  await expect(dock).toBeVisible();
+  const widths = await dock
+    .locator('[data-slot="number-slider-track"]')
+    .evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().width));
+  expect(widths).toHaveLength(5);
+  for (const width of widths) {
+    expect(width).toBeGreaterThanOrEqual(220);
+    expect(width).toBeLessThanOrEqual(300);
+  }
+});
+
+test('keeps phone sheet slider tracks between 220 and 300px wide', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/sim/lorenz');
+  await page.getByRole('button', { name: 'Parameters', exact: true }).click();
+  const sheet = page.getByRole('dialog', { name: 'Parameters' });
+  await expect(sheet).toBeVisible();
+  const widths = await sheet
+    .locator('[data-slot="number-slider-track"]')
+    .evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().width));
+  expect(widths).toHaveLength(5);
+  for (const width of widths) {
+    expect(width).toBeGreaterThanOrEqual(220);
+    expect(width).toBeLessThanOrEqual(300);
+  }
+});
+
 test('enters and leaves fullscreen', async ({ page }) => {
   await page.goto('/sim/lorenz');
   const enter = page.getByRole('button', { name: 'Enter fullscreen' });

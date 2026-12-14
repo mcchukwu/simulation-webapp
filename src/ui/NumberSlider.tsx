@@ -48,7 +48,7 @@ export function NumberSlider({
         {label}
       </label>
 
-      <div className="flex flex-wrap items-start gap-x-2 gap-y-2" data-slot="number-slider-row">
+      <div className="flex flex-wrap items-start gap-x-1.5 gap-y-2" data-slot="number-slider-row">
         <div
           className="min-w-[180px] max-w-[300px] flex-1 basis-[180px]"
           data-slot="number-slider-track"
@@ -75,10 +75,10 @@ export function NumberSlider({
           </div>
         </div>
 
-        <div className="flex h-11 w-24 items-center rounded-md bg-[color-mix(in_oklch,var(--glass)_55%,transparent)] shadow-[inset_0_1px_0_color-mix(in_oklch,var(--text)_5%,transparent)] outline-1 -outline-offset-1 outline-input transition-[outline-color] focus-within:outline-focus">
+        <div className="flex h-11 w-[72px] items-center rounded-md bg-[color-mix(in_oklch,var(--glass)_55%,transparent)] shadow-[inset_0_1px_0_color-mix(in_oklch,var(--text)_5%,transparent)] outline-1 -outline-offset-1 outline-input transition-[outline-color] focus-within:outline-focus">
           <Input
             id={`${id}-value`}
-            className="h-full min-w-0 flex-1 rounded-none border-0 bg-transparent px-2 text-right text-sm tabular-nums shadow-none outline-none"
+            className="h-full min-w-0 flex-1 rounded-none border-0 bg-transparent px-1 text-right text-sm tabular-nums shadow-none outline-none"
             type="text"
             inputMode="decimal"
             autoComplete="off"
@@ -98,7 +98,7 @@ export function NumberSlider({
             }}
           />
           {unit ? (
-            <span className="pr-2 text-xs text-muted-foreground" aria-hidden="true">
+            <span className="pr-1 text-xs text-muted-foreground" aria-hidden="true">
               {unit}
             </span>
           ) : null}
