@@ -33,7 +33,8 @@ import {
   SOURCE_Z,
   WARM_UP_STEPS,
 } from './tuning';
-import { FRAMING_FOV, createView, isClick, pointerToTank, projectedTankBox } from './view';
+import { FRAMING_FOV, projectedTankBox } from './framing';
+import { createView, isClick, pointerToTank } from './view';
 
 const FIXED_STEP = 1 / 60;
 const EMPTY_INSETS: ViewInsets = { top: 0, right: 0, bottom: 0, left: 0 };

@@ -1,14 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { PerspectiveCamera, Vector3 } from 'three';
 import { viewOffsetFor, type ViewInsets } from '../../../engine/viewInsets';
-import {
-  CLICK_SLOP,
-  FRAMING_FOV,
-  frameTank,
-  initialDirection,
-  isClick,
-  projectedTankBox,
-} from './view';
+import { FRAMING_FOV, frameTank, initialDirection, projectedTankBox } from './framing';
+import { CLICK_SLOP, isClick } from './view';
 
 const SIZE = 12;
 
