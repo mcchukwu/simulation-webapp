@@ -25,8 +25,6 @@ import {
 import { applyGalaxyTheme, type ThemeLayer, type ThemeTargets } from './galaxyTheme';
 import { createNova, type NovaHandle } from './nova';
 import {
-  BACKGROUND_FRAGMENT,
-  BACKGROUND_VERTEX,
   CORE_FRAGMENT,
   CORE_VERTEX,
   DISK_GLOW_FRAGMENT,
@@ -84,16 +82,6 @@ function buildLayer(
   return { points, material };
 }
 
-function fullscreenTriangle(): BufferGeometry {
-  const geometry = new BufferGeometry();
-  geometry.setAttribute(
-    'position',
-    new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3),
-  );
-  geometry.setAttribute('uv', new BufferAttribute(new Float32Array([0, 0, 2, 0, 0, 2]), 2));
-  return geometry;
-}
-
 /**
  * Builds the whole galaxy scene: a one-triangle sky, distant stars, the tilted
  * disk with its warm core, bar, haze, dust lanes, stars and star-forming
@@ -113,6 +101,7 @@ export function createHeroScene(tier: HeroTier, theme: ColorScheme): HeroScene {
     bg: new Color(),
     shadow: new Color(),
     dust: new Color(),
+    paper: new Color(),
   };
 
   const shared: Record<string, IUniform> = {
@@ -130,28 +119,6 @@ export function createHeroScene(tier: HeroTier, theme: ColorScheme): HeroScene {
     shock: { value: new Vector3() },
     shockTime: { value: -1e9 },
   };
-
-  const backgroundMaterial = new ShaderMaterial({
-    name: 'HeroSkyBackdrop',
-    uniforms: {
-      uBg: shared.bg!,
-      uAccent: shared.accent!,
-      uGlow: shared.glow!,
-      uGlowWarm: shared.warm!,
-      uAspect: { value: 1 },
-      uVignette: { value: 0.7 },
-      uPoolColor: { value: new Color() },
-      uPool: { value: 0 },
-    },
-    vertexShader: BACKGROUND_VERTEX,
-    fragmentShader: BACKGROUND_FRAGMENT,
-    depthTest: false,
-    depthWrite: false,
-  });
-  const background = new Mesh(fullscreenTriangle(), backgroundMaterial);
-  background.frustumCulled = false;
-  background.renderOrder = -20;
-  root.add(background);
 
   const layers: ThemeLayer[] = [];
   const base = {
@@ -292,7 +259,7 @@ export function createHeroScene(tier: HeroTier, theme: ColorScheme): HeroScene {
     },
     -10,
     0.06,
-    0.035,
+    0.03,
   );
 
   add(
@@ -328,7 +295,7 @@ export function createHeroScene(tier: HeroTier, theme: ColorScheme): HeroScene {
     },
     -8,
     0.7,
-    0.5,
+    0.55,
   );
 
   add(
@@ -346,7 +313,7 @@ export function createHeroScene(tier: HeroTier, theme: ColorScheme): HeroScene {
     },
     -8,
     0.5,
-    0.42,
+    0.45,
   );
 
   // Smooth dust lanes multiply over the starlight, so the arms read as gas.
@@ -355,7 +322,9 @@ export function createHeroScene(tier: HeroTier, theme: ColorScheme): HeroScene {
     uniforms: {
       uTime: shared.time!,
       uDust: { value: palette.dust },
+      uPaper: { value: palette.paper },
       uStrength: { value: 0.55 },
+      uInverse: { value: 0 },
     },
     vertexShader: CORE_VERTEX,
     fragmentShader: DUST_PLANE_FRAGMENT,
@@ -383,7 +352,7 @@ export function createHeroScene(tier: HeroTier, theme: ColorScheme): HeroScene {
     },
     -7,
     0.9,
-    0.9,
+    0.85,
   );
 
   const nova = createNova(theme);
@@ -399,7 +368,6 @@ export function createHeroScene(tier: HeroTier, theme: ColorScheme): HeroScene {
     core: coreMaterial,
     diskGlow: diskGlowMaterial,
     haloGlow: haloGlowMaterial,
-    background: backgroundMaterial,
     nova,
   };
   applyGalaxyTheme(targets, theme);
@@ -426,7 +394,6 @@ export function createHeroScene(tier: HeroTier, theme: ColorScheme): HeroScene {
     },
 
     setAspect(aspect: number): void {
-      backgroundMaterial.uniforms.uAspect!.value = aspect;
       if (aspect < 1) {
         galaxy.scale.setScalar(0.46);
         galaxy.position.set(0, 0.6, GALAXY.depth);
@@ -471,8 +438,6 @@ export function createHeroScene(tier: HeroTier, theme: ColorScheme): HeroScene {
       coreMaterial.dispose();
       skyGeometry.dispose();
       skyMaterial.dispose();
-      background.geometry.dispose();
-      backgroundMaterial.dispose();
       nova.dispose();
     },
   };

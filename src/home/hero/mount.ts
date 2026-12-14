@@ -1,8 +1,8 @@
 import { Color, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 import type { ColorScheme } from '../../engine/contract';
+import { readToken } from '../../design/readToken';
 import { observeContextLoss } from '../../engine/contextLoss';
 import { QualityGovernor, effectiveRatioFor } from '../../engine/quality';
-import { readToken } from '../../design/readToken';
 import { createHeroScene, type HeroScene } from './galaxyMesh';
 import { HERO_TIERS, heroTierIndexFor } from './tiers';
 
@@ -68,7 +68,6 @@ export async function mountHero(
     effectiveRatio: (tier) => effectiveRatioFor(tier, width, height, window.devicePixelRatio || 1),
   });
 
-  container.dataset.heroTier = governor.tier.id;
   let hero: HeroScene = createHeroScene(HERO_TIERS[heroTierIndexFor(governor.tier)]!, theme);
   hero.setEffects(governor.tier.effects);
   let tierIndex = heroTierIndexFor(governor.tier);
@@ -173,7 +172,6 @@ export async function mountHero(
     const previousTier = governor.tier;
     const tier = governor.sample(frameMs, now);
     if (tier !== previousTier) {
-      container.dataset.heroTier = tier.id;
       hero.setEffects(tier.effects);
       applySize();
       rebuildScene();
@@ -291,6 +289,7 @@ export async function mountHero(
       if (disposed) return;
       theme = next;
       hero.setTheme(next);
+      renderer.setClearColor(new Color(readToken('bg')), 1);
       renderer.setClearColor(new Color(readToken('bg')), 1);
       renderOnce();
     },

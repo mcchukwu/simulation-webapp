@@ -1,4 +1,10 @@
-import { AdditiveBlending, Color, type ShaderMaterial } from 'three';
+import {
+  AdditiveBlending,
+  Color,
+  MultiplyBlending,
+  NormalBlending,
+  type ShaderMaterial,
+} from 'three';
 import type { ColorScheme } from '../../engine/contract';
 import { readToken } from '../../design/readToken';
 import type { NovaHandle } from './nova';
@@ -14,14 +20,13 @@ export interface GalaxyPalette {
   glow: Color;
   warm: Color;
   text: Color;
-  /** The base colour of ordinary stars: white in the dark, deep teal on paper. */
   star: Color;
-  /** The tint of the core and disk glow: warm on paper, white in the dark. */
   glowTint: Color;
   danger: Color;
   bg: Color;
   shadow: Color;
   dust: Color;
+  paper: Color;
 }
 
 export interface ThemeTargets {
@@ -31,48 +36,61 @@ export interface ThemeTargets {
   core: ShaderMaterial;
   diskGlow: ShaderMaterial;
   haloGlow: ShaderMaterial;
-  background: ShaderMaterial;
   nova: NovaHandle;
 }
 
 /**
- * The galaxy follows the page theme: a luminous night sky under the dark
- * theme, and a deep ink-and-colour illustration on the light one. Blending
- * switches from additive to normal, because adding light to a pale sky does
- * nothing.
+ * Two complete universes. Dark is luminous gas over a night sky. Light is its
+ * inverse: an ink-and-copper galaxy on paper, with pale dust lanes instead of
+ * dark ones. Nothing here depends on a dark backdrop in the light theme.
  */
 export function applyGalaxyTheme(targets: ThemeTargets, theme: ColorScheme): void {
   const dark = theme === 'dark';
-  const palette = targets.palette;
-  palette.accent.set(readToken('hero-accent'));
-  palette.glow.set(readToken('hero-glow'));
-  palette.warm.set(readToken('hero-warm'));
-  palette.text.set(readToken('hero-text'));
-  palette.star.copy(palette.text);
-  palette.glowTint.copy(palette.text);
-  palette.danger.set(readToken('hero-danger'));
-  palette.bg.set(readToken('bg'));
-  palette.shadow.set(readToken('hero-bg')).lerp(palette.warm, 0.22);
-  palette.dust.copy(palette.shadow);
+  const p = targets.palette;
 
-  // The galaxy is luminous in both themes; only the page and the nebula pool change.
+  if (dark) {
+    p.accent.set(readToken('hero-accent'));
+    p.glow.set(readToken('hero-glow'));
+    p.warm.set(readToken('hero-warm'));
+    p.text.set(readToken('hero-text'));
+    p.star.copy(p.text);
+    p.glowTint.copy(p.text);
+    p.danger.set(readToken('hero-danger'));
+    p.shadow.set(readToken('hero-bg'));
+    p.dust.copy(p.shadow).lerp(p.warm, 0.22);
+    p.paper.copy(p.text);
+  } else {
+    p.accent.set(readToken('accent'));
+    p.glow.set(readToken('glow'));
+    p.warm.set(readToken('glow-warm'));
+    p.text.set(readToken('text'));
+    p.star.copy(p.accent);
+    p.glowTint.copy(p.text);
+    p.danger.set(readToken('danger'));
+    p.shadow.set(readToken('shadow'));
+    p.dust.set(readToken('shadow'));
+    p.paper.copy(new Color(1, 1, 1)).lerp(p.warm, 0.06);
+  }
+  p.bg.set(readToken('bg'));
+
   for (const layer of targets.layers) {
-    layer.material.blending = AdditiveBlending;
-    layer.material.uniforms.uAlpha!.value = layer.darkAlpha;
+    layer.material.blending = dark ? AdditiveBlending : NormalBlending;
+    layer.material.uniforms.uAlpha!.value = dark ? layer.darkAlpha : layer.lightAlpha;
   }
 
-  targets.dust.uniforms.uStrength!.value = 0.55;
-  targets.background.uniforms.uVignette!.value = dark ? 0.7 : 0.95;
-  targets.background.uniforms.uPool!.value = dark ? 0 : 1;
-  targets.background.uniforms
-    .uPoolColor!.value.set(readToken('hero-bg'))
-    .lerp(new Color(readToken('hero-accent')), 0.08);
-  targets.core.uniforms.uAlpha!.value = 0.6;
-  targets.core.blending = AdditiveBlending;
-  targets.diskGlow.uniforms.uAlpha!.value = 0.3;
-  targets.diskGlow.blending = AdditiveBlending;
-  targets.haloGlow.uniforms.uAlpha!.value = 0.09;
-  targets.haloGlow.blending = AdditiveBlending;
+  targets.dust.uniforms.uStrength!.value = dark ? 0.55 : 0.5;
+  targets.dust.uniforms.uInverse!.value = dark ? 0 : 1;
+  targets.dust.uniforms.uPaper!.value.copy(p.paper);
+  targets.dust.uniforms.uDust!.value.copy(p.dust);
+  targets.dust.premultipliedAlpha = dark;
+  targets.dust.blending = dark ? MultiplyBlending : NormalBlending;
+
+  targets.core.uniforms.uAlpha!.value = dark ? 0.6 : 0;
+  targets.core.blending = dark ? AdditiveBlending : NormalBlending;
+  targets.diskGlow.uniforms.uAlpha!.value = dark ? 0.3 : 0;
+  targets.diskGlow.blending = dark ? AdditiveBlending : NormalBlending;
+  targets.haloGlow.uniforms.uAlpha!.value = dark ? 0.09 : 0;
+  targets.haloGlow.blending = dark ? AdditiveBlending : NormalBlending;
 
   targets.nova.setTheme(theme);
 }

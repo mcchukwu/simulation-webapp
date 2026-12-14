@@ -134,7 +134,9 @@ varying vec2 vUv;
 
 uniform float uTime;
 uniform vec3 uDust;
+uniform vec3 uPaper;
 uniform float uStrength;
+uniform float uInverse;
 
 const float PI = 3.14159265;
 
@@ -155,8 +157,8 @@ void main() {
   float radial = smoothstep(0.55, 0.9, r) * smoothstep(2.05, 1.6, r);
   float density = clamp(lane * radial * grain, 0.0, 1.0);
 
-  vec3 color = mix(vec3(1.0), uDust, density * uStrength);
-  gl_FragColor = vec4(color, 1.0);
+  vec3 color = uInverse > 0.5 ? uPaper : uDust;
+  gl_FragColor = vec4(color, density * uStrength);
 }
 `;
 
@@ -186,47 +188,6 @@ void main() {
   float d = length(gl_PointCoord - 0.5);
   float soft = smoothstep(0.5, 0.1, d);
   gl_FragColor = vec4(uText, soft * uAlpha * vTwinkle);
-}
-`;
-
-export const BACKGROUND_VERTEX = /* glsl */ `
-varying vec2 vUv;
-
-void main() {
-  vUv = uv;
-  gl_Position = vec4(position.xy, 0.0, 1.0);
-}
-`;
-
-export const BACKGROUND_FRAGMENT = /* glsl */ `
-varying vec2 vUv;
-
-uniform vec3 uBg;
-uniform vec3 uAccent;
-uniform vec3 uGlow;
-uniform vec3 uGlowWarm;
-uniform vec3 uPoolColor;
-uniform float uPool;
-uniform float uAspect;
-uniform float uVignette;
-
-void main() {
-  vec2 p = vec2((vUv.x - 0.5) * uAspect, vUv.y - 0.5);
-  vec3 color = uBg;
-
-  // A soft nebula pool behind the galaxy, so a light page can hold a luminous sky.
-  float poolDist = length(vec2((vUv.x - 0.5) / 0.66, (vUv.y - 0.72) / 0.5));
-  float pool = smoothstep(1.05, 0.2, poolDist) * uPool;
-  color = mix(color, uPoolColor, pool);
-  vec2 g = p - vec2(-0.5, 0.24);
-  color += uGlow * max(0.0, 1.0 - dot(g, g) * 1.6) * 0.1;
-  vec2 w = p - vec2(0.62, -0.3);
-  color += uGlowWarm * max(0.0, 1.0 - dot(w, w) * 1.9) * 0.06;
-  vec2 a = p - vec2(0.06, 0.34);
-  color += uAccent * max(0.0, 1.0 - dot(a, a) * 4.0) * 0.08;
-  float vignette = smoothstep(1.25, 0.25, length(p));
-  color = mix(color * uVignette, color, vignette);
-  gl_FragColor = vec4(color, 1.0);
 }
 `;
 

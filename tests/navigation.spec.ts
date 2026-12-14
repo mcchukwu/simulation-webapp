@@ -1,14 +1,18 @@
 import { expect, test } from '@playwright/test';
 
-test('marks the current header item with a soft surface', async ({ page }) => {
+test('marks the current header item with an underline', async ({ page }) => {
   await page.goto('/explore');
   const nav = page.getByRole('navigation', { name: 'Primary' });
   const explore = nav.getByRole('link', { name: 'Explore' });
   await expect(explore).toHaveAttribute('aria-current', 'page');
 
   await page.addStyleTag({ content: '* { transition: none !important; }' });
+  const underline = await explore.evaluate(
+    (element) => getComputedStyle(element, '::after').opacity,
+  );
   const background = await explore.evaluate((element) => getComputedStyle(element).backgroundColor);
-  expect(background).not.toBe('rgba(0, 0, 0, 0)');
+  expect(underline).toBe('1');
+  expect(background).toBe('rgba(0, 0, 0, 0)');
 });
 
 test('shares the same navigation pieces in the style guide', async ({ page }) => {
@@ -18,8 +22,10 @@ test('shares the same navigation pieces in the style guide', async ({ page }) =>
   await expect(current).toHaveAttribute('aria-current', 'page');
 
   await page.addStyleTag({ content: '* { transition: none !important; }' });
-  const background = await current.evaluate((element) => getComputedStyle(element).backgroundColor);
-  expect(background).not.toBe('rgba(0, 0, 0, 0)');
+  const underline = await current.evaluate(
+    (element) => getComputedStyle(element, '::after').opacity,
+  );
+  expect(underline).toBe('1');
   await expect(section.getByRole('link', { name: 'Browse every simulation' })).toBeVisible();
 });
 
@@ -60,19 +66,20 @@ test('uses the top bar at the tablet breakpoint', async ({ page }) => {
   ).toBeVisible();
 });
 
-test('slides the active indicator to the current item', async ({ page }) => {
+test('marks the current floating-bar item with the accent', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/explore');
   const bar = page.locator('[data-slot="bottom-nav"]');
   const explore = bar.getByRole('link', { name: 'Explore', exact: true });
+  const home = bar.getByRole('link', { name: 'Home', exact: true });
   await expect(explore).toHaveAttribute('aria-current', 'page');
 
   await page.addStyleTag({ content: '* { transition: none !important; }' });
-  const transform = await bar
-    .locator('[data-slot="bottom-nav-indicator"]')
-    .evaluate((element) => getComputedStyle(element).transform);
-  expect(transform).not.toBe('none');
-  expect(transform).not.toBe('matrix(1, 0, 0, 1, 0, 0)');
+  const [activeColour, idleColour] = await Promise.all([
+    explore.evaluate((element) => getComputedStyle(element).color),
+    home.evaluate((element) => getComputedStyle(element).color),
+  ]);
+  expect(activeColour).not.toBe(idleColour);
 });
 
 test('keeps the footer clear of the floating bar', async ({ page }) => {

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { Link } from 'react-router';
-import { ArrowRight, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { usePrefersReducedMotion } from '../../ui/usePrefersReducedMotion';
 import { useTheme } from '../../theme/useTheme';
@@ -189,15 +188,7 @@ export function HomeHero() {
       <div ref={hostRef} aria-hidden className="absolute inset-0" />
       <div
         aria-hidden
-        className="hero-top pointer-events-none absolute inset-x-0 top-0 h-[calc(var(--header-height)+3rem)]"
-      />
-      <div
-        aria-hidden
         className="hero-scrim pointer-events-none absolute inset-x-0 bottom-0 h-[70%]"
-      />
-      <div
-        aria-hidden
-        className="hero-fade pointer-events-none absolute inset-x-0 bottom-0 h-24 md:h-32"
       />
 
       <div className="page-gutter relative z-10 mx-auto flex min-h-[clamp(560px,92dvh,900px)] w-full max-w-[var(--content-width)] flex-col justify-end pt-[calc(var(--header-height)+4rem)] pb-[calc(9rem+env(safe-area-inset-bottom))] md:pb-24">
@@ -207,25 +198,36 @@ export function HomeHero() {
           </p>
           <h1
             id="home-title"
-            className="mt-4 text-balance font-display text-[clamp(2.8rem,7vw,5.2rem)] font-semibold leading-[0.98] tracking-tight text-foreground"
+            className="mt-4 text-balance font-display text-[clamp(2.8rem,7vw,5.2rem)] font-semibold leading-[0.98] tracking-tight text-foreground [&>span]:text-foreground"
           >
-            Poke the universe.
+            Poke the{' '}
+            <span className="relative inline-block">
+              universe.
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 300 84"
+                preserveAspectRatio="none"
+                className="headline-loop pointer-events-none absolute -inset-x-6 -inset-y-2 -z-10 h-[calc(100%+1rem)] w-[calc(100%+3rem)] overflow-visible"
+              >
+                <path
+                  d="M 18 54 C 30 18, 120 6, 214 14 C 292 21, 306 48, 236 64 C 170 79, 62 76, 30 60 C 8 49, 26 32, 74 25"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </span>
           </h1>
           <p className="mx-auto mt-5 max-w-[46ch] text-base text-muted-foreground sm:text-lg">
             An open-source lab of simulations for the systems behind everyday life.
           </p>
           <p className="mt-7 flex flex-wrap justify-center gap-3">
             <Button asChild>
-              <Link to="/explore">
-                Enter the lab
-                <ArrowRight className="size-4" aria-hidden />
-              </Link>
+              <Link to="/explore">Enter the lab</Link>
             </Button>
             <Button asChild variant="outline">
-              <Link to="/sim/lorenz">
-                See chaos unfold
-                <Sparkles className="size-4" aria-hidden />
-              </Link>
+              <Link to="/sim/lorenz">See chaos unfold</Link>
             </Button>
           </p>
         </div>

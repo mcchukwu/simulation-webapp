@@ -1,9 +1,10 @@
 import {
-  AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
   Color,
+  AdditiveBlending,
   Mesh,
+  NormalBlending,
   PlaneGeometry,
   Points,
   ShaderMaterial,
@@ -143,11 +144,17 @@ export function createNova(theme: ColorScheme): NovaHandle {
   let active = false;
   let progress = 0;
 
-  function setTheme(_theme: ColorScheme): void {
-    ringMaterial.blending = AdditiveBlending;
-    burstMaterial.blending = AdditiveBlending;
-    flashMaterial.blending = AdditiveBlending;
-    auraMaterial.blending = AdditiveBlending;
+  function setTheme(next: ColorScheme): void {
+    const dark = next === 'dark';
+    const token = (name: string) => readToken(dark ? `hero-${name}` : name);
+    accent.set(token('accent'));
+    warm.set(token('glow-warm'));
+    text.set(token('text'));
+    const blending = dark ? AdditiveBlending : NormalBlending;
+    ringMaterial.blending = blending;
+    burstMaterial.blending = blending;
+    flashMaterial.blending = blending;
+    auraMaterial.blending = blending;
   }
 
   setTheme(theme);

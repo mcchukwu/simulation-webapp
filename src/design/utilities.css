@@ -53,32 +53,24 @@
 /* The home hero's first paint: a token galaxy behind the live canvas. */
 @utility hero-poster {
   background:
-    linear-gradient(to bottom, var(--bg) 4%, transparent 26%),
     radial-gradient(
-      ellipse 64% 52% at 50% 30%,
-      color-mix(in oklch, var(--hero-bg) 96%, transparent) 0%,
-      color-mix(in oklch, var(--hero-bg) 72%, transparent) 55%,
-      transparent 100%
+      circle at 50% 34%,
+      color-mix(in oklch, var(--glow-warm) 26%, transparent) 0%,
+      transparent 14%
     ),
     radial-gradient(
-      circle at 50% 28%,
-      color-mix(in oklch, var(--hero-warm) 34%, transparent) 0%,
-      color-mix(in oklch, var(--hero-warm) 12%, transparent) 8%,
-      transparent 16%
-    ),
-    radial-gradient(
-      ellipse 54% 24% at 50% 36%,
-      color-mix(in oklch, var(--hero-accent) 20%, transparent),
+      ellipse 56% 28% at 50% 40%,
+      color-mix(in oklch, var(--accent) 16%, transparent),
       transparent 72%
     ),
     radial-gradient(
-      ellipse 40% 24% at 28% 44%,
-      color-mix(in oklch, var(--hero-glow) 18%, transparent),
+      ellipse 42% 26% at 30% 46%,
+      color-mix(in oklch, var(--glow) 14%, transparent),
       transparent 72%
     ),
     radial-gradient(
-      ellipse 40% 24% at 72% 44%,
-      color-mix(in oklch, var(--hero-glow) 18%, transparent),
+      ellipse 42% 26% at 70% 46%,
+      color-mix(in oklch, var(--glow) 14%, transparent),
       transparent 72%
     ),
     var(--bg);

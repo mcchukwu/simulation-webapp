@@ -25,8 +25,8 @@ export const GALAXY = {
   hazeOffset: 0.02,
   hazeWidth: 0.26,
   tilt: 0.86,
-  yaw: 0.38,
-  positionAngle: -0.55,
+  yaw: 0,
+  positionAngle: 0,
   centreY: 0.46,
   depth: -0.35,
 } as const;
