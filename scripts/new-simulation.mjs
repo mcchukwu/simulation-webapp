@@ -52,7 +52,7 @@ export function metadataFor({ category, slug, title }) {
       category,
       difficulty: 'beginner',
       about: 'Replace this with what the visitor is looking at and why it matters.',
-      howToPlay: 'Drag to orbit. The controls change the scene while it runs.',
+      howToPlay: 'Drag to orbit. Click, then scroll to zoom. The speed control changes the pace.',
       assumptions: ['Replace this with what the simulation leaves out or only illustrates.'],
     },
     controls: [
@@ -140,7 +140,8 @@ export function energy(state: ModelState, frequency: number): number {
 }
 `;
 
-const INDEX = `import { IcosahedronGeometry, Mesh, MeshBasicMaterial } from 'three';
+const INDEX = `import { Color, IcosahedronGeometry, Mesh, MeshBasicMaterial } from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { readToken } from '../../../design/readToken';
 import type {
   ParamValue,
@@ -152,11 +153,15 @@ import { definition } from './meta';
 import { createModel, step } from './model';
 
 function create(ctx: SimContext): SimInstance {
+  ctx.renderer.setClearColor(new Color(readToken('bg')), 1);
   const geometry = new IcosahedronGeometry(1, 1);
   const material = new MeshBasicMaterial({ color: readToken('accent'), wireframe: true });
   const mesh = new Mesh(geometry, material);
   ctx.scene.add(mesh);
   ctx.camera.position.set(0, 0, 4);
+  const controls = new OrbitControls(ctx.camera, ctx.renderer.domElement);
+  controls.enableDamping = true;
+  controls.update();
 
   const speedControl = definition.controls.find((control) => control.id === 'speed');
   let speed = speedControl?.kind === 'range' ? speedControl.default : 1;
@@ -168,6 +173,7 @@ function create(ctx: SimContext): SimInstance {
       mesh.scale.setScalar(1 + 0.2 * state.x);
       mesh.rotation.y += dt * 0.6;
       mesh.rotation.x += dt * 0.2;
+      controls.update();
     },
     setParam(id: string, value: ParamValue) {
       if (id === 'speed' && typeof value === 'number') {
@@ -177,7 +183,12 @@ function create(ctx: SimContext): SimInstance {
     reset() {
       state = createModel();
     },
+    setTheme() {
+      ctx.renderer.setClearColor(new Color(readToken('bg')), 1);
+      material.color.set(readToken('accent'));
+    },
     dispose() {
+      controls.dispose();
       ctx.scene.remove(mesh);
       geometry.dispose();
       material.dispose();

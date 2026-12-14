@@ -30,7 +30,8 @@ pnpm dev          # prints the local URL, usually http://localhost:5173
 pnpm check        # format, lint, typecheck, tests, build and budgets; run this before every pull request
 ```
 
-You need Node 22.12 or newer and pnpm.
+You need Node 22.12 or newer and pnpm. New files are not formatted automatically; run
+`pnpm format` before `pnpm check` (or whenever `check` stops at formatting).
 
 Browser tests are a separate command, because they need a browser:
 

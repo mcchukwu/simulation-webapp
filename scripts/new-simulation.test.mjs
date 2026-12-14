@@ -125,6 +125,23 @@ describe('filesFor', () => {
     expect(index).not.toMatch(/#[0-9a-f]{3,8}\b/i);
   });
 
+  it('wires orbit drag, the theme clear colour and theme updates the way the guide promises', () => {
+    const files = filesFor({ category: 'chaos', slug: 'double-pendulum', title: 'Pendulum' });
+
+    expect(files['meta.ts']).toContain('Drag to orbit.');
+    expect(files['meta.ts']).toContain('Click, then scroll to zoom.');
+    expect(files['index.ts']).toContain(
+      "import { OrbitControls } from 'three/addons/controls/OrbitControls.js';",
+    );
+    expect(files['index.ts']).toContain(
+      "ctx.renderer.setClearColor(new Color(readToken('bg')), 1);",
+    );
+    expect(files['index.ts']).toContain('controls.update();');
+    expect(files['index.ts']).toContain('controls.dispose();');
+    expect(files['index.ts']).toContain('setTheme() {');
+    expect(files['index.ts']).toContain("material.color.set(readToken('accent'));");
+  });
+
   it('steps the model in place so update allocates nothing', () => {
     const files = filesFor({ category: 'chaos', slug: 'double-pendulum', title: 'Pendulum' });
 

@@ -19,19 +19,19 @@ Eight categories, one or two simulations each:
 - **Crowds and traffic**: phantom traffic jam, evacuation
 - **Math and probability**: Galton board, 3D random walks
 
-The first three are being built now: the Lorenz attractor, 3D flocking and the ripple tank.
-Each one is a small, self-contained folder, so adding another is easy.
+The first three are live: the Lorenz attractor, 3D flocking and the ripple tank. More are on
+the way. Each one is a small, self-contained folder, so adding another is easy.
 
 ## Run it locally
 
 ```bash
 pnpm install
 pnpm dev      # http://localhost:5173
-pnpm check    # format, lint, typecheck, unit tests, build and bundle budgets
+pnpm format   # write Prettier formatting
+pnpm check    # format check, lint, typecheck, unit tests, build and bundle budgets
 ```
 
-`pnpm check` runs the whole gate: formatting, lint, typecheck, unit tests, build and bundle
-budgets.
+`pnpm check` is the full gate; run it before opening a pull request.
 
 Browser tests use Playwright and are a separate command:
 
