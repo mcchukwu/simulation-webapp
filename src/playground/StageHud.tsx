@@ -139,7 +139,10 @@ export function StageHud({
             ) : null}
 
             {!isDesktop ? (
-              <div ref={bottomRef} className="absolute inset-x-4 bottom-3 sm:inset-x-6">
+              <div
+                ref={bottomRef}
+                className="absolute inset-x-4 bottom-3 sm:inset-x-6 sm:flex sm:justify-center"
+              >
                 <MobileControls
                   title={meta.title}
                   controls={entry.controls}

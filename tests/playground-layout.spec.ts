@@ -154,6 +154,10 @@ for (const viewport of [
 
       expect(tray.x).toBeGreaterThanOrEqual(gutter);
       expect(tray.x + tray.width).toBeLessThanOrEqual(viewport.width - gutter);
+      if (viewport.width >= 640) {
+        expect(tray.width).toBeLessThan(viewport.width - gutter * 2);
+        expect(Math.abs(tray.x + tray.width / 2 - viewport.width / 2)).toBeLessThanOrEqual(1);
+      }
       expect(tray.y + tray.height).toBeLessThanOrEqual(viewport.height - 12);
       expect(transport.y).toBeGreaterThanOrEqual(tray.y);
       expect(transport.y + transport.height).toBeLessThanOrEqual(tray.y + tray.height);

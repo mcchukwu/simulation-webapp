@@ -56,7 +56,7 @@ export function MobileControls({
       <TooltipProvider>
         <div
           data-slot="mobile-controls"
-          className="glass pointer-events-auto flex items-center gap-1 p-1.5"
+          className="glass pointer-events-auto flex max-w-full items-center gap-1 p-1.5"
         >
           <TransportControls
             compact
