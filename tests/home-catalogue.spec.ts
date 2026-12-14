@@ -26,10 +26,25 @@ test.describe('home catalogue', () => {
     const chaos = cards.filter({ hasText: 'Chaos' });
     await expect(chaos).toHaveAttribute('href', '/category/chaos');
     await expect(chaos.getByText('Tiny causes, enormous effects.')).toBeVisible();
-    await expect(chaos.getByText('1 simulation')).toBeVisible();
 
-    const empty = cards.filter({ hasText: 'Waves and light' });
-    await expect(empty.getByText('0 simulations')).toBeVisible();
+    const simulationCards = section.locator('[data-slot="simulation-card"]');
+    const badgeCategories = await simulationCards.evaluateAll((elements) =>
+      elements.map(
+        (element) => element.querySelector('[data-slot="badge"]')?.textContent?.trim() ?? '',
+      ),
+    );
+    const tally = new Map<string, number>();
+    for (const category of badgeCategories) {
+      tally.set(category, (tally.get(category) ?? 0) + 1);
+    }
+
+    const titles = await cards.locator('[data-slot="card-title"]').allTextContents();
+    expect(titles.length).toBe(await cards.count());
+    for (let index = 0; index < titles.length; index += 1) {
+      const count = tally.get(titles[index]!.trim()) ?? 0;
+      const label = count === 1 ? '1 simulation' : `${count} simulations`;
+      await expect(cards.nth(index).getByText(label, { exact: true })).toBeVisible();
+    }
   });
 
   test('invites contributors with a link to the guide', async ({ page }) => {
