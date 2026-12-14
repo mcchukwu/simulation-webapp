@@ -348,6 +348,7 @@ export async function mount(
         left: insets.left,
       };
       applyViewOffset();
+      instance?.setInsets?.(viewInsets);
       invalidate();
     },
 
@@ -389,6 +390,7 @@ export async function mount(
     throw error;
   }
 
+  instance.setInsets?.(viewInsets);
   instance.resize?.(width, height);
   options.onTierChange?.(governor.tier);
   notifyPlayback();

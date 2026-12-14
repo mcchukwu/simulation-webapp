@@ -27,6 +27,9 @@ const definition: SimulationDefinition = {
       resize(width, height) {
         resizes.push({ width, height, cameraAspect: ctx.camera.aspect });
       },
+      setInsets(insets) {
+        receivedInsets = { ...insets };
+      },
       energy() {
         return energyValue;
       },
@@ -42,6 +45,7 @@ let resizes: ResizeCall[] = [];
 let playback: boolean[] = [];
 let tiers: string[] = [];
 let intensities: number[] = [];
+let receivedInsets: ProbeInsets | null = null;
 let energyValue = 0.5;
 
 function viewSnapshot(): ViewSnapshot | null {
@@ -80,6 +84,7 @@ function snapshot(): ProbeSnapshot {
     playback: [...playback],
     tiers: [...tiers],
     intensities: [...intensities],
+    insets: receivedInsets ? { ...receivedInsets } : null,
     resizes: resizes.map((call) => ({ ...call })),
   };
 }
@@ -104,6 +109,7 @@ probeWindow.__probeHost = async ({ width, height, padding }) => {
   playback = [];
   tiers = [];
   intensities = [];
+  receivedInsets = null;
   energyValue = 0.5;
 
   currentHandle = await mount(stage, definition, {

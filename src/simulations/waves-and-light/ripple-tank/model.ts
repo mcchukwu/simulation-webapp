@@ -1,3 +1,5 @@
+import { clamp } from '../../../lib/math';
+
 /** World size of the square tank, in scene units. */
 export const TANK_SIZE = 12;
 
@@ -30,16 +32,9 @@ export interface TankOptions {
   damping?: number;
 }
 
-function clampIndex(value: number, n: number): number {
-  return Math.min(Math.max(value, 0), n - 1);
-}
-
-/** The cell nearest a world point, clamped to the tank. */
-export function cellIndex(tank: Tank, x: number, z: number): number {
-  const half = tank.size / 2;
-  const i = clampIndex(Math.round((x + half) / tank.dx - 0.5), tank.n);
-  const j = clampIndex(Math.round((z + half) / tank.dx - 0.5), tank.n);
-  return j * tank.n + i;
+/** World coordinate of the centre of one cell along either axis. */
+export function cellCentre(tank: Tank, index: number): number {
+  return -tank.size / 2 + (index + 0.5) * tank.dx;
 }
 
 export function createTank(options: TankOptions): Tank {
@@ -72,7 +67,7 @@ export function courant(speed: number, dt: number, dx: number): number {
   if (!Number.isFinite(speed) || !Number.isFinite(dt) || !Number.isFinite(dx) || dx <= 0) {
     return 0;
   }
-  return Math.min(Math.max((speed * dt) / dx, 0), CFL_LIMIT);
+  return clamp((speed * dt) / dx, 0, CFL_LIMIT);
 }
 
 /**
@@ -131,17 +126,33 @@ export function stepTank(tank: Tank, dt: number, speed: number): void {
   tank.next = previous;
 }
 
-export function sampleAt(tank: Tank, x: number, z: number): number {
-  return tank.current[cellIndex(tank, x, z)]!;
+function resampleField(from: Tank, to: Tank, source: Float32Array, target: Float32Array): void {
+  const last = from.n - 1;
+  for (let j = 0; j < to.n; j += 1) {
+    const z = cellCentre(to, j);
+    const sourceZ = clamp((z + from.size / 2) / from.dx - 0.5, 0, last);
+    const j0 = Math.floor(sourceZ);
+    const j1 = Math.min(j0 + 1, last);
+    const tz = sourceZ - j0;
+    for (let i = 0; i < to.n; i += 1) {
+      const x = cellCentre(to, i);
+      const sourceX = clamp((x + from.size / 2) / from.dx - 0.5, 0, last);
+      const i0 = Math.floor(sourceX);
+      const i1 = Math.min(i0 + 1, last);
+      const tx = sourceX - i0;
+      const low = source[j0 * from.n + i0]! * (1 - tx) + source[j0 * from.n + i1]! * tx;
+      const high = source[j1 * from.n + i0]! * (1 - tx) + source[j1 * from.n + i1]! * tx;
+      const k = j * to.n + i;
+      target[k] = to.barrier[k] === 1 ? 0 : low * (1 - tz) + high * tz;
+    }
+  }
 }
 
-export function peakHeight(tank: Tank): number {
-  let peak = 0;
-  for (let k = 0; k < tank.current.length; k += 1) {
-    const height = Math.abs(tank.current[k]!);
-    if (height > peak) peak = height;
-  }
-  return peak;
+/** Bilinearly moves the current and previous fields onto another grid; walls stay zero. */
+export function resampleTank(from: Tank, to: Tank): void {
+  resampleField(from, to, from.current, to.current);
+  resampleField(from, to, from.previous, to.previous);
+  to.next.fill(0);
 }
 
 /** Mean height squared, the field's energy density. */

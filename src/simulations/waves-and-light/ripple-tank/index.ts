@@ -8,11 +8,20 @@ import type {
   SimInstance,
   SimulationDefinition,
 } from '../../../engine/contract';
+import type { ViewInsets } from '../../../engine/viewInsets';
 import { DOUBLE_SLIT, OPEN_WATER, markBarrier, type BarrierSpec } from './barrier';
 import { createFixtures } from './fixtures';
 import { gridSizeFor } from './grid';
 import { definition } from './meta';
-import { TANK_SIZE, clearTank, createTank, meanSquare, stepTank, type Tank } from './model';
+import {
+  TANK_SIZE,
+  clearTank,
+  createTank,
+  meanSquare,
+  resampleTank,
+  stepTank,
+  type Tank,
+} from './model';
 import { defaultParams } from './params';
 import { createSource, driveSource, dropAt, type RippleSource } from './source';
 import { createWaterSurface } from './surface';
@@ -24,20 +33,34 @@ import {
   SOURCE_Z,
   WARM_UP_STEPS,
 } from './tuning';
-import { FRAMING_FOV, createView, pointerToTank } from './view';
+import { FRAMING_FOV, createView, isClick, pointerToTank, projectedTankBox } from './view';
 
 const FIXED_STEP = 1 / 60;
-const QUALITY_WARM_UP = 60;
+const EMPTY_INSETS: ViewInsets = { top: 0, right: 0, bottom: 0, left: 0 };
+
+interface RippleDevSnapshot {
+  drops: number;
+  energy: number;
+  grid: number;
+  box: ReturnType<typeof projectedTankBox>;
+}
+
+interface RippleDevWindow extends Window {
+  __rippleTank?: { snapshot(): RippleDevSnapshot };
+}
 
 function create(ctx: SimContext): SimInstance {
   ctx.camera.fov = FRAMING_FOV;
   ctx.camera.updateProjectionMatrix();
 
   const params = defaultParams();
-
   const surface = createWaterSurface(ctx.scene, gridSizeFor(ctx.quality), TANK_SIZE);
   const fixtures = createFixtures(ctx.scene, TANK_SIZE);
   const view = createView(ctx.camera, ctx.renderer.domElement, TANK_SIZE);
+
+  let width = ctx.width;
+  let height = ctx.height;
+  let insets: ViewInsets = EMPTY_INSETS;
 
   function frequency(): number {
     return params.speed / params.wavelength;
@@ -60,6 +83,10 @@ function create(ctx: SimContext): SimInstance {
   let tank = createField(gridSizeFor(ctx.quality));
   let source = createFieldSource(tank);
   let elapsed = 0;
+  let drops = 0;
+  let pressing = false;
+  let pressX = 0;
+  let pressY = 0;
 
   const dropPoint = new Vector3();
   const clear = new Color();
@@ -84,11 +111,48 @@ function create(ctx: SimContext): SimInstance {
     fixtures.showBarrier(params.barrier !== 'double');
   }
 
-  view.frame(ctx.width / ctx.height);
+  function handlePointer(event: PointerInfo): void {
+    if (event.type === 'down') {
+      pressing = true;
+      pressX = event.x;
+      pressY = event.y;
+      return;
+    }
+    if (event.type === 'move') {
+      if (pressing && !isClick(pressX, pressY, event.x, event.y)) pressing = false;
+      return;
+    }
+    if (event.type === 'up') {
+      if (!pressing) return;
+      pressing = false;
+      if (!isClick(pressX, pressY, event.x, event.y)) return;
+      if (!pointerToTank(event, ctx.camera, TANK_SIZE, dropPoint)) return;
+      dropAt(tank, dropPoint.x, dropPoint.z, DROP_AMPLITUDE, DROP_RADIUS);
+      drops += 1;
+      return;
+    }
+    pressing = false;
+  }
+
+  view.frame(width, height, insets);
   applyTheme(ctx.theme);
   showBarrier();
   advance(WARM_UP_STEPS);
   fixtures.bobSource(elapsed, frequency(), params.source);
+
+  const devWindow = import.meta.env.DEV ? (window as RippleDevWindow) : null;
+  const devHandle =
+    devWindow !== null
+      ? {
+          snapshot: (): RippleDevSnapshot => ({
+            drops,
+            energy: Math.sqrt(meanSquare(tank)),
+            grid: tank.n,
+            box: projectedTankBox(ctx.camera, width, height, TANK_SIZE),
+          }),
+        }
+      : null;
+  if (devWindow && devHandle) devWindow.__rippleTank = devHandle;
 
   return {
     update(dt: number) {
@@ -100,8 +164,16 @@ function create(ctx: SimContext): SimInstance {
       fixtures.bobSource(elapsed, frequency(), params.source);
       view.orbit.update(dt);
     },
-    resize(width: number, height: number) {
-      if (width > 0 && height > 0) view.frame(width / height);
+    resize(nextWidth: number, nextHeight: number) {
+      if (nextWidth > 0 && nextHeight > 0) {
+        width = nextWidth;
+        height = nextHeight;
+        view.frame(width, height, insets);
+      }
+    },
+    setInsets(next: ViewInsets) {
+      insets = next;
+      view.frame(width, height, insets);
     },
     setParam(id: string, value: ParamValue) {
       if (id === 'source' && typeof value === 'boolean') {
@@ -131,28 +203,30 @@ function create(ctx: SimContext): SimInstance {
       elapsed = 0;
       advance(WARM_UP_STEPS);
       fixtures.bobSource(elapsed, frequency(), params.source);
-      view.orbit.autoRotate = !view.hasMoved();
     },
     setQuality(tier) {
       const n = gridSizeFor(tier);
       if (n === tank.n) return;
-      tank = createField(n);
+      const next = createField(n);
+      resampleTank(tank, next);
+      tank = next;
       source = createFieldSource(tank);
       surface.setGrid(n);
-      advance(QUALITY_WARM_UP);
+      surface.upload(tank.current);
     },
     setTheme(theme) {
       applyTheme(theme);
     },
     pointer(event: PointerInfo) {
-      if (event.type !== 'down') return;
-      if (!pointerToTank(event, ctx.camera, TANK_SIZE, dropPoint)) return;
-      dropAt(tank, dropPoint.x, dropPoint.z, DROP_AMPLITUDE, DROP_RADIUS);
+      handlePointer(event);
     },
     energy() {
       return Math.min(1, Math.sqrt(meanSquare(tank)) * 5);
     },
     dispose() {
+      if (devWindow && devHandle && devWindow.__rippleTank === devHandle) {
+        delete devWindow.__rippleTank;
+      }
       view.dispose();
       fixtures.dispose();
       surface.dispose();

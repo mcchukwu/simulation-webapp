@@ -1,5 +1,6 @@
 import type { PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 import type { QualityTier } from './quality';
+import type { ViewInsets } from './viewInsets';
 
 export type ParamValue = number | string | boolean;
 
@@ -89,6 +90,8 @@ export interface SimInstance {
   setQuality?(tier: QualityTier): void;
   /** Called when the page theme changes, so materials can follow it. */
   setTheme?(theme: ColorScheme): void;
+  /** HUD insets in CSS pixels, called after mount and whenever they change. */
+  setInsets?(insets: ViewInsets): void;
   /** 0 to 1, drives ambient sound intensity. */
   energy?(): number;
   dispose(): void;

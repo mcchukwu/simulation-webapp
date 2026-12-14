@@ -1,36 +1,31 @@
-import type { Tank } from './model';
+import { clamp } from '../../../lib/math';
+import { cellCentre, type Tank } from './model';
 
 const SOURCE_SIGMA = 0.2;
 /** Volume injected per step at the source centre, before the Gaussian falloff. */
 const SOURCE_GAIN = 0.04;
 
 export interface RippleSource {
-  x: number;
-  z: number;
   amplitude: number;
   frequency: number;
   cells: Int32Array;
   weights: Float32Array;
 }
 
-function clampIndex(value: number, n: number): number {
-  return Math.min(Math.max(value, 0), n - 1);
-}
-
 /** Adds a Gaussian depression to the current height, as a drop would. */
 export function dropAt(tank: Tank, x: number, z: number, amplitude = 0.5, radius = 0.22): void {
   const half = tank.size / 2;
   const reach = radius * 3;
-  const iMin = clampIndex(Math.floor((x - reach + half) / tank.dx - 0.5), tank.n);
-  const iMax = clampIndex(Math.ceil((x + reach + half) / tank.dx - 0.5), tank.n);
-  const jMin = clampIndex(Math.floor((z - reach + half) / tank.dx - 0.5), tank.n);
-  const jMax = clampIndex(Math.ceil((z + reach + half) / tank.dx - 0.5), tank.n);
+  const iMin = clamp(Math.floor((x - reach + half) / tank.dx - 0.5), 0, tank.n - 1);
+  const iMax = clamp(Math.ceil((x + reach + half) / tank.dx - 0.5), 0, tank.n - 1);
+  const jMin = clamp(Math.floor((z - reach + half) / tank.dx - 0.5), 0, tank.n - 1);
+  const jMax = clamp(Math.ceil((z + reach + half) / tank.dx - 0.5), 0, tank.n - 1);
   const sigma2 = radius * radius;
 
   for (let j = jMin; j <= jMax; j += 1) {
-    const dz = -half + (j + 0.5) * tank.dx - z;
+    const dz = cellCentre(tank, j) - z;
     for (let i = iMin; i <= iMax; i += 1) {
-      const dx = -half + (i + 0.5) * tank.dx - x;
+      const dx = cellCentre(tank, i) - x;
       const k = j * tank.n + i;
       if (tank.barrier[k] === 1) continue;
       tank.current[k]! += amplitude * Math.exp(-(dx * dx + dz * dz) / (2 * sigma2));
@@ -46,16 +41,15 @@ export function createSource(
   amplitude: number,
   frequency: number,
 ): RippleSource {
-  const half = tank.size / 2;
   const reach = SOURCE_SIGMA * 3;
   const cells: number[] = [];
   const weights: number[] = [];
   const sigma2 = SOURCE_SIGMA * SOURCE_SIGMA;
 
   for (let j = 0; j < tank.n; j += 1) {
-    const dz = -half + (j + 0.5) * tank.dx - z;
+    const dz = cellCentre(tank, j) - z;
     for (let i = 0; i < tank.n; i += 1) {
-      const dx = -half + (i + 0.5) * tank.dx - x;
+      const dx = cellCentre(tank, i) - x;
       const squared = dx * dx + dz * dz;
       if (squared > reach * reach) continue;
       const k = j * tank.n + i;
@@ -66,8 +60,6 @@ export function createSource(
   }
 
   return {
-    x,
-    z,
     amplitude,
     frequency,
     cells: Int32Array.from(cells),

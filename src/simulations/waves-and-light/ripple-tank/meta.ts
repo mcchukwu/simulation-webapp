@@ -15,7 +15,7 @@ export const definition = {
     assumptions: [
       'The surface is a heightfield on a square grid, so the physics is the 2D wave equation rather than the full motion of a fluid.',
       'Walls are one cell thick and perfectly reflecting; the rim absorbs, so open water behaves as if the tank were larger.',
-      'Real water waves are dispersive: long waves travel faster. Here every wavelength runs at the same configured speed.',
+      'Real water waves are dispersive: long waves travel faster. This model runs every wavelength at nearly the same speed; the coarsest grid slows its shortest waves by about 3%.',
     ],
   },
   controls: [
@@ -32,7 +32,7 @@ export const definition = {
       kind: 'range',
       id: 'wavelength',
       label: 'Wavelength',
-      min: 0.8,
+      min: 1.3,
       max: 2,
       step: 0.1,
       default: 1.4,
@@ -75,7 +75,7 @@ export const definition = {
       label: 'Double slit',
       params: {
         speed: 1.5,
-        wavelength: 1.1,
+        wavelength: 1.3,
         damping: 0.08,
         source: true,
         barrier: 'double',

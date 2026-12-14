@@ -61,6 +61,7 @@ test('updates the camera aspect and tells the simulation after a resize', async 
 test('applies measured insets to the camera', async ({ page }) => {
   const initial = await mountProbe(page, '0');
   expect(initial.view).toBeNull();
+  expect(initial.insets).toEqual({ top: 0, right: 0, bottom: 0, left: 0 });
 
   await page.evaluate(() => {
     (window as unknown as ProbeWindow).__probeSetInsets({
@@ -80,6 +81,7 @@ test('applies measured insets to the camera', async ({ page }) => {
     fullWidth: 400,
     fullHeight: 300,
   });
+  expect(snapshot.insets).toEqual({ top: 20, right: 100, bottom: 40, left: 0 });
 });
 
 test('re-applies the measured insets after a resize', async ({ page }) => {

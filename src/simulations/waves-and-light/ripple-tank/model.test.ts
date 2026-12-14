@@ -1,14 +1,63 @@
 import { describe, expect, it } from 'vitest';
+import { QUALITY_TIERS } from '../../../engine/quality';
+import { clamp } from '../../../lib/math';
+import { gridSizeFor } from './grid';
+import { definition } from './meta';
 import {
   CFL_LIMIT,
   TANK_SIZE,
   courant,
   createTank,
-  peakHeight,
+  meanSquare,
+  resampleTank,
   stepTank,
   type Tank,
 } from './model';
 import { dropAt } from './source';
+
+function rangeControl(id: string) {
+  const control = definition.controls.find((candidate) => candidate.id === id);
+  if (control?.kind !== 'range') throw new Error(`range control ${id} is missing`);
+  return control;
+}
+
+const speedControl = rangeControl('speed');
+const wavelengthControl = rangeControl('wavelength');
+const coarsestTier = QUALITY_TIERS[QUALITY_TIERS.length - 1]!;
+const coarsestGrid = gridSizeFor(coarsestTier);
+
+function cellIndex(tank: Tank, x: number, z: number): number {
+  const half = tank.size / 2;
+  const i = clamp(Math.round((x + half) / tank.dx - 0.5), 0, tank.n - 1);
+  const j = clamp(Math.round((z + half) / tank.dx - 0.5), 0, tank.n - 1);
+  return j * tank.n + i;
+}
+
+function sampleAt(tank: Tank, x: number, z: number): number {
+  return tank.current[cellIndex(tank, x, z)]!;
+}
+
+function peakHeight(tank: Tank): number {
+  let peak = 0;
+  for (const height of tank.current) peak = Math.max(peak, Math.abs(height));
+  return peak;
+}
+
+/** Radius of the largest absolute height on the +x side of the centre row. */
+function ringRadius(tank: Tank): number {
+  const row = Math.floor(tank.n / 2);
+  const half = tank.size / 2;
+  let best = Math.floor(tank.n / 2) + 2;
+  let bestHeight = 0;
+  for (let i = best; i < tank.n - 2; i += 1) {
+    const height = Math.abs(tank.current[row * tank.n + i]!);
+    if (height > bestHeight) {
+      bestHeight = height;
+      best = i;
+    }
+  }
+  return -half + (best + 0.5) * tank.dx;
+}
 
 /** The crest nearest a world x, by parabolic interpolation over the centre row. */
 function crestNear(tank: Tank, expectedX: number, wavelength: number): number {
@@ -71,12 +120,16 @@ function fillPulse(
 }
 
 describe('heightfield water', () => {
-  it.each([1.2, 2])(
-    'moves a plane wave at the configured speed of %s units per second',
-    (speed) => {
+  it.each([
+    { n: 161, speed: 1.2, wavelength: 2 },
+    { n: 161, speed: 2, wavelength: 2 },
+    { n: coarsestGrid, speed: speedControl.max, wavelength: wavelengthControl.min },
+    { n: coarsestGrid, speed: speedControl.default, wavelength: wavelengthControl.min },
+  ])(
+    'moves a plane wave on n=$n at $speed units per second with wavelength $wavelength',
+    ({ n, speed, wavelength }) => {
       const dt = 1 / 60;
-      const wavelength = 2;
-      const tank = createTank({ n: 161, size: TANK_SIZE, damping: 0 });
+      const tank = createTank({ n, size: TANK_SIZE, damping: 0 });
       fillPlaneWave(tank, wavelength, speed, dt);
 
       const start = wavelength / 4;
@@ -119,6 +172,25 @@ describe('heightfield water', () => {
     }
 
     expect(peakHeight(tank)).toBeLessThan(initial * 0.1);
+  });
+
+  it('keeps a drop ring when the grid changes', () => {
+    const fine = createTank({ n: 161, size: TANK_SIZE, damping: 0 });
+    dropAt(fine, 0, 0, -0.6, 0.35);
+    for (let step = 0; step < 36; step += 1) {
+      stepTank(fine, 1 / 60, 1.5);
+    }
+    const finePeak = peakHeight(fine);
+    const fineRadius = ringRadius(fine);
+
+    const coarse = createTank({ n: 73, size: TANK_SIZE, damping: 0 });
+    resampleTank(fine, coarse);
+
+    expect(peakHeight(coarse)).toBeGreaterThan(finePeak * 0.75);
+    expect(peakHeight(coarse)).toBeLessThan(finePeak * 1.25);
+    expect(Math.abs(ringRadius(coarse) - fineRadius)).toBeLessThan(0.3);
+    expect(meanSquare(coarse)).toBeGreaterThan(meanSquare(fine) * 0.65);
+    expect(sampleAt(coarse, 0, 0)).not.toBe(0);
   });
 
   it('decays a still field under damping', () => {

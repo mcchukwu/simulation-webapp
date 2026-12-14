@@ -1,13 +1,25 @@
 import { describe, expect, it } from 'vitest';
+import { clamp } from '../../../lib/math';
 import { DOUBLE_SLIT, OPEN_WATER, markBarrier } from './barrier';
-import { TANK_SIZE, cellIndex, createTank, sampleAt, stepTank, type Tank } from './model';
+import { TANK_SIZE, createTank, stepTank, type Tank } from './model';
 import { createSource, driveSource } from './source';
 
 const SPEED = 1.5;
-const WAVELENGTH = 1.2;
+const WAVELENGTH = 1.3;
 const SOURCE_X = -3.2;
 const STEPS = 300;
 const MEASURE_FROM_STEP = 228;
+
+function cellIndex(tank: Tank, x: number, z: number): number {
+  const half = tank.size / 2;
+  const i = clamp(Math.round((x + half) / tank.dx - 0.5), 0, tank.n - 1);
+  const j = clamp(Math.round((z + half) / tank.dx - 0.5), 0, tank.n - 1);
+  return j * tank.n + i;
+}
+
+function sampleAt(tank: Tank, x: number, z: number): number {
+  return tank.current[cellIndex(tank, x, z)]!;
+}
 
 /** Mean height squared in a square window, sampled at one point per cell. */
 function regionEnergy(tank: Tank, xMin: number, xMax: number, zMin: number, zMax: number): number {

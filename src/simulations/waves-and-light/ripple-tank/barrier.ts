@@ -1,4 +1,4 @@
-import type { Tank } from './model';
+import { cellCentre, type Tank } from './model';
 
 export type BarrierKind = 'open' | 'double';
 
@@ -42,7 +42,7 @@ export function markBarrier(tank: Tank, spec: BarrierSpec): void {
 
   const segments = wallSegments(spec, tank.size);
   for (let j = 0; j < tank.n; j += 1) {
-    const z = -half + (j + 0.5) * tank.dx;
+    const z = cellCentre(tank, j);
     const solid = segments.some((segment) => z >= segment.zMin && z < segment.zMax);
     if (!solid) continue;
     const k = j * tank.n + column;

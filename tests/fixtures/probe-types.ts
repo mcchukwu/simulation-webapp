@@ -40,6 +40,7 @@ export interface ProbeSnapshot {
   playback: boolean[];
   tiers: string[];
   intensities: number[];
+  insets: ProbeInsets | null;
   resizes: ResizeCall[];
 }
 
