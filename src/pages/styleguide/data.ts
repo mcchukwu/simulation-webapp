@@ -106,7 +106,8 @@ const HOVER_CLASS: Record<ButtonVariant, string> = {
   outline:
     'border-[color-mix(in_oklch,var(--accent)_55%,transparent)] bg-[color-mix(in_oklch,var(--accent)_8%,transparent)]',
   ghost: 'bg-[color-mix(in_oklch,var(--glass)_70%,transparent)]',
-  destructive: 'bg-[color-mix(in_oklch,var(--danger)_22%,transparent)]',
+  destructive:
+    'bg-[color-mix(in_oklch,var(--danger)_16%,transparent)] dark:bg-[color-mix(in_oklch,var(--danger)_24%,transparent)]',
   link: 'underline',
 };
 

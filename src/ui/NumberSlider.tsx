@@ -75,7 +75,7 @@ export function NumberSlider({
           </div>
         </div>
 
-        <div className="flex h-11 w-24 items-center rounded-md border border-input bg-[color-mix(in_oklch,var(--glass)_55%,transparent)] shadow-[inset_0_1px_0_color-mix(in_oklch,var(--text)_5%,transparent)] transition-[border-color] focus-within:border-focus">
+        <div className="flex h-11 w-24 items-center rounded-md bg-[color-mix(in_oklch,var(--glass)_55%,transparent)] shadow-[inset_0_1px_0_color-mix(in_oklch,var(--text)_5%,transparent)] outline-1 -outline-offset-1 outline-input transition-[outline-color] focus-within:outline-focus">
           <Input
             id={`${id}-value`}
             className="h-full min-w-0 flex-1 rounded-none border-0 bg-transparent px-2 text-right text-sm tabular-nums shadow-none outline-none"

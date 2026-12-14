@@ -235,8 +235,44 @@ test.describe('home hero', () => {
     const zIndex = await action.evaluate((element) => getComputedStyle(element, '::after').zIndex);
     expect(zIndex).toBe('-1');
 
+    const duration = await action.evaluate((element) => {
+      const sheen = document.getAnimations().find((animation) => {
+        const effect = animation.effect;
+        return (
+          effect instanceof KeyframeEffect &&
+          effect.target === element &&
+          effect.pseudoElement === '::after'
+        );
+      });
+      if (!sheen) return null;
+      sheen.pause();
+      sheen.currentTime = 1000;
+      return Number((sheen.effect as KeyframeEffect).getTiming().duration);
+    });
+    expect(duration).toBe(6500);
+
+    const nextFrame = () =>
+      page.evaluate(
+        () =>
+          new Promise<void>((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+          ),
+      );
+    await nextFrame();
     const rest = await action.screenshot();
-    await page.waitForTimeout(5_200);
+
+    await action.evaluate((element) => {
+      const effect = document.getAnimations().find((animation) => {
+        const target = animation.effect;
+        return (
+          target instanceof KeyframeEffect &&
+          target.target === element &&
+          target.pseudoElement === '::after'
+        );
+      });
+      if (effect) effect.currentTime = 4500;
+    });
+    await nextFrame();
     const sweep = await action.screenshot();
     expect(Buffer.compare(rest, sweep)).not.toBe(0);
   });

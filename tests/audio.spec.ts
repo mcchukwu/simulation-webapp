@@ -68,6 +68,7 @@ test('creates the audio context only after a gesture', async ({ page }) => {
 
   await page.goto('/sim/lorenz');
   await expect(page.getByRole('heading', { name: 'Lorenz attractor' })).toBeVisible();
+  await expect(page.locator('[data-slot="stage"]')).toHaveAttribute('data-status', 'ready');
   await page.waitForTimeout(400);
   expect(await audioContextCount(page)).toBe(0);
 

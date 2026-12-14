@@ -37,6 +37,22 @@ export interface HostOptions {
   onPlaybackChange?: (playing: boolean) => void;
 }
 
+interface HostDebugSnapshot {
+  view: {
+    offsetX: number;
+    offsetY: number;
+    width: number;
+    height: number;
+    fullWidth: number;
+    fullHeight: number;
+  } | null;
+  insets: ViewInsets;
+}
+
+interface HostDebugWindow extends Window {
+  __simHost?: { snapshot(): HostDebugSnapshot };
+}
+
 export interface SimHostHandle {
   /** Starts or resumes playback. */
   start(): void;
@@ -304,6 +320,29 @@ export async function mount(
   canvas.addEventListener('pointercancel', onPointerCancel);
   canvas.addEventListener('pointerleave', onPointerLeave);
 
+  const debugWindow = import.meta.env.DEV ? (window as HostDebugWindow) : null;
+  const debugHandle = debugWindow
+    ? {
+        snapshot: (): HostDebugSnapshot => {
+          const view = camera.view?.enabled ? camera.view : null;
+          return {
+            view: view
+              ? {
+                  offsetX: view.offsetX,
+                  offsetY: view.offsetY,
+                  width: view.width,
+                  height: view.height,
+                  fullWidth: view.fullWidth,
+                  fullHeight: view.fullHeight,
+                }
+              : null,
+            insets: { ...viewInsets },
+          };
+        },
+      }
+    : null;
+  if (debugWindow && debugHandle) debugWindow.__simHost = debugHandle;
+
   const handle: SimHostHandle = {
     start(): void {
       if (disposed) return;
@@ -363,6 +402,9 @@ export async function mount(
     dispose(): void {
       if (disposed) return;
       disposed = true;
+      if (debugWindow && debugHandle && debugWindow.__simHost === debugHandle) {
+        delete debugWindow.__simHost;
+      }
       stopLoop();
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointermove', onPointerMove);

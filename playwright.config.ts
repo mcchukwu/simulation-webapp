@@ -14,6 +14,9 @@ export default defineConfig({
     trace: 'off',
     launchOptions,
   },
+  expect: {
+    timeout: 10_000,
+  },
   webServer: {
     command: 'pnpm -s dev --host 127.0.0.1 --port 5199 --bypass-lock',
     url: 'http://127.0.0.1:5199',

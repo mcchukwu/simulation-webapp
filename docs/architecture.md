@@ -91,7 +91,7 @@ The quality governor watches average frame time over 30 frames. A slow average s
 
 Everything pauses when the tab is hidden or the canvas is off screen. Under `prefers-reduced-motion` a simulation starts paused with a visible play button. A lost WebGL context shows a calm message and a reload button, never a blank canvas.
 
-The home page paints text and a CSS poster first; the 3D hero starts after first paint in `requestIdleCallback`, so it never delays reading. A bundle budget check fails the build when the shell or a simulation chunk goes over its limit.
+The home page paints text and a CSS poster first; the 3D hero starts after first paint in `requestIdleCallback`, so it never delays reading. A bundle budget check fails `pnpm check` when the shell or a simulation chunk goes over its limit.
 
 ## Folder structure
 

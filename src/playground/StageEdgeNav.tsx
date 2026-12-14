@@ -25,7 +25,7 @@ interface EdgeChipProps {
 function EdgeChip({ direction, neighbour, onNavigate }: EdgeChipProps) {
   const previous = direction === 'previous';
   const Icon = previous ? ChevronLeft : ChevronRight;
-  const label = previous ? 'Prev' : 'Next';
+  const label = previous ? 'Previous' : 'Next';
   const name = previous ? 'Previous simulation' : 'Next simulation';
 
   const button = (

@@ -27,7 +27,7 @@ git clone <your fork>
 cd twirlab
 pnpm install
 pnpm dev          # prints the local URL, usually http://localhost:5173
-pnpm check        # format, lint, typecheck, tests and build; run this before every pull request
+pnpm check        # format, lint, typecheck, tests, build and budgets; run this before every pull request
 ```
 
 You need Node 22.12 or newer and pnpm.

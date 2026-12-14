@@ -17,7 +17,7 @@ const buttonVariants = cva(
         ghost:
           'text-foreground not-disabled:hover:bg-[color-mix(in_oklch,var(--glass)_70%,transparent)] not-disabled:hover:text-foreground aria-expanded:bg-[color-mix(in_oklch,var(--glass)_70%,transparent)]',
         destructive:
-          'border-[color-mix(in_oklch,var(--danger)_30%,transparent)] bg-[color-mix(in_oklch,var(--danger)_12%,transparent)] text-danger not-disabled:hover:bg-[color-mix(in_oklch,var(--danger)_22%,transparent)] not-disabled:active:brightness-90 dark:bg-[color-mix(in_oklch,var(--danger)_18%,transparent)] dark:not-disabled:hover:bg-[color-mix(in_oklch,var(--danger)_28%,transparent)]',
+          'border-[color-mix(in_oklch,var(--danger)_30%,transparent)] bg-[color-mix(in_oklch,var(--danger)_12%,transparent)] text-danger not-disabled:hover:bg-[color-mix(in_oklch,var(--danger)_16%,transparent)] not-disabled:active:brightness-90 dark:bg-[color-mix(in_oklch,var(--danger)_18%,transparent)] dark:not-disabled:hover:bg-[color-mix(in_oklch,var(--danger)_24%,transparent)]',
         link: 'text-primary underline-offset-4 not-disabled:hover:underline active:not-aria-[haspopup]:translate-y-0 active:not-aria-[haspopup]:scale-100 active:not-aria-[haspopup]:shadow-none',
       },
       size: {

@@ -27,10 +27,11 @@ Each one is a small, self-contained folder, so adding another is easy.
 ```bash
 pnpm install
 pnpm dev      # http://localhost:5173
-pnpm check    # format, lint, typecheck, unit tests and build
+pnpm check    # format, lint, typecheck, unit tests, build and bundle budgets
 ```
 
-`pnpm check` runs the whole gate: formatting, lint, typecheck, unit tests and build.
+`pnpm check` runs the whole gate: formatting, lint, typecheck, unit tests, build and bundle
+budgets.
 
 Browser tests use Playwright and are a separate command:
 
