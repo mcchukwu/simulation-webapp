@@ -73,11 +73,11 @@ export function MobileControls({
           <SheetTrigger asChild>
             <Button variant="ghost" aria-label="Parameters" className="min-w-11 px-2.5">
               <SlidersHorizontal />
-              <span className="hidden min-[360px]:inline">Parameters</span>
+              <span className="hidden min-[390px]:inline">Parameters</span>
             </Button>
           </SheetTrigger>
 
-          <SoundControl className="sm:hidden" />
+          <SoundControl className="ml-auto sm:hidden" />
         </div>
       </TooltipProvider>
 

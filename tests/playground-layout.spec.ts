@@ -60,6 +60,7 @@ for (const viewport of [
   { width: 768, height: 800 },
   { width: 640, height: 800 },
   { width: 390, height: 844 },
+  { width: 360, height: 800 },
   { width: 320, height: 640 },
 ]) {
   test(`keeps the stage chrome apart at ${viewport.width}x${viewport.height}`, async ({ page }) => {
