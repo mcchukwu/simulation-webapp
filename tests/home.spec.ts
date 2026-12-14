@@ -37,7 +37,11 @@ test.describe('home hero', () => {
     await page.goto('/');
     const title = page.getByRole('heading', { level: 1, name: 'Poke the universe.' });
     await expect(title).toBeVisible();
-    await expect(page.getByText('1 live simulation · 8 categories')).toBeVisible();
+    const simulations = await page.locator('[data-slot="simulation-card"]').count();
+    const categories = await page.locator('[data-slot="category-card"]').count();
+    await expect(
+      page.getByText(new RegExp(`^${simulations} live simulations? · ${categories} categories?$`)),
+    ).toBeVisible();
     await expect(page.getByRole('link', { name: 'Enter the lab' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'See chaos unfold' })).toBeVisible();
   });
