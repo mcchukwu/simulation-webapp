@@ -45,6 +45,18 @@ describe('spatial grid', () => {
     }
   });
 
+  it('scans only the neighbourhood, not the whole world', () => {
+    const positions = new Float32Array(9);
+    positions[3] = 25;
+    positions[6] = -25;
+    const grid = createGrid(3, CELL, LIMIT);
+    rebuildGrid(grid, positions, 3);
+
+    const found = collected(grid, 0);
+    expect(found).not.toContain(1);
+    expect(found).not.toContain(2);
+  });
+
   it('visits every other point once when they share a cell', () => {
     const count = 25;
     const positions = new Float32Array(count * 3);

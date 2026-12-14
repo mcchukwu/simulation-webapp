@@ -5,6 +5,7 @@ import {
   MIN_SPEED,
   WORLD_LIMIT,
   createFlock,
+  fillFromFlock,
   stepFlock,
   type FlockParams,
   type FlockState,
@@ -30,6 +31,23 @@ function distance(state: FlockState, index: number): number {
     state.positions[index * 3 + 1]!,
     state.positions[index * 3 + 2]!,
   );
+}
+
+function centreOf(
+  state: FlockState,
+  from: number,
+  to: number,
+): { x: number; y: number; z: number } {
+  let x = 0;
+  let y = 0;
+  let z = 0;
+  for (let index = from; index < to; index += 1) {
+    x += state.positions[index * 3]!;
+    y += state.positions[index * 3 + 1]!;
+    z += state.positions[index * 3 + 2]!;
+  }
+  const count = Math.max(1, to - from);
+  return { x: x / count, y: y / count, z: z / count };
 }
 
 function spread(state: FlockState): number {
@@ -98,23 +116,54 @@ describe('flocking model', () => {
   });
 
   it('pushes nearby agents away from a predator', () => {
-    const state = createFlock(40, makeRng(13));
-    const before: number[] = [];
-    for (let index = 0; index < state.count; index += 1) {
-      const angle = (index / state.count) * Math.PI * 2;
-      state.positions[index * 3] = Math.cos(angle) * 4;
-      state.positions[index * 3 + 1] = Math.sin(angle) * 4;
-      state.positions[index * 3 + 2] = 0;
-      before.push(distance(state, index));
+    const pushed = createFlock(40, makeRng(13));
+    const idle = createFlock(40, makeRng(13));
+    for (const state of [pushed, idle]) {
+      for (let index = 0; index < state.count; index += 1) {
+        const angle = (index / state.count) * Math.PI * 2;
+        state.positions[index * 3] = Math.cos(angle) * 4;
+        state.positions[index * 3 + 1] = Math.sin(angle) * 4;
+        state.positions[index * 3 + 2] = 0;
+      }
+      state.velocities.fill(0);
     }
 
-    const idle: FlockParams = { separation: 0, alignment: 0, cohesion: 0, pointerMode: 'predator' };
-    for (let index = 0; index < 120; index += 1) {
-      stepFlock(state, DT, idle, { x: 0, y: 0, z: 0 });
+    const weights: FlockParams = {
+      separation: 0,
+      alignment: 0,
+      cohesion: 0,
+      pointerMode: 'predator',
+    };
+    for (let index = 0; index < 45; index += 1) {
+      stepFlock(pushed, DT, weights, { x: 0, y: 0, z: 0 });
+      stepFlock(idle, DT, weights, null);
     }
 
-    for (let index = 0; index < state.count; index += 1) {
-      expect(distance(state, index)).toBeGreaterThan(before[index]! + 0.5);
+    for (let index = 0; index < pushed.count; index += 1) {
+      expect(distance(pushed, index)).toBeGreaterThan(distance(idle, index) + 1);
+    }
+  });
+
+  it('places newly visible boids inside the flock', () => {
+    const state = createFlock(100, makeRng(29));
+    for (let index = 0; index < 50; index += 1) {
+      state.positions[index * 3] += 15;
+    }
+    const oldCentre = centreOf(state, 0, 50);
+    fillFromFlock(state, 50, 100, 50, makeRng(31));
+    const newCentre = centreOf(state, 50, 100);
+
+    expect(
+      Math.hypot(newCentre.x - oldCentre.x, newCentre.y - oldCentre.y, newCentre.z - oldCentre.z),
+    ).toBeLessThan(3);
+    for (let index = 50; index < 100; index += 1) {
+      const speed = Math.hypot(
+        state.velocities[index * 3]!,
+        state.velocities[index * 3 + 1]!,
+        state.velocities[index * 3 + 2]!,
+      );
+      expect(speed).toBeGreaterThanOrEqual(MIN_SPEED - 1e-3);
+      expect(speed).toBeLessThanOrEqual(MAX_SPEED + 1e-3);
     }
   });
 

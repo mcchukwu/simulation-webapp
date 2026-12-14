@@ -27,7 +27,7 @@ export function createGrid(capacity: number, cellSize: number, limit: number): S
   };
 }
 
-export function cellIndex(grid: SpatialGrid, x: number, y: number, z: number): number {
+function cellIndex(grid: SpatialGrid, x: number, y: number, z: number): number {
   const { cellSize, axis, limit } = grid;
   const ix = Math.min(axis - 1, Math.max(0, Math.floor((x + limit) / cellSize)));
   const iy = Math.min(axis - 1, Math.max(0, Math.floor((y + limit) / cellSize)));
