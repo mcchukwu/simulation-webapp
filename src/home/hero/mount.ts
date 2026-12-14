@@ -147,6 +147,10 @@ export async function mountHero(
     pointerY = y;
   });
 
+  // Link the shader programs while the poster is still showing, so the first
+  // galaxy frame does not stall the main thread waiting for the driver.
+  await stage.session.renderer.compileAsync(stage.scene, stage.camera);
+
   const handle: HeroHandle = {
     setTheme(next: ColorScheme): void {
       if (!disposed) stage?.setTheme(next);
