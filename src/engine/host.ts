@@ -434,6 +434,9 @@ export async function mount(
 
   instance.setInsets?.(viewInsets);
   instance.resize?.(width, height);
+  // Link programs while the loading card is up, so the first frame does not
+  // block on shader compilation.
+  await session.renderer.compileAsync(scene, camera);
   options.onTierChange?.(governor.tier);
   notifyPlayback();
   if (isRunning()) {
