@@ -198,32 +198,15 @@ export function HomeHero() {
           </p>
           <h1
             id="home-title"
-            className="mt-4 text-balance font-display text-[clamp(2.8rem,7vw,5.2rem)] font-semibold leading-[0.98] tracking-tight text-foreground [&>span]:text-foreground"
+            className="mt-4 text-balance font-display text-[clamp(2.8rem,7vw,5.2rem)] font-semibold leading-[0.98] tracking-tight text-foreground"
           >
-            Poke the{' '}
-            <span className="relative inline-block">
-              universe.
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 300 84"
-                preserveAspectRatio="none"
-                className="headline-loop pointer-events-none absolute -inset-x-6 -inset-y-2 -z-10 h-[calc(100%+1rem)] w-[calc(100%+3rem)] overflow-visible"
-              >
-                <path
-                  d="M 18 54 C 30 18, 120 6, 214 14 C 292 21, 306 48, 236 64 C 170 79, 62 76, 30 60 C 8 49, 26 32, 74 25"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </span>
+            Poke the <span className="headline-shimmer">universe.</span>
           </h1>
           <p className="mx-auto mt-5 max-w-[46ch] text-base text-muted-foreground sm:text-lg">
             An open-source lab of simulations for the systems behind everyday life.
           </p>
           <p className="mt-7 flex flex-wrap justify-center gap-3">
-            <Button asChild>
+            <Button asChild className="button-loop">
               <Link to="/explore">Enter the lab</Link>
             </Button>
             <Button asChild variant="outline">

@@ -80,27 +80,66 @@
   }
 }
 
-/* The headline loop draws itself once around one word, then rests. */
-.headline-loop {
-  color: var(--accent);
-  opacity: 0.8;
+/* One word breathes between the text colour and the accent. */
+.headline-shimmer {
+  color: var(--foreground);
+  animation: headline-glow 6s ease-in-out infinite;
 }
 
-.headline-loop path {
-  stroke-dasharray: 760;
-  stroke-dashoffset: 760;
-  animation: headline-loop-draw 1.4s var(--ease-out) 0.45s forwards;
+@keyframes headline-glow {
+  0%,
+  100% {
+    color: var(--foreground);
+    text-shadow: 0 0 0 transparent;
+  }
+  50% {
+    color: color-mix(in oklch, var(--accent) 75%, var(--foreground));
+    text-shadow: 0 0 28px color-mix(in srgb, var(--accent) 28%, transparent);
+  }
 }
 
-@keyframes headline-loop-draw {
-  to {
-    stroke-dashoffset: 0;
+/* A quiet sheen crosses the primary action every few seconds. */
+.button-loop {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.button-loop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 30%,
+    color-mix(in srgb, var(--bg) 30%, transparent) 50%,
+    transparent 70%
+  );
+  transform: translateX(-130%);
+  animation: button-loop-sheen 6.5s var(--ease-in-out) infinite;
+  pointer-events: none;
+}
+
+@keyframes button-loop-sheen {
+  0%,
+  55% {
+    transform: translateX(-130%);
+  }
+  85%,
+  100% {
+    transform: translateX(130%);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .headline-loop path {
+  .headline-shimmer {
     animation: none;
-    stroke-dashoffset: 0;
+    color: var(--foreground);
+    text-shadow: none;
+  }
+
+  .button-loop::after {
+    animation: none;
+    opacity: 0;
   }
 }

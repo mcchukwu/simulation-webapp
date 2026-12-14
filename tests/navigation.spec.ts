@@ -1,18 +1,18 @@
 import { expect, test } from '@playwright/test';
 
-test('marks the current header item with an underline', async ({ page }) => {
+test('marks the current header item with the accent', async ({ page }) => {
   await page.goto('/explore');
   const nav = page.getByRole('navigation', { name: 'Primary' });
   const explore = nav.getByRole('link', { name: 'Explore' });
+  const home = nav.getByRole('link', { name: 'Home' });
   await expect(explore).toHaveAttribute('aria-current', 'page');
 
   await page.addStyleTag({ content: '* { transition: none !important; }' });
-  const underline = await explore.evaluate(
-    (element) => getComputedStyle(element, '::after').opacity,
-  );
-  const background = await explore.evaluate((element) => getComputedStyle(element).backgroundColor);
-  expect(underline).toBe('1');
-  expect(background).toBe('rgba(0, 0, 0, 0)');
+  const [activeColour, idleColour] = await Promise.all([
+    explore.evaluate((element) => getComputedStyle(element).color),
+    home.evaluate((element) => getComputedStyle(element).color),
+  ]);
+  expect(activeColour).not.toBe(idleColour);
 });
 
 test('shares the same navigation pieces in the style guide', async ({ page }) => {
@@ -22,10 +22,13 @@ test('shares the same navigation pieces in the style guide', async ({ page }) =>
   await expect(current).toHaveAttribute('aria-current', 'page');
 
   await page.addStyleTag({ content: '* { transition: none !important; }' });
-  const underline = await current.evaluate(
-    (element) => getComputedStyle(element, '::after').opacity,
-  );
-  expect(underline).toBe('1');
+  const [activeColour, idleColour] = await Promise.all([
+    current.evaluate((element) => getComputedStyle(element).color),
+    section
+      .getByRole('link', { name: 'Browse every simulation' })
+      .evaluate((element) => getComputedStyle(element).color),
+  ]);
+  expect(activeColour).not.toBe(idleColour);
   await expect(section.getByRole('link', { name: 'Browse every simulation' })).toBeVisible();
 });
 
