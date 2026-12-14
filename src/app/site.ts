@@ -1,4 +1,4 @@
-export const SITE_NAME = 'Twirl Lab';
+export const SITE_NAME = 'Twirlab';
 
 export const REPOSITORY_URL = 'https://github.com/mcchukwu/twirlab';
 
