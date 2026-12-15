@@ -17,8 +17,9 @@ export interface SfxSpec {
  * function, so duration, peak, clicks and loudness are testable without a browser.
  */
 export const SFX_SPECS = {
-  tap: { duration: 0.09, start: 880, end: 660, decay: 26, harmonic: 0.3, noise: 0.03 },
-  toggle: { duration: 0.12, start: 520, end: 780, decay: 18, harmonic: 0.25, noise: 0.02 },
+  tap: { duration: 0.09, start: 920, end: 720, decay: 26, harmonic: 0.3, noise: 0.03 },
+  nav: { duration: 0.14, start: 540, end: 900, decay: 15, harmonic: 0.35, noise: 0.02 },
+  toggle: { duration: 0.12, start: 420, end: 760, decay: 18, harmonic: 0.3, noise: 0.02 },
   reset: { duration: 0.28, start: 720, end: 220, decay: 9, harmonic: 0.4, noise: 0.04 },
 } satisfies Record<string, SfxSpec>;
 

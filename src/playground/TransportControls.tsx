@@ -32,7 +32,7 @@ export function TransportControls({
       </HudTooltip>
 
       <HudTooltip label="Reset" shortcut="R">
-        <Button variant="ghost" size="icon" aria-label="Reset" onClick={onReset}>
+        <Button variant="ghost" size="icon" data-sfx="reset" aria-label="Reset" onClick={onReset}>
           <RotateCcw />
         </Button>
       </HudTooltip>

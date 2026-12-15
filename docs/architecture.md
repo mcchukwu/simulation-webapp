@@ -158,13 +158,15 @@ interface SimInstance {
 
 ## Sound
 
-Sound is synthesized, not downloaded, so there are no audio files to license. One `AudioContext` is shared by the whole app and is created inside the first user gesture that asks for sound, because browsers block audio before one.
+Sound is synthesized, not downloaded, so there are no audio files to license. One `AudioContext` is shared by the whole app and is created inside the first user gesture that asks for sound, because browsers block audio before one. The mute choice is stored under `twirlab-mute`; the sound control and the M key share it.
 
-A simulation declares an ambient profile: space, water, wind, electric, swarm or none. Each is built from filtered noise, slow low-frequency modulation and a few oscillators. Space is a low drone with a faint mid-band overtone, water is band-passed noise with a slow swell, electric is a hum plus crackle. Every profile carries some content above 200 Hz so it is audible on laptop speakers. The stage sets the profile when the simulation mounts; the first gesture on the stage starts it, and leaving the stage fades it out. The context stays alive for the next simulation.
+Every page has UI sound effects. One delegated listener maps internal buttons, cards, links, chips, switches and dialog triggers to short cues: tap for buttons, a rising nav chime for same-site links, toggle for theme and switch keys, and reset for the transport reset key. Links to another origin, such as the footer GitHub link and the contributor guide, are silent so leaving the site never gets game feedback. The sound control has its own toggle cue in both directions and is skipped by the delegated listener. The shell carries the shared audio context, effects bus and cue mapping; the ambient graph and voices stay behind the simulation route.
 
-The engine maps `energy()` to filter cutoff and level with smooth ramps. Ambient is on by default at about minus 14 dB, with the same mute control in the site header, stage bar and phone tray. The choice is stored, and the same store drives the M key.
+Only simulation pages have an ambient bed, and it is chosen to match the scene: space for the Lorenz attractor, swarm for flocking, water for the ripple tank (plus wind and electric for later scenes). Each profile is built from filtered noise, slow modulation and a few oscillators. Space is a low drone with audible 220 Hz and 330 Hz overtones, swarm adds soft mid tones under the wing rustle, and water adds a low triangle under the swell. Every profile carries content above 200 Hz so laptop speakers reproduce it. The stage sets the profile when the simulation mounts; the first gesture on the stage starts it, and pausing or leaving the stage fades it out. The context stays alive for the next page.
 
-Interaction sounds (tap, toggle, reset) are small parameter objects rendered to samples by a pure function, so tests check duration, peak level, silent ends, DC offset and loudness without a browser. They play through a separate effect gain. Everything here is generated; third-party audio, if it is ever added, must be CC0 or CC-BY and listed in `ATTRIBUTION.md`.
+The engine maps `energy()` to filter cutoff and level with smooth ramps. Ambient is on by default at about minus 14 dB, so it sits quietly under the scene without disappearing on laptop speakers.
+
+Interaction sounds (tap, nav, toggle, reset) are small parameter objects rendered to samples by a pure function, so tests check duration, peak level, silent ends, DC offset and loudness without a browser. They play through a separate effect gain. Everything here is generated; third-party audio, if it is ever added, must be CC0 or CC-BY and listed in `ATTRIBUTION.md`.
 
 ## Deliberately left out
 

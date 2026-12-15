@@ -8,7 +8,7 @@ import { useDocumentTitle } from '../app/useDocumentTitle';
 import { categoryNeighbours } from '../content/registry';
 import type { SimulationEntry } from '../content/types';
 import { soundBus } from '../engine/audio/bus';
-import { toggleMute } from '../engine/audio/mute';
+import { playSfx, toggleSound } from '../engine/audio/context';
 import { useTheme } from '../theme/useTheme';
 import { useMediaQuery } from '../ui/useMediaQuery';
 import { usePrefersReducedMotion } from '../ui/usePrefersReducedMotion';
@@ -78,32 +78,26 @@ export function SimulationStage({ entry }: { entry: SimulationEntry }) {
     return () => soundBus.stopAmbient();
   }, [entry.ambient, status, playing]);
 
-  function togglePlayWithSound() {
-    soundBus.play('tap');
-    togglePlay();
-  }
-
-  function resetWithSound() {
-    soundBus.play('reset');
-    reset();
-  }
-
   function onStageAction(action: StageAction) {
     switch (action) {
       case 'toggle-play':
-        togglePlayWithSound();
+        playSfx('tap');
+        togglePlay();
         break;
       case 'reset':
-        resetWithSound();
+        playSfx('reset');
+        reset();
         break;
       case 'info':
+        playSfx('tap');
         setInfoOpen(true);
         break;
       case 'toggle-hud':
+        playSfx('tap');
         hud.toggle();
         break;
       case 'mute':
-        toggleMute();
+        toggleSound();
         break;
     }
   }
@@ -113,7 +107,10 @@ export function SimulationStage({ entry }: { entry: SimulationEntry }) {
     onAction: onStageAction,
     previousSlug: previous?.slug ?? null,
     nextSlug: next?.slug ?? null,
-    onNavigate: (slug) => navigate(`/sim/${slug}`),
+    onNavigate: (slug) => {
+      playSfx('nav');
+      navigate(`/sim/${slug}`);
+    },
   });
 
   return (
@@ -138,14 +135,11 @@ export function SimulationStage({ entry }: { entry: SimulationEntry }) {
         playing={playing}
         params={params}
         onParamChange={setParam}
-        onTogglePlay={togglePlayWithSound}
-        onReset={resetWithSound}
+        onTogglePlay={togglePlay}
+        onReset={reset}
         presetsOpen={presetsOpen}
         onPresetsOpenChange={setPresetsOpen}
-        onApplyPreset={(preset) => {
-          soundBus.play('tap');
-          applyPreset(preset);
-        }}
+        onApplyPreset={applyPreset}
         infoOpen={infoOpen}
         onInfoOpenChange={setInfoOpen}
         mobileSheetOpen={mobileSheetOpen}

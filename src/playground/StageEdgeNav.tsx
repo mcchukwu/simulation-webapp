@@ -31,6 +31,7 @@ function EdgeChip({ direction, neighbour, onNavigate }: EdgeChipProps) {
   const button = (
     <button
       type="button"
+      data-sfx="nav"
       aria-label={neighbour ? `${name}: ${neighbour.title}` : name}
       disabled={!neighbour}
       onClick={() => neighbour && onNavigate(neighbour.slug)}

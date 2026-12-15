@@ -71,6 +71,7 @@ export function StageTopBar({
             type="button"
             variant="ghost"
             size="icon"
+            data-sfx="toggle"
             aria-label={`Switch to ${nextTheme} theme`}
             onClick={toggleTheme}
           >

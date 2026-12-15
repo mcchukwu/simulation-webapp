@@ -11,6 +11,7 @@ import { PAGE_COLUMN } from './pageColumn';
 import { REPOSITORY_URL, SITE_NAME } from './site';
 import { SoundControl } from './SoundControl';
 import { SocialIcon } from './SocialIcon';
+import { UiSounds } from './UiSounds';
 import { useHeaderHeight } from './useHeaderHeight';
 
 /** The simulation route owns the viewport: no site header, no footer, no page gutters. */
@@ -51,6 +52,7 @@ export function Layout() {
 
   return (
     <div className="flex min-h-dvh flex-col">
+      <UiSounds />
       <a
         className="fixed top-3 left-4 z-50 inline-flex min-h-11 -translate-y-[200%] items-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground no-underline transition-transform duration-150 focus-visible:translate-y-0"
         href="#main"
@@ -103,6 +105,7 @@ export function Layout() {
                   type="button"
                   variant="ghost"
                   size="icon"
+                  data-sfx="toggle"
                   onClick={toggleTheme}
                   aria-label={`Switch to ${nextTheme} theme`}
                 >

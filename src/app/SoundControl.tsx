@@ -1,6 +1,6 @@
 import { Volume2, VolumeX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { toggleMute } from '../engine/audio/mute';
+import { toggleSound } from '../engine/audio/context';
 import { useMuted } from './useMuted';
 
 /** The one mute toggle, shown by the site header or the stage bar, never both. */
@@ -14,7 +14,8 @@ export function SoundControl({ className }: { className?: string }) {
       size="icon"
       aria-label={muted ? 'Unmute sound' : 'Mute sound'}
       aria-pressed={muted}
-      onClick={toggleMute}
+      data-sfx="none"
+      onClick={toggleSound}
       className={className}
     >
       {muted ? <VolumeX className="size-5" /> : <Volume2 className="size-5" />}

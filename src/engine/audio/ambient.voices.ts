@@ -32,9 +32,10 @@ export const VOICES: Record<Exclude<AmbientProfile, 'none'>, VoiceSpec> = {
     oscillators: [
       { frequency: 110, type: 'sine', gain: 0.12 },
       { frequency: 165, type: 'sine', gain: 0.06, detune: -5 },
+      { frequency: 330, type: 'triangle', gain: 0.05 },
     ],
-    noise: { type: 'bandpass', frequency: 900, q: 0.9, gain: 0.55 },
-    lfo: { rate: 0.07, depth: 250 },
+    noise: { type: 'bandpass', frequency: 780, q: 0.8, gain: 0.6 },
+    lfo: { rate: 0.07, depth: 320 },
   },
   wind: {
     filterType: 'lowpass',
@@ -61,8 +62,9 @@ export const VOICES: Record<Exclude<AmbientProfile, 'none'>, VoiceSpec> = {
     oscillators: [
       { frequency: 220, type: 'sine', gain: 0.09 },
       { frequency: 330, type: 'sine', gain: 0.06 },
+      { frequency: 440, type: 'triangle', gain: 0.04 },
     ],
-    noise: { type: 'bandpass', frequency: 2000, q: 1.4, gain: 0.4 },
-    lfo: { rate: 0.32, depth: 350 },
+    noise: { type: 'bandpass', frequency: 1700, q: 1.2, gain: 0.46 },
+    lfo: { rate: 0.32, depth: 380 },
   },
 };

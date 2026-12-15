@@ -14,11 +14,11 @@ interface MixBounds {
 }
 
 const MIX: Record<AmbientProfile, MixBounds> = {
-  space: { cutoff: [240, 1100], gain: [0.45, 1] },
-  water: { cutoff: [400, 2200], gain: [0.35, 1] },
-  wind: { cutoff: [350, 2400], gain: [0.3, 1] },
+  space: { cutoff: [240, 1100], gain: [0.5, 1] },
+  water: { cutoff: [500, 2400], gain: [0.4, 1] },
+  wind: { cutoff: [400, 2400], gain: [0.35, 1] },
   electric: { cutoff: [600, 2800], gain: [0.4, 1] },
-  swarm: { cutoff: [800, 3200], gain: [0.35, 1] },
+  swarm: { cutoff: [1200, 3600], gain: [0.4, 1] },
   none: { cutoff: [0, 0], gain: [0, 0] },
 };
 
@@ -159,12 +159,4 @@ export function startAmbient(
       }, 1200);
     },
   };
-}
-
-/** The shared context is created only when a gesture asks for sound. */
-export function createAudioContext(): AudioContext | null {
-  const Constructor =
-    window.AudioContext ??
-    (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  return Constructor ? new Constructor() : null;
 }

@@ -30,7 +30,3 @@ export function setMuted(muted: boolean): void {
     listener();
   }
 }
-
-export function toggleMute(): void {
-  setMuted(!getMuted());
-}
