@@ -8,6 +8,7 @@ import type {
 } from '../../../engine/contract';
 import { readToken } from '../../../design/readToken';
 import { makeRng } from '../../../engine/rng';
+import { FRAMING_FOV, framingDistance, framingRadius } from './framing';
 import { CLASSIC_PARAMS, createTrajectories, energy, step, type LorenzParams } from './model';
 import { definition } from './meta';
 import { TRAIL_CAPACITY, appendLink, createTrail, showTail } from './trail';
@@ -23,7 +24,7 @@ function controlDefault(id: string, fallback: number): number {
 }
 
 function create(ctx: SimContext): SimInstance {
-  ctx.camera.fov = 45;
+  ctx.camera.fov = FRAMING_FOV;
   ctx.camera.updateProjectionMatrix();
 
   const trajectories = createTrajectories(ctx.rng, TRAJECTORIES);
@@ -73,12 +74,10 @@ function create(ctx: SimContext): SimInstance {
     userMoved = true;
   });
 
-  /** Fit a sphere around the attractor, with extra room when the stage is portrait. */
+  /** Fit a sphere around the attractor, with extra room on narrow and tablet stages. */
   function frameForAspect(): void {
-    const vertical = (ctx.camera.fov * Math.PI) / 360;
-    const horizontal = Math.atan(Math.tan(vertical) * ctx.camera.aspect);
-    const radius = ctx.camera.aspect < 1 ? 36 : 28;
-    const distance = radius / Math.sin(Math.min(vertical, horizontal));
+    const radius = framingRadius(ctx.camera.aspect);
+    const distance = framingDistance(ctx.camera.fov, ctx.camera.aspect, radius);
     ctx.camera.position.copy(controls.target).addScaledVector(viewDirection, distance);
     controls.update();
   }
