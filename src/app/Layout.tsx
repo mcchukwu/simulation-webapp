@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
-import { Moon, Sun, User } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { navItemClass } from '@/components/ui/nav';
 import { cn } from '@/lib/utils';
@@ -8,7 +8,7 @@ import { useTheme } from '../theme/useTheme';
 import { BottomNav } from './BottomNav';
 import { navigationSection } from './navigation';
 import { PAGE_COLUMN } from './pageColumn';
-import { SITE_NAME, SOCIAL_LINKS } from './site';
+import { REPOSITORY_URL, SITE_NAME } from './site';
 import { SoundControl } from './SoundControl';
 import { SocialIcon } from './SocialIcon';
 import { useHeaderHeight } from './useHeaderHeight';
@@ -108,16 +108,6 @@ export function Layout() {
                 >
                   {theme === 'dark' ? <Moon className="size-5" /> : <Sun className="size-5" />}
                 </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Profile, coming soon"
-                  className="hidden md:inline-flex"
-                  disabled
-                >
-                  <User className="size-5" />
-                </Button>
               </div>
             </div>
           </div>
@@ -139,13 +129,11 @@ export function Layout() {
               className="order-1 flex flex-wrap items-center justify-center gap-1 md:order-2 md:ml-auto"
               aria-label="Social"
             >
-              {SOCIAL_LINKS.map(({ name, url }) => (
-                <Button key={name} asChild variant="ghost" size="icon" aria-label={name}>
-                  <a href={url} target="_blank" rel="noreferrer">
-                    <SocialIcon name={name} className="size-5" />
-                  </a>
-                </Button>
-              ))}
+              <Button asChild variant="ghost" size="icon" aria-label="GitHub">
+                <a href={REPOSITORY_URL} target="_blank" rel="noreferrer">
+                  <SocialIcon className="size-5" />
+                </a>
+              </Button>
             </nav>
             <p className="order-2 text-sm text-muted-foreground md:order-1">
               © 2026 {SITE_NAME}. MIT licensed. Built in the open.

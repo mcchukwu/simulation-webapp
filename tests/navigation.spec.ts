@@ -60,7 +60,6 @@ test('moves the primary navigation to the floating bar on phones', async ({ page
   await page.goto('/');
   const header = page.locator('[data-slot="site-header"]');
   await expect(header.getByRole('navigation', { name: 'Primary' })).toBeHidden();
-  await expect(header.getByRole('button', { name: 'Profile, coming soon' })).toBeHidden();
 
   const bar = page.locator('[data-slot="bottom-nav"]');
   await expect(bar).toBeVisible();
@@ -68,8 +67,8 @@ test('moves the primary navigation to the floating bar on phones', async ({ page
   const explore = bar.getByRole('link', { name: 'Explore', exact: true });
   await expect(home).toHaveAttribute('aria-current', 'page');
   await expect(explore).not.toHaveAttribute('aria-current', 'page');
-  await expect(bar.getByRole('button', { name: 'Profile, coming soon' })).toBeVisible();
-  await expect(bar.getByRole('button', { name: 'Profile, coming soon' })).toBeDisabled();
+  await expect(bar.locator('a')).toHaveCount(2);
+  await expect(page.getByText('Profile', { exact: true })).toHaveCount(0);
   await expect(home).toHaveCSS('min-height', '48px');
 });
 
@@ -79,9 +78,8 @@ test('uses the top bar at the tablet breakpoint', async ({ page }) => {
   const top = page.getByRole('navigation', { name: 'Primary' });
   await expect(top).toBeVisible();
   await expect(page.locator('[data-slot="bottom-nav"]')).toBeHidden();
-  await expect(
-    page.locator('[data-slot="site-header"]').getByRole('button', { name: 'Profile, coming soon' }),
-  ).toBeVisible();
+  await expect(page.getByText('Profile', { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /coming soon/i })).toHaveCount(0);
 });
 
 test('marks the current floating-bar item with the accent', async ({ page }) => {
@@ -130,7 +128,6 @@ test('keeps the top bar control boxes still on hover', async ({ page }) => {
     header.getByRole('link', { name: 'Explore', exact: true }),
     header.getByRole('button', { name: /Mute sound|Unmute sound/ }),
     header.getByRole('button', { name: /Switch to .* theme/ }),
-    header.getByRole('button', { name: 'Profile, coming soon' }),
   ];
   const before = await Promise.all(items.map((item) => item.boundingBox()));
   if (before.some((box) => !box)) {
@@ -159,5 +156,6 @@ test('shows the floating bar preview in the style guide', async ({ page }) => {
     'aria-current',
     'page',
   );
-  await expect(preview.getByRole('button', { name: 'Profile, coming soon' })).toBeDisabled();
+  await expect(preview.locator('a')).toHaveCount(2);
+  await expect(preview.getByText('Profile', { exact: true })).toHaveCount(0);
 });

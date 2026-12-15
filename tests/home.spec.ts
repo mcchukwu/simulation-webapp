@@ -293,13 +293,19 @@ test.describe('home hero', () => {
     expect(Math.abs(copyBox.x + copyBox.width / 2 - 195)).toBeLessThan(12);
   });
 
-  test('keeps a copyright line and every social link in the footer', async ({ page }) => {
+  test('keeps a copyright line and only real social links in the footer', async ({ page }) => {
     await page.goto('/');
     const footer = page.locator('footer');
     await expect(footer.getByText('MIT licensed. Built in the open.')).toBeVisible();
-    await expect(footer.getByRole('navigation', { name: 'Social' })).toBeVisible();
-    for (const name of ['GitHub', 'X', 'YouTube', 'Facebook', 'Instagram', 'TikTok']) {
-      await expect(footer.getByRole('link', { name })).toBeVisible();
+    const social = footer.getByRole('navigation', { name: 'Social' });
+    await expect(social).toBeVisible();
+    await expect(social.getByRole('link')).toHaveCount(1);
+    await expect(footer.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
+      'href',
+      'https://github.com/mcchukwu/twirlab',
+    );
+    for (const name of ['X', 'YouTube', 'Facebook', 'Instagram', 'TikTok']) {
+      await expect(footer.getByRole('link', { name })).toHaveCount(0);
     }
   });
 

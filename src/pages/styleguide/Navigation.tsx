@@ -7,7 +7,7 @@ export function NavigationSection() {
     <Section
       id="sg-navigation"
       title="Navigation"
-      description="The header uses these items on wide screens; below 768 px the primary items move to one floating bar above the safe area. The current route gets a soft accent tint and a 12 px indicator, never an inset underline or a pill. The profile is a coming-soon placeholder until accounts exist."
+      description="The header uses these items on wide screens; below 768 px the primary items move to one floating bar above the safe area. The current route gets a soft accent tint and a 12 px indicator, never an inset underline or a pill."
     >
       <div className="grid gap-5">
         <div className="grid gap-2">

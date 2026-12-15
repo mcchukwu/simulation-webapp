@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router';
-import { Compass, Home, User } from 'lucide-react';
+import { Compass, Home } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { navigationSection, type NavigationSection } from './navigation';
 
@@ -29,7 +29,7 @@ export function BottomNav({ preview = false, previewSection, label = 'Primary' }
           : 'fixed inset-x-0 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto w-[calc(100%-2rem)] max-w-md md:hidden',
       )}
     >
-      <div className="relative grid grid-cols-3 gap-1">
+      <div className="relative grid grid-cols-2 gap-1">
         {ITEMS.map(({ section, to, label: itemLabel, Icon }) => (
           <Link
             key={to}
@@ -41,15 +41,6 @@ export function BottomNav({ preview = false, previewSection, label = 'Primary' }
             <span>{itemLabel}</span>
           </Link>
         ))}
-        <button
-          type="button"
-          disabled
-          aria-label="Profile, coming soon"
-          className="relative z-10 inline-flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-md bg-transparent px-2 text-[11px] font-semibold text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <User className="size-5" aria-hidden="true" />
-          <span>Profile</span>
-        </button>
       </div>
     </nav>
   );
