@@ -48,9 +48,9 @@ describe('sound preferences', () => {
     expect(() => storeMute(blocked, true)).not.toThrow();
   });
 
-  it('places the ambient bus about 24 dB below full scale', () => {
-    expect(MASTER_VOLUME_DB).toBe(-24);
+  it('places the ambient bus below full scale but audible on laptop speakers', () => {
+    expect(MASTER_VOLUME_DB).toBe(-14);
     expect(dBToGain(0)).toBeCloseTo(1, 6);
-    expect(dBToGain(MASTER_VOLUME_DB)).toBeCloseTo(0.0631, 4);
+    expect(dBToGain(MASTER_VOLUME_DB)).toBeCloseTo(0.1995, 4);
   });
 });

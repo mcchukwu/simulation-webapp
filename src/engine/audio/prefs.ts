@@ -1,8 +1,8 @@
 /** Must match the key the sound controls read and write. */
 export const MUTE_STORAGE_KEY = 'twirlab-mute';
 
-/** Ambient sits about 24 dB below full scale by default. */
-export const MASTER_VOLUME_DB = -24;
+/** Ambient sits about 14 dB below full scale by default, quiet but audible on laptop speakers. */
+export const MASTER_VOLUME_DB = -14;
 
 /** The subset of Storage the sound preferences need, so tests can pass a fake. */
 export interface SoundStorage {

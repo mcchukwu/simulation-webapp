@@ -14,10 +14,10 @@ interface MixBounds {
 }
 
 const MIX: Record<AmbientProfile, MixBounds> = {
-  space: { cutoff: [180, 900], gain: [0.45, 1] },
-  water: { cutoff: [350, 2200], gain: [0.35, 1] },
-  wind: { cutoff: [300, 2400], gain: [0.3, 1] },
-  electric: { cutoff: [500, 2800], gain: [0.4, 1] },
+  space: { cutoff: [240, 1100], gain: [0.45, 1] },
+  water: { cutoff: [400, 2200], gain: [0.35, 1] },
+  wind: { cutoff: [350, 2400], gain: [0.3, 1] },
+  electric: { cutoff: [600, 2800], gain: [0.4, 1] },
   swarm: { cutoff: [800, 3200], gain: [0.35, 1] },
   none: { cutoff: [0, 0], gain: [0, 0] },
 };

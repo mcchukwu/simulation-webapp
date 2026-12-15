@@ -160,9 +160,9 @@ interface SimInstance {
 
 Sound is synthesized, not downloaded, so there are no audio files to license. One `AudioContext` is shared by the whole app and is created inside the first user gesture that asks for sound, because browsers block audio before one.
 
-A simulation declares an ambient profile: space, water, wind, electric, swarm or none. Each is built from filtered noise, slow low-frequency modulation and a few oscillators. Space is a low drone, water is band-passed noise with a slow swell, electric is a hum plus crackle. The stage sets the profile when the simulation mounts; the first gesture on the stage starts it, and leaving the stage fades it out. The context stays alive for the next simulation.
+A simulation declares an ambient profile: space, water, wind, electric, swarm or none. Each is built from filtered noise, slow low-frequency modulation and a few oscillators. Space is a low drone with a faint mid-band overtone, water is band-passed noise with a slow swell, electric is a hum plus crackle. Every profile carries some content above 200 Hz so it is audible on laptop speakers. The stage sets the profile when the simulation mounts; the first gesture on the stage starts it, and leaving the stage fades it out. The context stays alive for the next simulation.
 
-The engine maps `energy()` to filter cutoff and level with smooth ramps. Ambient is on by default at about minus 24 dB, with the same mute control in the site header, stage bar and phone tray. The choice is stored, and the same store drives the M key.
+The engine maps `energy()` to filter cutoff and level with smooth ramps. Ambient is on by default at about minus 14 dB, with the same mute control in the site header, stage bar and phone tray. The choice is stored, and the same store drives the M key.
 
 Interaction sounds (tap, toggle, reset) are small parameter objects rendered to samples by a pure function, so tests check duration, peak level, silent ends, DC offset and loudness without a browser. They play through a separate effect gain. Everything here is generated; third-party audio, if it is ever added, must be CC0 or CC-BY and listed in `ATTRIBUTION.md`.
 

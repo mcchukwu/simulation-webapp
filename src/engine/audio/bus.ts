@@ -5,7 +5,7 @@ import { dBToGain, MASTER_VOLUME_DB } from './prefs';
 import { playSfx, type SfxKind } from './sfx';
 
 /** Interaction sounds sit above the ambient bed but still under the master. */
-const SFX_VOLUME_DB = -8;
+const SFX_VOLUME_DB = -4;
 
 let context: AudioContext | null = null;
 let master: GainNode | null = null;

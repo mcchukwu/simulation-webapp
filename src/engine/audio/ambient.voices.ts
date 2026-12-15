@@ -20,9 +20,10 @@ export const VOICES: Record<Exclude<AmbientProfile, 'none'>, VoiceSpec> = {
       { frequency: 55, type: 'sine', gain: 0.55 },
       { frequency: 82.5, type: 'sine', gain: 0.3, detune: 4 },
       { frequency: 110, type: 'triangle', gain: 0.12 },
-      { frequency: 220, type: 'triangle', gain: 0.05 },
+      { frequency: 220, type: 'triangle', gain: 0.16 },
+      { frequency: 330, type: 'triangle', gain: 0.07 },
     ],
-    noise: { type: 'lowpass', frequency: 260, q: 0.7, gain: 0.18 },
+    noise: { type: 'bandpass', frequency: 520, q: 0.7, gain: 0.16 },
     lfo: { rate: 0.04, depth: 90 },
   },
   water: {
@@ -48,7 +49,8 @@ export const VOICES: Record<Exclude<AmbientProfile, 'none'>, VoiceSpec> = {
     oscillators: [
       { frequency: 60, type: 'sawtooth', gain: 0.16 },
       { frequency: 120, type: 'sine', gain: 0.09 },
-      { frequency: 180, type: 'triangle', gain: 0.04 },
+      { frequency: 180, type: 'triangle', gain: 0.05 },
+      { frequency: 240, type: 'triangle', gain: 0.09 },
     ],
     noise: { type: 'highpass', frequency: 2200, q: 0.6, gain: 0.18 },
     lfo: { rate: 0.11, depth: 260 },
@@ -57,8 +59,8 @@ export const VOICES: Record<Exclude<AmbientProfile, 'none'>, VoiceSpec> = {
     filterType: 'lowpass',
     filterQ: 1,
     oscillators: [
-      { frequency: 220, type: 'sine', gain: 0.05 },
-      { frequency: 330, type: 'sine', gain: 0.03 },
+      { frequency: 220, type: 'sine', gain: 0.09 },
+      { frequency: 330, type: 'sine', gain: 0.06 },
     ],
     noise: { type: 'bandpass', frequency: 2000, q: 1.4, gain: 0.4 },
     lfo: { rate: 0.32, depth: 350 },

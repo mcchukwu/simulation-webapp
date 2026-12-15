@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { AMBIENT_PROFILES, type AmbientProfile } from '../contract';
 import { ambientMix } from './ambient';
+import { VOICES } from './ambient.voices';
 
 const AUDIBLE = AMBIENT_PROFILES.filter((profile) => profile !== 'none');
 const ENERGY_STEPS = 32;
@@ -38,6 +39,19 @@ describe('ambient mix', () => {
   it('keeps none silent', () => {
     for (const energy of [0, 0.5, 1]) {
       expect(ambientMix('none', energy)).toEqual({ cutoff: 0, gain: 0 });
+    }
+  });
+
+  it('gives every audible profile a mid-band voice laptop speakers can reproduce', () => {
+    for (const profile of AUDIBLE) {
+      const voice = VOICES[profile];
+      const tonePresence = voice.oscillators.some(
+        (tone) => tone.frequency >= 200 && tone.gain >= 0.08,
+      );
+      const noisePresence =
+        voice.noise !== undefined && voice.noise.frequency >= 500 && voice.noise.gain >= 0.3;
+
+      expect(tonePresence || noisePresence, `${profile} needs content above 200 Hz`).toBe(true);
     }
   });
 
