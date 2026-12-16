@@ -4,6 +4,7 @@ import type {
   PointerInfo,
   SimContext,
   SimulationDefinition,
+  SimulationRead,
   SimInstance,
 } from './contract';
 import { advance, maxStepsFor, resolveFixedStep } from './loop';
@@ -60,6 +61,10 @@ export interface SimHostHandle {
   resume(): void;
   reset(seed?: number): void;
   setParam(id: string, value: ParamValue): void;
+  /** Sends a command to a simulation that supports custom UI actions. */
+  action(id: string, payload?: unknown): void;
+  /** Reads the latest snapshot a simulation exposes to custom UI. */
+  read(): SimulationRead;
   /** Moves the camera target into the free area the HUD leaves, in CSS pixels. */
   setViewInsets(insets: ViewInsets): void;
   /** Tells the simulation that the page theme changed. */
@@ -376,6 +381,17 @@ export async function mount(
       if (disposed) return;
       instance?.setParam(id, value);
       invalidate();
+    },
+
+    action(id: string, payload?: unknown): void {
+      if (disposed) return;
+      instance?.action?.(id, payload);
+      invalidate();
+    },
+
+    read(): SimulationRead {
+      if (disposed) return {};
+      return instance?.read?.() ?? {};
     },
 
     setViewInsets(insets: ViewInsets): void {

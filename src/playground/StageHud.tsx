@@ -41,9 +41,12 @@ export function StageHud({
   previous,
   next,
   onNavigateSimulation,
+  customUi,
+  hideDefaultControls,
 }: StageHudProps) {
   const meta = entry.meta;
   const presets = entry.presets ?? [];
+  const CustomUi = customUi?.Component ?? null;
   const infoButtonRef = useRef<HTMLButtonElement>(null);
   const presetsButtonRef = useRef<HTMLButtonElement>(null);
   const modalOpen = infoOpen || presetsOpen || mobileSheetOpen;
@@ -100,7 +103,13 @@ export function StageHud({
           visible ? 'opacity-100' : 'hud-hidden opacity-0',
         )}
       >
-        {ready && isDesktop ? (
+        {CustomUi && customUi ? (
+          <div data-slot="sim-ui" className="pointer-events-none absolute inset-0">
+            <CustomUi {...customUi.props} />
+          </div>
+        ) : null}
+
+        {!hideDefaultControls && ready && isDesktop ? (
           <DesktopDock
             containerRef={dockRef}
             controls={entry.controls}
@@ -111,7 +120,7 @@ export function StageHud({
           />
         ) : null}
 
-        {ready ? (
+        {!hideDefaultControls && ready ? (
           <>
             {isDesktop ? (
               <div
@@ -173,16 +182,18 @@ export function StageHud({
           infoButtonRef.current?.focus();
         }}
       />
-      <PresetsDialog
-        open={presetsOpen}
-        onOpenChange={onPresetsOpenChange}
-        presets={presets}
-        onApply={onApplyPreset}
-        onCloseAutoFocus={(event) => {
-          event.preventDefault();
-          presetsButtonRef.current?.focus();
-        }}
-      />
+      {!hideDefaultControls ? (
+        <PresetsDialog
+          open={presetsOpen}
+          onOpenChange={onPresetsOpenChange}
+          presets={presets}
+          onApply={onApplyPreset}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            presetsButtonRef.current?.focus();
+          }}
+        />
+      ) : null}
     </div>
   );
 }

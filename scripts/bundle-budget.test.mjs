@@ -21,6 +21,10 @@ const manifest = {
     file: 'assets/lorenz.js',
     isDynamicEntry: true,
   },
+  'src/simulations/chaos/lorenz/ui.tsx': {
+    file: 'assets/lorenz-ui.js',
+    isDynamicEntry: true,
+  },
   'src/simulations/waves-and-light/ripple-tank/index.ts': {
     file: 'assets/ripple-tank.js',
     isDynamicEntry: true,
@@ -45,10 +49,21 @@ describe('bundle budgets', () => {
       'assets/shared.js',
     ]);
     expect(classified.simulations).toEqual([
-      { source: 'src/simulations/chaos/lorenz/index.ts', file: 'assets/lorenz.js' },
+      {
+        source: 'src/simulations/chaos/lorenz/index.ts',
+        files: [
+          { source: 'src/simulations/chaos/lorenz/index.ts', file: 'assets/lorenz.js' },
+          { source: 'src/simulations/chaos/lorenz/ui.tsx', file: 'assets/lorenz-ui.js' },
+        ],
+      },
       {
         source: 'src/simulations/waves-and-light/ripple-tank/index.ts',
-        file: 'assets/ripple-tank.js',
+        files: [
+          {
+            source: 'src/simulations/waves-and-light/ripple-tank/index.ts',
+            file: 'assets/ripple-tank.js',
+          },
+        ],
       },
     ]);
   });
@@ -61,12 +76,14 @@ describe('bundle budgets', () => {
         'assets/vendor.js': 40_000,
         'assets/shared.js': 10_000,
         'assets/lorenz.js': 2_000,
+        'assets/lorenz-ui.js': 3_000,
         'assets/ripple-tank.js': 5_000,
       }),
     );
 
     expect(report.shell).toMatchObject({ bytes: 100_000, budgetKb: SHELL_BUDGET_KB, ok: true });
     expect(report.simulations).toHaveLength(2);
+    expect(report.simulations[0]).toMatchObject({ bytes: 5_000, ok: true });
     expect(report.simulations.every((simulation) => simulation.ok)).toBe(true);
     expect(report.violations).toEqual([]);
   });
@@ -79,6 +96,7 @@ describe('bundle budgets', () => {
         'assets/vendor.js': 0,
         'assets/shared.js': 0,
         'assets/lorenz.js': 1,
+        'assets/lorenz-ui.js': 0,
         'assets/ripple-tank.js': 1,
       }),
     );
@@ -91,6 +109,7 @@ describe('bundle budgets', () => {
         'assets/vendor.js': 0,
         'assets/shared.js': 0,
         'assets/lorenz.js': 1,
+        'assets/lorenz-ui.js': 0,
         'assets/ripple-tank.js': 1,
       }),
     );
@@ -106,6 +125,7 @@ describe('bundle budgets', () => {
         'assets/vendor.js': 0,
         'assets/shared.js': 0,
         'assets/lorenz.js': 1,
+        'assets/lorenz-ui.js': 0,
         'assets/ripple-tank.js': SIMULATION_BUDGET_KB * 1000 + 1,
       }),
     );
@@ -117,6 +137,25 @@ describe('bundle budgets', () => {
     ]);
   });
 
+  it('counts a simulation UI chunk together with its scene chunk', () => {
+    const report = budgetReport(
+      manifest,
+      sizes({
+        'assets/index.js': 1,
+        'assets/vendor.js': 1,
+        'assets/shared.js': 1,
+        'assets/lorenz.js': 40_000,
+        'assets/lorenz-ui.js': 30_000,
+        'assets/ripple-tank.js': 1,
+      }),
+    );
+
+    expect(report.simulations[0]).toMatchObject({ bytes: 70_000, ok: false });
+    expect(report.violations).toEqual([
+      expect.stringContaining('src/simulations/chaos/lorenz/index.ts'),
+    ]);
+  });
+
   it('does not count a shared lazy route against the simulation budget', () => {
     const report = budgetReport(
       manifest,
@@ -125,6 +164,7 @@ describe('bundle budgets', () => {
         'assets/vendor.js': 1,
         'assets/shared.js': 1,
         'assets/lorenz.js': 1,
+        'assets/lorenz-ui.js': 0,
         'assets/ripple-tank.js': 1,
       }),
     );

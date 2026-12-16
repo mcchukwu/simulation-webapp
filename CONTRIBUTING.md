@@ -4,7 +4,7 @@ Thanks for wanting to help. This project is a free library of interactive 3D sim
 
 ## Status
 
-The catalogue, registry, validation, scaffold and full stage are in place. `/sim/<slug>` mounts the simulation with its dock, presets, keyboard support and ambient sound. The quality bar below is the contract your simulation must meet.
+The catalogue, registry, validation, scaffold and full stage are in place. `/sim/<slug>` mounts the simulation with its generated dock, presets, keyboard support and ambient sound, or with its own optional `ui.tsx` interface inside the shared stage frame. The quality bar below is the contract your simulation must meet.
 
 ## What we would love
 

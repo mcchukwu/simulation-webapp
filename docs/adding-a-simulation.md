@@ -6,7 +6,7 @@ You add one folder. You do not edit any shared file: the registry finds your sim
 
 The registry and the validation tests discover the folder as soon as it exists, and `/sim/<slug>` mounts the scene on the full stage. The parameter dock, presets, keyboard support, ambient sound and the info dialog are wired.
 
-The generated dock is the default interface for simple parameter scenes, not a fixed template for every simulation. A scene can be played by tapping, dragging, drawing, opening gates, breaking things or following guided prompts, and it can show callouts, speech bubbles, live graphs, charts and readouts. The shared frame stays: stage bar (title, sound, theme, quality, fullscreen, info), previous and next keys, theme tokens, mobile responsiveness, 44 px targets, keyboard and screen reader access, reduced motion and the about text. The folder-per-simulation UI hook for bespoke interfaces is an upcoming engine extension; until it lands, use the generated controls described in section 5.
+The generated dock is the default interface for simple parameter scenes, not a fixed template for every simulation. A scene can be played by tapping, dragging, drawing, opening gates, breaking things or following guided prompts, and it can show callouts, speech bubbles, live graphs, charts and readouts. The shared frame stays: stage bar (title, sound, theme, quality, fullscreen, info), previous and next keys, theme tokens, mobile responsiveness, 44 px targets, keyboard and screen reader access, reduced motion and the about text. Add an optional `ui.tsx` in the simulation folder for a bespoke interface; section 5 shows how. Without one, the generated controls run the scene.
 
 ## 1. Pick a category
 
@@ -44,6 +44,8 @@ src/simulations/<category-slug>/<simulation-slug>/
   index.ts       the three.js scene
   index.test.ts  tests for the model
 ```
+
+Add `ui.tsx` in the same folder when the scene needs its own interface instead of the generated dock; see section 5.
 
 The scaffold already follows the rules in this guide: it reads colours from the tokens, clears the canvas to `--bg`, follows light and dark themes, wires drag-to-orbit camera controls, and looks up the speed default from `meta.ts`.
 
@@ -95,6 +97,8 @@ interface SimInstance {
   setQuality?(tier: QualityTier): void;
   setTheme?(theme: 'light' | 'dark'): void;
   energy?(): number; // 0 to 1
+  action?(id: string, payload?: unknown): void; // commands from ui.tsx
+  read?(): SimulationRead; // latest snapshot for ui.tsx readouts and charts
   dispose(): void;
 }
 ```
@@ -111,6 +115,7 @@ The full types, including `PointerInfo` and `setInsets`, are in `src/engine/cont
 - `setInsets(insets)` is an advanced hook: the host calls it with top, right, bottom and left HUD sizes in CSS pixels if your camera has to frame around the HUD. The ripple tank has an example.
 - The host starts paused under `prefers-reduced-motion` but still renders one frame, so build the complete initial scene before returning from `create()`.
 - `energy()` drives ambient sound intensity and should stay in 0 to 1.
+- `action(id, payload)` receives commands from a custom `ui.tsx`, such as `'brake'`, `'add'` or `'break'`. `read()` returns the latest numbers, flags or short strings for that interface. Neither is called by the default dock.
 
 Rules that keep it fast and reviewable:
 
@@ -182,7 +187,37 @@ presets: [
 
 If two presets set different subsets of controls, TypeScript may infer optional keys and reject the spread in `index.ts`. Give the list an explicit type (`const presets: Preset[] = [...]`) or list the same keys in each preset.
 
-These generated controls are the default, not the ceiling. When a scene is better played directly (tap to add a wedge, drag a gate open, click to destroy or release something) or explained with speech bubbles, charts and data readouts, that bespoke interface belongs to the simulation folder and follows the shared frame and rules above. It still has to work on a phone, by keyboard and in both themes, and stay within the performance budget.
+These generated controls are the default, not the ceiling. When a scene is better played directly (tap to add a wedge, drag a gate open, click to destroy or release something) or explained with speech bubbles, charts and data readouts, add a `ui.tsx` to the simulation folder.
+
+`ui.tsx` default-exports a React component typed `SimUiComponent`. The registry finds it lazily; no shared file changes. It replaces the generated dock, phone tray, transport, presets dialog and hint. The stage bar, previous/next keys, info dialog, theme and loading states stay shared. The component receives `SimUiProps`:
+
+```tsx
+import type { SimUiProps } from '../../../engine/contract';
+import { useSimulationReadout } from '../../../playground/useSimulationReadout';
+
+export default function Interface({
+  playing,
+  togglePlay,
+  reset,
+  action,
+  read,
+  reportInsets,
+}: SimUiProps) {
+  const data = useSimulationReadout(read, { hz: 5 });
+  // Render your own buttons, direct-manipulation panel, graph, speech bubble
+  // or chart. Call action('add', payload) or setParam(id, value) as needed.
+  // reportInsets({ bottom: 160 }) keeps the camera clear of a fixed panel.
+  return null;
+}
+```
+
+- Keep the shared frame: do not recreate the top bar, sound, theme, info or previous/next controls.
+- Under reduced motion the scene starts paused, so include a visible Play/Pause control using `playing` and `play`/`pause`/`togglePlay`.
+- Interactive parts need `pointer-events-auto`; the wrapper is pointer-pass-through so the canvas still receives drags elsewhere. Use `instance.pointer` in `index.ts` for direct manipulation on the scene itself.
+- Use tokens and shared shadcn primitives, make it reflow on phones with 44 px targets, keep it usable by keyboard and screen reader, and follow light and dark. A fixed panel needs `reportInsets` so the camera keeps the subject visible.
+- `index.ts` and `ui.tsx` count together under the 60 KB simulation budget. `pnpm check` runs the source guards; add a Playwright spec for custom interactions like you would for pointer behaviour.
+
+The default scaffold does not create `ui.tsx`; the existing three simulations do not need one.
 
 ## 6. Sound
 

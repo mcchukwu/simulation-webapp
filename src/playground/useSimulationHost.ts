@@ -108,6 +108,14 @@ export function useSimulationHost(
     [handle],
   );
 
+  const play = useCallback(() => {
+    handle?.start();
+  }, [handle]);
+
+  const pause = useCallback(() => {
+    handle?.pause();
+  }, [handle]);
+
   const togglePlay = useCallback(() => {
     if (!handle) {
       return;
@@ -132,6 +140,8 @@ export function useSimulationHost(
     params,
     setParam,
     applyPreset,
+    play,
+    pause,
     togglePlay,
     reset,
   };

@@ -7,11 +7,7 @@ export const SHELL_BUDGET_KB = 150;
 export const SIMULATION_BUDGET_KB = 60;
 const KB = 1000;
 
-function isSimulationChunk(source, chunk) {
-  return (
-    chunk.isDynamicEntry === true && /^src\/simulations\/[^/]+\/[^/]+\/index\.ts$/.test(source)
-  );
-}
+const SIMULATION_SOURCE = /^src\/simulations\/([^/]+\/[^/]+)\/(index\.ts|ui\.tsx)$/;
 
 export function classifyManifest(manifest) {
   const entry = Object.keys(manifest).find((source) => manifest[source]?.isEntry === true);
@@ -28,11 +24,24 @@ export function classifyManifest(manifest) {
   }
   addImports(entry);
 
-  const simulations = Object.entries(manifest)
-    .filter(([source, chunk]) => isSimulationChunk(source, chunk))
-    .map(([source, chunk]) => ({ source, file: chunk.file }));
+  const groups = new Map();
+  for (const [source, chunk] of Object.entries(manifest)) {
+    if (chunk?.isDynamicEntry !== true) continue;
+    const match = SIMULATION_SOURCE.exec(source);
+    if (!match) continue;
+    const folder = match[1];
+    const group = groups.get(folder);
+    if (group) {
+      group.files.push({ source, file: chunk.file });
+    } else {
+      groups.set(folder, {
+        source: `src/simulations/${folder}/index.ts`,
+        files: [{ source, file: chunk.file }],
+      });
+    }
+  }
 
-  return { shellFiles: [...shellFiles], simulations };
+  return { shellFiles: [...shellFiles], simulations: [...groups.values()] };
 }
 
 function budgetItem(bytes, budgetKb) {
@@ -43,10 +52,13 @@ export function budgetReport(manifest, gzipSize) {
   const { shellFiles, simulations } = classifyManifest(manifest);
   const shellBytes = shellFiles.reduce((total, file) => total + gzipSize(file), 0);
   const shell = budgetItem(shellBytes, SHELL_BUDGET_KB);
-  const simulationItems = simulations.map(({ source, file }) => ({
+  const simulationItems = simulations.map(({ source, files }) => ({
     source,
-    file,
-    ...budgetItem(gzipSize(file), SIMULATION_BUDGET_KB),
+    files,
+    ...budgetItem(
+      files.reduce((total, file) => total + gzipSize(file.file), 0),
+      SIMULATION_BUDGET_KB,
+    ),
   }));
 
   const violations = [];

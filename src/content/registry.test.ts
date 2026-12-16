@@ -8,6 +8,7 @@ import {
   categoryNeighbours,
   neighbours,
   readDefinition,
+  readUi,
   simulationsIn,
 } from './registry';
 import { categoryProblems, simulationProblems } from './validate';
@@ -52,6 +53,16 @@ describe('discovery', () => {
       .map(folderOf)
       .sort();
     expect(metaFolders).toEqual(moduleFolders);
+  });
+
+  it('keeps every optional ui.tsx inside a simulation folder', () => {
+    const moduleFolders = Object.keys(import.meta.glob('../simulations/*/*/index.ts')).map(
+      folderOf,
+    );
+    const uiFolders = Object.keys(import.meta.glob('../simulations/*/*/ui.tsx')).map(folderOf);
+    for (const folder of uiFolders) {
+      expect(moduleFolders).toContain(folder);
+    }
   });
 });
 
@@ -124,6 +135,28 @@ describe('readDefinition', () => {
   it.each(badModules)('rejects %s', (_label, module) => {
     expect(() => readDefinition('chaos/lorenz/index.ts', module)).toThrow(
       'chaos/lorenz/index.ts must default-export a definition with a create function',
+    );
+  });
+});
+
+describe('readUi', () => {
+  it('returns the default component export', () => {
+    function CustomUi() {
+      return null;
+    }
+    const module = { default: CustomUi };
+    expect(readUi('chaos/lorenz/ui.tsx', module)).toBe(CustomUi);
+  });
+
+  const badUiModules: [string, unknown][] = [
+    ['an empty module', undefined],
+    ['no default export', {}],
+    ['a default export that is not a component function', { default: {} }],
+  ];
+
+  it.each(badUiModules)('rejects %s', (_label, module) => {
+    expect(() => readUi('chaos/lorenz/ui.tsx', module)).toThrow(
+      'chaos/lorenz/ui.tsx must default-export a UI component',
     );
   });
 });

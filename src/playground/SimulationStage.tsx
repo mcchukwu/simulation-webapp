@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Button } from '@/components/ui/button';
-import { StatusCard } from '@/components/ui/status-card';
 import { cn } from '@/lib/utils';
 import { SITE_NAME } from '../app/site';
 import { useDocumentTitle } from '../app/useDocumentTitle';
@@ -14,9 +12,11 @@ import { useMediaQuery } from '../ui/useMediaQuery';
 import { usePrefersReducedMotion } from '../ui/usePrefersReducedMotion';
 import { ambientAction } from './ambient';
 import { StageHud } from './StageHud';
+import { StageStatusOverlay } from './StageStatusOverlay';
 import { useFullscreen } from './useFullscreen';
 import { useHudVisibility } from './useHudVisibility';
 import { useSimulationHost } from './useSimulationHost';
+import { useStageUi } from './useStageUi';
 import { useStageInsets } from './useStageInsets';
 import { useStageShortcuts, type StageAction } from './useStageShortcuts';
 import { useWheelGate } from './useWheelGate';
@@ -32,9 +32,31 @@ export function SimulationStage({ entry }: { entry: SimulationEntry }) {
     params,
     setParam,
     applyPreset,
+    play,
+    pause,
     togglePlay,
     reset,
   } = useSimulationHost(entry, theme, soundBus);
+  const stageReady = status === 'ready';
+  const ui = useStageUi({
+    entry,
+    hostReady: stageReady,
+    handle,
+    playing,
+    tier,
+    theme,
+    params,
+    setParam,
+    applyPreset,
+    play,
+    pause,
+    togglePlay,
+    reset,
+  });
+  const pageLoading = status === 'loading' || ui.status === 'loading';
+  const pageFailed = status === 'failed' || ui.status === 'failed';
+  const pageReady = stageReady && (ui.status === 'none' || ui.status === 'ready');
+  const displayStatus = pageFailed ? 'failed' : pageReady ? 'ready' : 'loading';
   const isDesktop = useMediaQuery('(min-width: 1100px)');
   const reducedMotion = usePrefersReducedMotion();
   const [infoOpen, setInfoOpen] = useState(false);
@@ -55,6 +77,7 @@ export function SimulationStage({ entry }: { entry: SimulationEntry }) {
     topRef,
     dockRef,
     bottomRef,
+    extra: ui.extraInsets,
   });
   const fullscreen = useFullscreen(stageRef);
   const wheel = useWheelGate({ stageRef });
@@ -117,7 +140,7 @@ export function SimulationStage({ entry }: { entry: SimulationEntry }) {
     <div
       ref={stageRef}
       data-slot="stage"
-      data-status={status}
+      data-status={displayStatus}
       className={cn(
         'relative w-full overflow-hidden bg-background',
         fullscreen.isFullscreen ? 'h-dvh' : 'stage-height',
@@ -130,7 +153,7 @@ export function SimulationStage({ entry }: { entry: SimulationEntry }) {
 
       <StageHud
         entry={entry}
-        ready={status === 'ready'}
+        ready={pageReady}
         tier={tier}
         playing={playing}
         params={params}
@@ -160,28 +183,15 @@ export function SimulationStage({ entry }: { entry: SimulationEntry }) {
         previous={previous ? { slug: previous.slug, title: previous.meta.title } : null}
         next={next ? { slug: next.slug, title: next.meta.title } : null}
         onNavigateSimulation={(slug) => navigate(`/sim/${slug}`)}
+        customUi={ui.customUi}
+        hideDefaultControls={ui.hideDefaultControls}
       />
 
-      {status !== 'ready' ? (
-        <div className="pointer-events-none absolute inset-0 z-20 grid place-items-center p-6">
-          <StatusCard
-            className="pointer-events-auto"
-            title={status === 'loading' ? 'Loading' : 'Could not start'}
-            description={
-              status === 'loading'
-                ? 'Loading the simulation...'
-                : 'This simulation could not start. WebGL may be unavailable in this browser.'
-            }
-            action={
-              status === 'failed' ? (
-                <Button variant="secondary" onClick={() => window.location.reload()}>
-                  Reload
-                </Button>
-              ) : null
-            }
-          />
-        </div>
-      ) : null}
+      <StageStatusOverlay
+        loading={pageLoading}
+        failed={pageFailed}
+        hostFailed={status === 'failed'}
+      />
     </div>
   );
 }

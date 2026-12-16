@@ -49,7 +49,7 @@ Wheel zoom works only after the canvas is clicked or focused; before that the st
 
 - Controls belong to the simulation. `meta.ts` declares ranges, choices, toggles and presets; the generated dock, phone sheet and keyboard shortcuts are the default built from that declaration. A simulation with a bespoke interface presents its own direct manipulation and controls inside the stage instead, under the shared frame and rules below.
 - The page is a place to watch first and tune second. A simulation starts running and should stay interesting without input: ambient motion, a slow orbit, drifting particles or a small event that the model itself produces. Do not add a UI timer that fakes activity, and do not add pops or bounces where the model has no reason for them. Reduced motion starts paused.
-- Live readouts and data displays belong to the simulation's story. The shared readout slot is not built yet; until bespoke interfaces are wired, the current Lorenz page stays deliberately clean. When a scene benefits from numbers, graphs or charts, use the shared slot once it exists or include them in that simulation's own interface.
+- Live readouts and data displays belong to the simulation's story. A scene with a bespoke interface can show its own readouts, graphs and charts through `instance.read()` and `useSimulationReadout`. The default interface has no readout slot yet, so the current Lorenz page stays deliberately clean.
 - Listing cards use a captured frame of the simulation, lazy-loaded, with a token-drawn fallback while it loads or when it is missing. The screenshot is part of the card, not a decorative image beside it. The card arrow is only the open action.
 - Small screens are the same page, not a reduced copy: one bottom tray, compact edge keys, the parameter sheet, and the same theme and info controls. Every card keeps a 12 px gap from its neighbour and a 16 px page gutter; nothing touches the viewport edge.
 - The stage bar h1 is the title that must stay whole at 320 px. The category crumb above it can truncate; the back key and the category page carry the full name.
@@ -65,7 +65,20 @@ The page is not one fixed template. The shared frame stays consistent: the stage
 
 Every bespoke piece still uses design tokens and shared shadcn primitives where they fit, follows light and dark, works by keyboard and screen reader, and stays inside the performance budget. The generated `ControlSpec` dock remains the default when a scene is mostly parameter tuning.
 
-Current state: the generic dock and phone tray are the only interface wired today. A folder-per-simulation UI hook is a small contract extension for the engine and playground, to be built before the first scene that needs it. This does not change the rule that adding a simulation never edits a shared file.
+### Adding a bespoke interface
+
+Add an optional `ui.tsx` to the simulation folder and default-export a React component typed `SimUiComponent`. The registry discovers it lazily like `index.ts`, so it loads only on that simulation route and never touches the app shell. When `ui.tsx` exists it replaces the generated dock, phone tray, transport, presets dialog and hint. The shared stage bar, previous/next keys, info dialog, theme and loading/error states stay.
+
+`ui.tsx` receives `SimUiProps`:
+
+- `meta`, `controls`, `presets`, `params`, `setParam` and `applyPreset` for the scene's own controls and preset handling.
+- `playing`, `play`, `pause`, `togglePlay` and `reset` for playback. Under reduced motion the scene starts paused, so a bespoke interface must show a visible Play/Pause control.
+- `action(id, payload?)` forwards to `instance.action?.(id, payload)` for direct commands such as add wedge, open gate, brake or break. `read()` returns the latest snapshot from `instance.read?.()`. `useSimulationReadout(read, { hz })` polls it for live numbers, speech bubbles and charts without re-rendering every frame.
+- `theme`, `tier` and `reportInsets(partial)`. The last replaces the extra space the custom UI reserves at the stage edges; the playground adds it to the measured shared bar so the camera inset keeps the subject clear.
+
+The custom component lives inside the same fading HUD layer as the default controls, so pointer movement reveals it, `H` hides it and keyboard focus inside it keeps it visible. It is mounted on a pointer-pass-through layer; interactive parts set `pointer-events-auto`. It must reflow on phones with 44 px touch targets, use tokens and shared shadcn primitives where they fit, keep keyboard and screen reader access, and stay inside the 60 KB simulation budget together with `index.ts`.
+
+`ui.tsx` is optional and folder-local. Adding or changing it still never edits a shared file.
 
 ## Design rules
 
@@ -74,7 +87,7 @@ These are the decisions the interface is held to. The source tests and browser t
 - Radius: 12 px for controls, 16 px for surfaces, 8 px for menu rows. A rectangular button never becomes a pill. The edge navigation keys are the one exception: they are small canvas chips and read as a pill on purpose. Other pills are reserved for shapes where the pill is the control, such as the switch and the slider thumb. The play button is a rectangular key, not a circle.
 - Focus is a 2 px outline in the violet focus colour, tight to the border. No Tailwind `ring-*` focus and no offset that can land on a neighbouring label. The compact number box replaces its border on focus instead of drawing outside it. A source test enforces the shared outline on Button, Input, Select, Switch, Slider and Badge.
 - Borders are 1 px theme borders. No decorative corner brackets, no border plus a ring saying the same thing, and no extra panel around a panel. Controls use the shared Button, Input, Select, Switch and Slider in the header, the HUD and the style guide. Header nav items and footer links use the shared NavItem and TextLink; the current header item is a soft accent tint with a hairline border, not an inset underline.
-- One flat stage bar holds the back key, title, summary and system keys; previous and next are edge chips below it. There is one transport, one parameter dock and one phone tray. The info is one dialog or bottom sheet. The old title card plus system strip, the side drawer and the stage footer are gone. Elements keep a 12 px minimum gap at the HUD edges; the side gutter is 16 px on small screens and 24 px above 640 px.
+- One flat stage bar holds the back key, title, summary and system keys; previous and next are edge chips below it. The default interface has one transport, one parameter dock and one phone tray; a bespoke interface replaces those with its own layout. The info is one dialog or bottom sheet. The old title card plus system strip, the side drawer and the stage footer are gone. Elements keep a 12 px minimum gap at the HUD edges; the side gutter is 16 px on small screens and 24 px above 640 px.
 - The simulation page follows the light and dark choice end to end: canvas, HUD, menus, dialogs and transport. A simulation that needs different blending or colour treatment implements `setTheme` and reads the tokens again.
 - Sliders align the number box with the slider track, with the unit inside the box, min and max helper text below and a 44 px target. Labels stay above the row. The compact box turns its own border violet on focus so the focus never overlays the track or the label.
 - Tooltips are the shadcn Tooltip only, with a `kbd` shortcut when one exists. Icon-only buttons carry an `aria-label`; there are no native `title` attributes.
@@ -95,7 +108,7 @@ Hard limits, not goals, because the audience includes mid-range phones on slow n
 
 - App shell JavaScript: at most 150 KB gzipped.
 - three.js: at most 140 KB gzipped, loaded only when a 3D view mounts.
-- Each simulation: at most 60 KB gzipped, loaded only when opened.
+- Each simulation: at most 60 KB gzipped, loaded only when opened. The scene chunk (`index.ts`) and optional interface chunk (`ui.tsx`) count together.
 - Rendered pixels: at most 2.5 million on any screen; a 4K monitor renders lower and scales up.
 - Frame rate: aim for 60, never accept under 30.
 - Per scene: under 100 draw calls, under 150,000 triangles, no shadows by default, no image textures where a shader will do.
@@ -123,6 +136,7 @@ src/
   simulations/<category>/<simulation>/
     meta.ts       slug, title, summary, difficulty, controls, ambient profile
     index.ts      the scene, created by the engine
+    ui.tsx        optional bespoke interface, loaded lazily
     model.ts      pure logic, no three.js
     index.test.ts
 ```
@@ -136,7 +150,7 @@ Rules that keep contributions reviewable:
 - Anything pure lives in `model.ts`, with tests first.
 - `index.ts` imports only what it uses from `three` and `three/addons`.
 - Colour, spacing, radii and motion come from tokens; no raw colour outside `src/index.css`, including in arbitrary values or inline styles.
-- A simulation shares the stage frame and tokens, but owns the experience inside it. Simple scenes declare controls and let the playground render; bespoke scenes ship their own interface through the simulation UI hook once it exists.
+- A simulation shares the stage frame and tokens, but owns the experience inside it. Simple scenes declare controls and let the playground render; bespoke scenes ship their own interface through the optional `ui.tsx`.
 
 ## Simulation contract
 
@@ -161,9 +175,13 @@ interface SimInstance {
   setQuality?(tier: QualityTier): void;
   setTheme?(theme: ColorScheme): void;
   energy?(): number; // 0 to 1, drives the ambient intensity
+  action?(id: string, payload?: unknown): void; // commands from ui.tsx
+  read?(): SimulationRead; // latest numbers, flags or short strings for ui.tsx
   dispose(): void;
 }
 ```
+
+The full prop list for an optional `ui.tsx` is `SimUiProps` in `src/engine/contract.ts`.
 
 `SimContext` gives the scene, camera, renderer, a seeded random function, the current quality tier, the page theme and the canvas size. A simulation never creates a renderer or canvas and never reads the clock. Reading design tokens in `create()` and in `setTheme()` with `getComputedStyle` is the only DOM touch allowed; do not query the DOM in `update`, `pointer` or `resize`. `setTheme()` is how a scene follows the light and dark switch without a reload. Time arrives as fixed steps with seeded randomness, so tests and screenshots are repeatable. `dispose()` releases geometries, materials and textures; the engine does not guess.
 

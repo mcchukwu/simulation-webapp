@@ -33,6 +33,16 @@ const definition: SimulationDefinition = {
       energy() {
         return energyValue;
       },
+      action(id, payload) {
+        if (id === 'tap') {
+          actionCount += 1;
+        } else if (id === 'mode') {
+          readMode = String(payload);
+        }
+      },
+      read() {
+        return { count: actionCount, mode: readMode };
+      },
       dispose() {},
     };
   },
@@ -47,6 +57,8 @@ let tiers: string[] = [];
 let intensities: number[] = [];
 let receivedInsets: ProbeInsets | null = null;
 let energyValue = 0.5;
+let actionCount = 0;
+let readMode = 'probe';
 
 function viewSnapshot(): ViewSnapshot | null {
   if (!currentContext || !currentContext.camera.view || !currentContext.camera.view.enabled) {
@@ -111,6 +123,8 @@ probeWindow.__probeHost = async ({ width, height, padding }) => {
   intensities = [];
   receivedInsets = null;
   energyValue = 0.5;
+  actionCount = 0;
+  readMode = 'probe';
 
   currentHandle = await mount(stage, definition, {
     canvasLabel: 'Probe scene',
@@ -146,4 +160,15 @@ probeWindow.__probeStart = () => {
 
 probeWindow.__probeEnergy = (value: number) => {
   energyValue = value;
+};
+
+probeWindow.__probeAction = (id, payload) => {
+  if (!currentHandle) throw new Error('no probe mounted');
+  currentHandle.action(id, payload);
+};
+
+probeWindow.__probeRead = () => {
+  if (!currentHandle) throw new Error('no probe mounted');
+  const data = currentHandle.read();
+  return { count: Number(data.count ?? 0), mode: String(data.mode ?? '') };
 };

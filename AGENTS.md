@@ -11,7 +11,7 @@ Tests: Vitest for logic, Playwright for the browser. Lint: oxlint.
 
 ```
 src/categories/<category-slug>.ts                  one file per category
-src/simulations/<category-slug>/<simulation-slug>/ meta.ts, index.ts, model.ts, index.test.ts
+src/simulations/<category-slug>/<simulation-slug>/ meta.ts, index.ts, model.ts, index.test.ts, optional ui.tsx
 src/engine/, src/playground/                       loop, quality, view insets, stage HUD and overlays
 src/index.css, src/components/ui/                  theme tokens and shadcn components
 ```

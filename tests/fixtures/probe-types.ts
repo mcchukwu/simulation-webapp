@@ -44,6 +44,11 @@ export interface ProbeSnapshot {
   resizes: ResizeCall[];
 }
 
+export interface ProbeRead {
+  count: number;
+  mode: string;
+}
+
 export interface ProbeWindow extends Window {
   __probeHost: (options: ProbeOptions) => Promise<ProbeSnapshot>;
   __probeSnapshot: () => ProbeSnapshot;
@@ -52,4 +57,6 @@ export interface ProbeWindow extends Window {
   __probePause: () => void;
   __probeStart: () => void;
   __probeEnergy: (value: number) => void;
+  __probeAction: (id: string, payload?: unknown) => void;
+  __probeRead: () => ProbeRead;
 }

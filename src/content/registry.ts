@@ -1,4 +1,4 @@
-import type { SimulationDefinition } from '../engine/contract';
+import type { SimulationDefinition, SimUiComponent } from '../engine/contract';
 import type { Category, SimulationEntry, SimulationMetadata } from './types';
 
 interface CategoryModule {
@@ -11,6 +11,10 @@ interface MetaModule {
 
 interface DefinitionModule {
   default: SimulationDefinition;
+}
+
+interface UiModule {
+  default?: SimUiComponent;
 }
 
 export interface DiscoveredCategory {
@@ -27,6 +31,7 @@ export interface DiscoveredSimulation {
 const categoryModules = import.meta.glob<CategoryModule>('../categories/*.ts', { eager: true });
 const metaModules = import.meta.glob<MetaModule>('../simulations/*/*/meta.ts', { eager: true });
 const definitionModules = import.meta.glob<DefinitionModule>('../simulations/*/*/index.ts');
+const uiModules = import.meta.glob<UiModule>('../simulations/*/*/ui.tsx');
 
 function compare(left: string, right: string): number {
   return left < right ? -1 : left > right ? 1 : 0;
@@ -76,11 +81,22 @@ export function readDefinition(path: string, module: unknown): SimulationDefinit
   return definition as SimulationDefinition;
 }
 
+export function readUi(path: string, module: unknown): SimUiComponent {
+  const component = (module as { default?: unknown } | undefined)?.default;
+  if (typeof component !== 'function') {
+    throw new Error(`${path} must default-export a UI component`);
+  }
+  return component as SimUiComponent;
+}
+
 function entryFor({ category, slug, definition }: DiscoveredSimulation): SimulationEntry {
   const globPath = `../simulations/${category}/${slug}/index.ts`;
   const path = `${category}/${slug}/index.ts`;
+  const uiGlobPath = `../simulations/${category}/${slug}/ui.tsx`;
+  const uiPath = `${category}/${slug}/ui.tsx`;
+  const loadUiModule = uiModules[uiGlobPath];
 
-  return {
+  const entry: SimulationEntry = {
     ...definition,
     category,
     slug,
@@ -92,6 +108,12 @@ function entryFor({ category, slug, definition }: DiscoveredSimulation): Simulat
       return readDefinition(path, await load());
     },
   };
+
+  if (loadUiModule) {
+    entry.loadUi = async () => readUi(uiPath, await loadUiModule());
+  }
+
+  return entry;
 }
 
 export function allSimulations(): SimulationEntry[] {

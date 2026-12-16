@@ -1,3 +1,4 @@
+import type { ComponentType } from 'react';
 import type { PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 import type { QualityTier } from './quality';
 import type { ViewInsets } from './viewInsets';
@@ -5,6 +6,9 @@ import type { ViewInsets } from './viewInsets';
 export type ParamValue = number | string | boolean;
 
 export type ColorScheme = 'light' | 'dark';
+
+/** Latest numbers, flags or short strings a simulation exposes to its own UI. */
+export type SimulationRead = Readonly<Record<string, number | string | boolean>>;
 
 /** One control the engine builds for a simulation. Defaults live on the spec. */
 export type ControlSpec =
@@ -94,6 +98,10 @@ export interface SimInstance {
   setInsets?(insets: ViewInsets): void;
   /** 0 to 1, drives ambient sound intensity. */
   energy?(): number;
+  /** Commands from a bespoke page UI, such as brake, add, open or destroy. */
+  action?(id: string, payload?: unknown): void;
+  /** Latest numbers, flags or short strings for custom readouts and charts. */
+  read?(): SimulationRead;
   dispose(): void;
 }
 
@@ -102,6 +110,29 @@ export interface Preset {
   label: string;
   params: Record<string, ParamValue>;
 }
+
+/** Props passed to an optional folder-local ui.tsx component. */
+export interface SimUiProps {
+  meta: SimMeta;
+  controls: readonly ControlSpec[];
+  presets: readonly Preset[];
+  params: Readonly<Record<string, ParamValue>>;
+  setParam(id: string, value: ParamValue): void;
+  applyPreset(preset: Preset): void;
+  playing: boolean;
+  play(): void;
+  pause(): void;
+  togglePlay(): void;
+  reset(): void;
+  action(id: string, payload?: unknown): void;
+  read(): SimulationRead;
+  theme: ColorScheme;
+  tier: QualityTier;
+  /** Replaces the extra space reserved by this UI so the camera stays clear. */
+  reportInsets(insets: Partial<ViewInsets>): void;
+}
+
+export type SimUiComponent = ComponentType<SimUiProps>;
 
 export interface SimulationDefinition {
   meta: SimMeta;

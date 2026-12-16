@@ -1,8 +1,13 @@
 import type { PointerEvent as ReactPointerEvent, RefObject } from 'react';
 import type { SimulationEntry } from '../content/types';
-import type { ParamValue, Preset } from '../engine/contract';
+import type { ParamValue, Preset, SimUiComponent, SimUiProps } from '../engine/contract';
 import type { QualityTier } from '../engine/quality';
 import type { StageNeighbour } from './StageEdgeNav';
+
+export interface CustomStageUi {
+  Component: SimUiComponent;
+  props: SimUiProps;
+}
 
 export interface StageHudProps {
   entry: SimulationEntry;
@@ -36,4 +41,6 @@ export interface StageHudProps {
   previous: StageNeighbour | null;
   next: StageNeighbour | null;
   onNavigateSimulation(slug: string): void;
+  customUi: CustomStageUi | null;
+  hideDefaultControls: boolean;
 }

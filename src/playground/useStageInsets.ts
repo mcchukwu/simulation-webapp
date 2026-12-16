@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { RefObject } from 'react';
 import type { ViewInsets } from '../engine/viewInsets';
+import { computeStageInsets, normalizeInsets } from './stageInsets';
 
 interface StageInsetsOptions {
   /** Measurements only make sense once the HUD controls have mounted. */
@@ -9,6 +10,8 @@ interface StageInsetsOptions {
   topRef: RefObject<HTMLElement | null>;
   dockRef: RefObject<HTMLElement | null>;
   bottomRef: RefObject<HTMLElement | null>;
+  /** Extra space reserved by a bespoke simulation interface. */
+  extra?: ViewInsets;
 }
 
 interface Sizes {
@@ -30,6 +33,7 @@ export function useStageInsets({
   topRef,
   dockRef,
   bottomRef,
+  extra,
 }: StageInsetsOptions): ViewInsets {
   const [sizes, setSizes] = useState<Sizes>(EMPTY);
 
@@ -57,23 +61,8 @@ export function useStageInsets({
     return () => observer.disconnect();
   }, [active, bottomRef, desktop, dockRef, topRef]);
 
-  return useMemo(() => {
-    if (!active) {
-      return { top: 0, right: 0, bottom: 0, left: 0 };
-    }
-    if (desktop) {
-      return {
-        top: sizes.top + 36,
-        right: sizes.dock > 0 ? sizes.dock + 24 : 0,
-        bottom: sizes.bottom > 0 ? sizes.bottom + 24 : 0,
-        left: 0,
-      };
-    }
-    return {
-      top: sizes.top + 28,
-      right: 0,
-      bottom: sizes.bottom > 0 ? sizes.bottom + 32 : 0,
-      left: 0,
-    };
-  }, [active, desktop, sizes]);
+  return useMemo(
+    () => computeStageInsets({ active, desktop, ...sizes }, normalizeInsets(extra)),
+    [active, desktop, extra, sizes],
+  );
 }

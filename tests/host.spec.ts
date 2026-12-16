@@ -148,6 +148,25 @@ test('reports playback and the starting tier', async ({ page }) => {
   expect(resumed.playback).toEqual([true, false, true]);
 });
 
+test('forwards actions and reads simulation data', async ({ page }) => {
+  await mountProbe(page, '0');
+  expect(await page.evaluate(() => (window as unknown as ProbeWindow).__probeRead())).toEqual({
+    count: 0,
+    mode: 'probe',
+  });
+
+  await page.evaluate(() => {
+    const probe = window as unknown as ProbeWindow;
+    probe.__probeAction('tap');
+    probe.__probeAction('mode', 'manual');
+  });
+
+  expect(await page.evaluate(() => (window as unknown as ProbeWindow).__probeRead())).toEqual({
+    count: 1,
+    mode: 'manual',
+  });
+});
+
 test('feeds clamped energy to the audio sink', async ({ page }) => {
   const initial = await mountProbe(page, '0');
   await page.waitForFunction(() => {
