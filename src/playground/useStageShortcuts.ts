@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { shortcutFor, type ShortcutAction } from './shortcuts';
 
 export type StageAction = Exclude<ShortcutAction, 'previous' | 'next'>;
@@ -31,6 +31,11 @@ export function useStageShortcuts({
   nextSlug,
   onNavigate,
 }: ShortcutOptions) {
+  const callbacks = useRef({ onAction, onNavigate });
+  useEffect(() => {
+    callbacks.current = { onAction, onNavigate };
+  });
+
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (modalOpen) {
@@ -48,17 +53,17 @@ export function useStageShortcuts({
 
       event.preventDefault();
       if (action === 'previous') {
-        if (previousSlug) onNavigate(previousSlug);
+        if (previousSlug) callbacks.current.onNavigate(previousSlug);
         return;
       }
       if (action === 'next') {
-        if (nextSlug) onNavigate(nextSlug);
+        if (nextSlug) callbacks.current.onNavigate(nextSlug);
         return;
       }
-      onAction(action);
+      callbacks.current.onAction(action);
     }
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [modalOpen, nextSlug, onAction, onNavigate, previousSlug]);
+  }, [modalOpen, nextSlug, previousSlug]);
 }

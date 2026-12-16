@@ -133,6 +133,19 @@ test('fades the HUD after four seconds and returns on pointer movement', async (
   await expect(hud).toHaveAttribute('data-hud-visible', 'true');
 });
 
+test('runs a shortcut on the first press while the HUD is faded', async ({ page }) => {
+  await page.goto('/sim/lorenz');
+  const hud = page.locator('[data-hud-visible]');
+  await expect(hud).toHaveAttribute('data-hud-visible', 'false');
+
+  await page.keyboard.press('m');
+  await expect(page.getByRole('button', { name: 'Unmute sound' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(hud).toHaveAttribute('data-hud-visible', 'true');
+});
+
 test('holds the first wheel until the canvas is focused, then releases it', async ({ page }) => {
   await page.goto('/sim/lorenz');
   const stage = page.locator('[data-slot="stage"]');
