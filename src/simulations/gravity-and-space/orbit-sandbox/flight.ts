@@ -1,5 +1,6 @@
 import { AdditiveBlending, Color, LineBasicMaterial, NormalBlending, type Scene } from 'three';
 import { readToken } from '../../../design/readToken';
+import { playWorldSfx } from '../../../engine/audio/context';
 import type { ColorScheme } from '../../../engine/contract';
 import { appendLink, createTrail, showTail } from '../../../engine/trail';
 import type { OrbitBodies } from './bodies';
@@ -92,6 +93,7 @@ export function createFlight(
       status = 'impact';
       bodies.placeSatellite(0, 0, false);
       effects.trigger(state.x, state.z, 'warning');
+      playWorldSfx('impact');
       return;
     }
     append(fromX, fromZ, state.x, state.z);

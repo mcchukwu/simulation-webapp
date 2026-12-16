@@ -6,6 +6,48 @@ export const WORLD_SFX_SPECS = {
     tones: [400, 500] as const,
     attack: 0.012,
     release: 0.05,
+    noise: 0,
+    noiseDecay: 18,
+  },
+  wing: {
+    duration: 0.34,
+    tones: [196, 294] as const,
+    attack: 0.035,
+    release: 0.16,
+    noise: 0.12,
+    noiseDecay: 9,
+  },
+  flutter: {
+    duration: 0.42,
+    tones: [520, 780] as const,
+    attack: 0.025,
+    release: 0.2,
+    noise: 0.85,
+    noiseDecay: 11,
+  },
+  drop: {
+    duration: 0.22,
+    tones: [760, 1140] as const,
+    attack: 0.004,
+    release: 0.1,
+    noise: 0.18,
+    noiseDecay: 30,
+  },
+  launch: {
+    duration: 0.55,
+    tones: [90, 135] as const,
+    attack: 0.04,
+    release: 0.28,
+    noise: 0.55,
+    noiseDecay: 5,
+  },
+  impact: {
+    duration: 0.32,
+    tones: [70, 105] as const,
+    attack: 0.004,
+    release: 0.16,
+    noise: 0.45,
+    noiseDecay: 16,
   },
 } as const;
 
@@ -23,15 +65,24 @@ function hornWave(phase: number): number {
   );
 }
 
+function seedFor(kind: WorldSfxKind): number {
+  let seed = 0x9e3779b9;
+  for (const letter of kind) {
+    seed = Math.imul(seed ^ letter.charCodeAt(0), 16777619) >>> 0;
+  }
+  return seed;
+}
+
 /**
- * Renders a two-tone car horn. Like the UI cues it is pure samples, so duration,
- * loudness, edges and the two partials are testable without an AudioContext.
+ * Renders a short world event. Like the UI cues it is pure samples, so duration,
+ * loudness, edges, partials and deterministic noise are testable without a context.
  */
 export function renderWorldSfx(kind: WorldSfxKind, sampleRate: number): Float32Array {
   const spec = WORLD_SFX_SPECS[kind];
   const rate = Number.isFinite(sampleRate) && sampleRate > 0 ? sampleRate : 48_000;
   const length = Math.max(1, Math.round(spec.duration * rate));
   const samples = new Float32Array(length);
+  let noiseSeed = seedFor(kind);
 
   for (let index = 0; index < length; index += 1) {
     const time = index / rate;
@@ -40,7 +91,13 @@ export function renderWorldSfx(kind: WorldSfxKind, sampleRate: number): Float32A
     const tone =
       0.55 * hornWave(2 * Math.PI * spec.tones[0] * time) +
       0.45 * hornWave(2 * Math.PI * spec.tones[1] * time);
-    samples[index] = attack * release * tone;
+    let noise = 0;
+    if (spec.noise > 0) {
+      noiseSeed = (Math.imul(noiseSeed, 1664525) + 1013904223) >>> 0;
+      const raw = (noiseSeed / 0xffffffff) * 2 - 1;
+      noise = raw * spec.noise * Math.exp(-spec.noiseDecay * time);
+    }
+    samples[index] = attack * release * (tone + noise);
   }
 
   let total = 0;

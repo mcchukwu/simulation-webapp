@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { WORLD_SFX_SPECS, renderWorldSfx } from './worldSfx';
+import { WORLD_SFX_SPECS, renderWorldSfx, type WorldSfxKind } from './worldSfx';
 
 const RATE = 48_000;
+const KINDS = Object.keys(WORLD_SFX_SPECS) as WorldSfxKind[];
 
 function peak(samples: Float32Array): number {
   let value = 0;
@@ -17,6 +18,15 @@ function mean(samples: Float32Array): number {
     total += sample;
   }
   return total / samples.length;
+}
+
+function roughness(samples: Float32Array): number {
+  let total = 0;
+  for (let index = 1; index < samples.length; index += 1) {
+    const diff = (samples[index] ?? 0) - (samples[index - 1] ?? 0);
+    total += diff * diff;
+  }
+  return Math.sqrt(total / Math.max(1, samples.length - 1));
 }
 
 function toneMagnitude(
@@ -51,10 +61,12 @@ describe('world event sounds', () => {
   });
 
   it('starts and ends in silence with no DC offset', () => {
-    const horn = renderWorldSfx('horn', RATE);
-    expect(horn[0]).toBe(0);
-    expect(horn[horn.length - 1]).toBe(0);
-    expect(Math.abs(mean(horn))).toBeLessThan(0.005);
+    for (const kind of KINDS) {
+      const samples = renderWorldSfx(kind, RATE);
+      expect(samples[0], kind).toBe(0);
+      expect(samples[samples.length - 1], kind).toBe(0);
+      expect(Math.abs(mean(samples)), kind).toBeLessThan(0.005);
+    }
   });
 
   it('carries both car-horn tones rather than a single beep', () => {
@@ -67,9 +79,47 @@ describe('world event sounds', () => {
     expect(high).toBeGreaterThan(low * 0.4);
   });
 
-  it('is deterministic', () => {
-    expect(Array.from(renderWorldSfx('horn', RATE))).toEqual(
-      Array.from(renderWorldSfx('horn', RATE)),
+  it('keeps every world sound short, audible and deterministic', () => {
+    for (const kind of KINDS) {
+      const spec = WORLD_SFX_SPECS[kind];
+      const samples = renderWorldSfx(kind, RATE);
+      expect(samples.length, kind).toBe(Math.round(spec.duration * RATE));
+      expect(spec.duration, kind).toBeGreaterThanOrEqual(0.15);
+      expect(spec.duration, kind).toBeLessThanOrEqual(0.8);
+      expect(peak(samples), kind).toBeGreaterThan(0.05);
+      expect(peak(samples), kind).toBeLessThan(0.9);
+      expect(Array.from(renderWorldSfx(kind, RATE)), kind).toEqual(Array.from(samples));
+    }
+  });
+
+  it('gives each scene event its own character', () => {
+    const horn = renderWorldSfx('horn', RATE);
+    const wing = renderWorldSfx('wing', RATE);
+    const flutter = renderWorldSfx('flutter', RATE);
+    const drop = renderWorldSfx('drop', RATE);
+    const launch = renderWorldSfx('launch', RATE);
+    const impact = renderWorldSfx('impact', RATE);
+
+    expect(toneMagnitude(wing, 196, 0.04, 0.25)).toBeGreaterThan(
+      toneMagnitude(wing, 70, 0.04, 0.25) * 3,
     );
+    expect(toneMagnitude(drop, 760, 0.01, 0.15)).toBeGreaterThan(
+      toneMagnitude(drop, 300, 0.01, 0.15) * 3,
+    );
+    expect(toneMagnitude(launch, 90, 0.05, 0.35)).toBeGreaterThan(
+      toneMagnitude(launch, 400, 0.05, 0.35) * 2,
+    );
+    expect(toneMagnitude(impact, 70, 0.01, 0.2)).toBeGreaterThan(
+      toneMagnitude(impact, 400, 0.01, 0.2) * 2,
+    );
+    expect(roughness(flutter)).toBeGreaterThan(roughness(horn) * 2);
+    expect(specTonesDistinct()).toBe(true);
   });
 });
+
+function specTonesDistinct(): boolean {
+  const pairs = KINDS.map(
+    (kind) => `${WORLD_SFX_SPECS[kind].tones[0]}-${WORLD_SFX_SPECS[kind].tones[1]}`,
+  );
+  return new Set(pairs).size === pairs.length;
+}

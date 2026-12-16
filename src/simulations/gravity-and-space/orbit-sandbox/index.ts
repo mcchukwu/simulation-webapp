@@ -1,5 +1,6 @@
 import { Color, Vector3 } from 'three';
 import { readToken } from '../../../design/readToken';
+import { playWorldSfx } from '../../../engine/audio/context';
 import type {
   ColorScheme,
   ParamValue,
@@ -66,10 +67,11 @@ function create(ctx: SimContext): SimInstance {
     return aimDir.set(Math.sin(angle), 0, Math.cos(angle));
   }
 
-  function launchFlow(speedKm: number, directionDeg: number): void {
+  function launchFlow(speedKm: number, directionDeg: number, sound = true): void {
     const safeSpeed = clamp(speedKm, SPEED.min, SPEED.max);
     const safeDirection = clamp(directionDeg, -180, 180);
     flight.launch(safeSpeed, safeDirection);
+    if (sound) playWorldSfx('launch');
     bodies.setAim(aimVector(safeDirection), false);
     previewTimer = 0;
     hidePreview();
@@ -98,7 +100,7 @@ function create(ctx: SimContext): SimInstance {
   view.frame(width, height, insets);
   applyTheme(ctx.theme);
   bodies.setAim(aimVector(params.direction), false);
-  launchFlow(params.speed, params.direction);
+  launchFlow(params.speed, params.direction, false);
   flight.warmUp(WARM_UP_STEPS, FIXED_STEP);
   effects.reset();
 

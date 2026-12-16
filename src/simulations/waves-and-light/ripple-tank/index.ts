@@ -1,5 +1,6 @@
 import { Color } from 'three';
 import { readToken } from '../../../design/readToken';
+import { playWorldSfx } from '../../../engine/audio/context';
 import type {
   ColorScheme,
   ParamValue,
@@ -102,6 +103,7 @@ function create(ctx: SimContext): SimInstance {
   function dropStone(x: number, z: number): void {
     dropAt(tank, x, z, DROP_AMPLITUDE, DROP_RADIUS);
     splash.trigger(x, z);
+    playWorldSfx('drop');
     drops += 1;
   }
 
