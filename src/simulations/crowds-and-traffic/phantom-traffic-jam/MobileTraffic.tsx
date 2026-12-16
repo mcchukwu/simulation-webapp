@@ -1,5 +1,5 @@
 import { useState, type RefObject } from 'react';
-import { CircleStop, Gauge, Pause, Play, RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { CircleStop, Pause, Play, RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -16,7 +16,6 @@ import { SoundControl } from '../../../app/SoundControl';
 import type { ControlSpec, ParamValue, Preset } from '../../../engine/contract';
 import type { QualityTier } from '../../../engine/quality';
 import { PresetList, SliderList } from './TrafficControls';
-import { TrafficReadout } from './TrafficReadout';
 
 interface MobileTrafficProps {
   title: string;
@@ -25,7 +24,6 @@ interface MobileTrafficProps {
   params: Readonly<Record<string, ParamValue>>;
   speed: number;
   slow: number;
-  history: readonly number[];
   playing: boolean;
   tier: QualityTier;
   chipRef: RefObject<HTMLDivElement | null>;
@@ -44,7 +42,6 @@ export function MobileTraffic({
   params,
   speed,
   slow,
-  history,
   playing,
   tier,
   chipRef,
@@ -62,14 +59,29 @@ export function MobileTraffic({
       <div
         ref={chipRef}
         data-slot="traffic-readout"
-        className="pointer-events-none absolute top-[calc(var(--stage-bar-height,56px)_+_0.75rem)] left-1/2 flex h-11 -translate-x-1/2 items-center gap-2 rounded-full border border-border/70 bg-background/85 px-3.5 text-xs font-semibold whitespace-nowrap shadow-sm backdrop-blur-md"
+        className="pointer-events-none absolute top-[calc(var(--stage-bar-height,56px)_+_0.75rem)] left-1/2 flex h-11 -translate-x-1/2 items-center gap-2.5 rounded-full border border-border/70 bg-background/85 px-3.5 whitespace-nowrap shadow-sm backdrop-blur-md"
       >
-        <Gauge className="size-4 text-accent" aria-hidden="true" />
-        <span className="tabular-nums">{Math.round(speed)} km/h</span>
-        <span className="text-muted-foreground" aria-hidden="true">
-          ·
+        <span className="relative flex size-2" aria-hidden="true">
+          <span className="absolute inline-flex size-full rounded-full bg-accent opacity-60 motion-safe:animate-ping" />
+          <span className="relative inline-flex size-2 rounded-full bg-accent" />
         </span>
-        <span className="tabular-nums">{slow} slow</span>
+        <span className="font-display text-base leading-none tabular-nums">
+          {Math.round(speed)}
+          <span className="ml-1 text-[0.6875rem] font-normal text-muted-foreground">km/h</span>
+        </span>
+        <span className="h-4 w-px bg-border" aria-hidden="true" />
+        <span className="text-[0.6875rem] font-semibold tracking-[0.1em] text-muted-foreground uppercase">
+          Slow
+        </span>
+        <span
+          className={
+            slow > 0
+              ? 'text-sm font-semibold text-warning tabular-nums'
+              : 'text-sm font-semibold tabular-nums'
+          }
+        >
+          {slow}
+        </span>
       </div>
 
       <div
@@ -80,6 +92,7 @@ export function MobileTraffic({
         <div className="glass pointer-events-auto flex max-w-full items-center gap-1 p-1.5">
           <Button
             type="button"
+            variant="secondary"
             size="icon-lg"
             aria-label={playing ? 'Pause' : 'Play'}
             onClick={onTogglePlay}
@@ -98,7 +111,7 @@ export function MobileTraffic({
           </Button>
           <Button
             type="button"
-            variant="secondary"
+            variant="default"
             size="sm"
             aria-label="Brake a car"
             className="px-2.5"
@@ -129,7 +142,6 @@ export function MobileTraffic({
                 <SheetDescription>Tune {title}. Changes apply while it runs.</SheetDescription>
               </SheetHeader>
               <div className="grid min-h-0 flex-1 gap-3 overflow-y-auto px-4 pb-4">
-                <TrafficReadout speed={speed} slow={slow} history={history} />
                 <SliderList controls={controls} params={params} onParam={onParam} />
                 <PresetList presets={presets} onPreset={onPreset} />
               </div>

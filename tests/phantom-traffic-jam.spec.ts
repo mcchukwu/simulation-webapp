@@ -49,30 +49,51 @@ test('mounts the phantom traffic jam without console errors', async ({ page }) =
   expect(errors).toEqual([]);
 });
 
-test('shows the custom desktop panel and applies the presets', async ({ page }) => {
+test('shows separate telemetry, controls and transport on desktop', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/sim/phantom-traffic-jam');
   await waitForStageReady(page);
   await revealHud(page);
 
+  const telemetry = page.locator('[data-slot="traffic-telemetry"]');
   const dock = page.locator('[data-slot="parameter-dock"]');
+  const transport = page.locator('[data-slot="traffic-transport"]');
+  await expect(telemetry).toBeVisible();
   await expect(dock).toBeVisible();
+  await expect(transport).toBeVisible();
+  await expect(telemetry.getByText('Live traffic')).toBeVisible();
+  await expect(
+    telemetry.getByRole('img', { name: /Average speed over the last six seconds/ }),
+  ).toBeVisible();
+  await expect(telemetry.getByText(/Click a car to tap its brakes/)).toBeVisible();
+  await expect(dock.getByRole('img')).toHaveCount(0);
+
   const density = dock.getByLabel('Density value');
   const following = dock.getByLabel('Following gap value');
   const reaction = dock.getByLabel('Reaction time value');
   await expect(density).toHaveValue('24');
   await expect(following).toHaveValue('10');
   await expect(reaction).toHaveValue('0.8');
-  await expect(
-    dock.getByRole('img', { name: /Average speed over the last six seconds/ }),
-  ).toBeVisible();
-  await expect(dock.getByText(/Click a car to tap its brakes/)).toBeVisible();
+  await expect(transport.getByRole('button', { name: 'Brake a car' })).toBeVisible();
 
-  const box = await dock.boundingBox();
-  if (!box) throw new Error('panel has no box');
+  const telemetryBox = await telemetry.boundingBox();
+  const dockBox = await dock.boundingBox();
+  const transportBox = await transport.boundingBox();
+  if (!telemetryBox || !dockBox || !transportBox) throw new Error('panel boxes not found');
+  expect(telemetryBox.x + telemetryBox.width).toBeLessThan(dockBox.x);
+  expect(telemetryBox.y + telemetryBox.height).toBeLessThan(transportBox.y);
+  expect(transportBox.x + transportBox.width / 2).toBeCloseTo(640, 0);
+
+  await expect
+    .poll(async () => (await stageDebug(page)).insets.left)
+    .toBeGreaterThanOrEqual(telemetryBox.width);
   const debug = await stageDebug(page);
-  expect(debug.insets.right).toBeGreaterThanOrEqual(box.width);
-  expect(box.y + box.height).toBeLessThanOrEqual(800);
+  expect(debug.insets.right).toBeGreaterThanOrEqual(dockBox.width);
+  expect(debug.insets.bottom).toBeGreaterThanOrEqual(transportBox.height);
+  const framed = await snapshot(page);
+  expect(framed.box.left).toBeGreaterThanOrEqual(debug.insets.left - 0.5);
+  expect(framed.box.right).toBeLessThanOrEqual(1280 - debug.insets.right + 0.5);
+  expect(framed.box.bottom).toBeLessThanOrEqual(800 - debug.insets.bottom + 0.5);
 
   await dock.getByRole('button', { name: 'Smooth flow' }).click();
   await expect(density).toHaveValue('14');
@@ -189,14 +210,14 @@ test('shows Play under reduced motion and follows the theme switch', async ({ pa
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
   await page.goto('/sim/phantom-traffic-jam');
   await waitForStageReady(page);
-  const dock = page.locator('[data-slot="parameter-dock"]');
-  await expect(dock.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
-  await expect(dock.getByRole('button', { name: 'Pause', exact: true })).toHaveCount(0);
+  const transport = page.locator('[data-slot="traffic-transport"]');
+  await expect(transport.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+  await expect(transport.getByRole('button', { name: 'Pause', exact: true })).toHaveCount(0);
 
   await page
     .locator('[data-slot="hud-top"]')
     .getByRole('button', { name: 'Switch to light theme' })
     .click();
   await expect(page.locator('html')).not.toHaveClass(/dark/);
-  await expect(dock).toBeVisible();
+  await expect(page.locator('[data-slot="traffic-telemetry"]')).toBeVisible();
 });

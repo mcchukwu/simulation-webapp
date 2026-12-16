@@ -21,22 +21,31 @@ export default function PhantomTrafficInterface({
   tier,
 }: SimUiProps) {
   const desktop = useMediaQuery('(min-width: 1100px)');
-  const { speed, slow, history, clearHistory } = useTrafficReadout(read);
-  const panelRef = useRef<HTMLDivElement>(null);
+  const { speed, slow, cars, history, clearHistory } = useTrafficReadout(read);
+  const telemetryRef = useRef<HTMLElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const transportRef = useRef<HTMLDivElement>(null);
   const trayRef = useRef<HTMLDivElement>(null);
   const chipRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (desktop) {
-      const node = panelRef.current;
-      if (!node) return;
+      const telemetry = telemetryRef.current;
+      const panel = panelRef.current;
+      const transport = transportRef.current;
+      if (!telemetry || !panel || !transport) return;
       const measure = () => {
-        const rect = node.getBoundingClientRect();
-        reportInsets({ right: Math.ceil(rect.width + 24) });
+        reportInsets({
+          left: Math.ceil(telemetry.getBoundingClientRect().width + 24),
+          right: Math.ceil(panel.getBoundingClientRect().width + 24),
+          bottom: Math.ceil(transport.getBoundingClientRect().height + 28),
+        });
       };
       measure();
       const observer = new ResizeObserver(measure);
-      observer.observe(node);
+      observer.observe(telemetry);
+      observer.observe(panel);
+      observer.observe(transport);
       return () => observer.disconnect();
     }
     const chip = chipRef.current;
@@ -82,7 +91,6 @@ export default function PhantomTrafficInterface({
         params={params}
         speed={speed}
         slow={slow}
-        history={history}
         playing={playing}
         tier={tier}
         chipRef={chipRef}
@@ -103,9 +111,12 @@ export default function PhantomTrafficInterface({
       params={params}
       speed={speed}
       slow={slow}
+      cars={cars}
       history={history}
       playing={playing}
+      telemetryRef={telemetryRef}
       panelRef={panelRef}
+      transportRef={transportRef}
       onTogglePlay={togglePlay}
       onReset={handleReset}
       onBrake={() => action('brake')}

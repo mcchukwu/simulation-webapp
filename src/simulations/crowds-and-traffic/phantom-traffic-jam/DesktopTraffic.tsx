@@ -1,4 +1,5 @@
 import type { RefObject } from 'react';
+import { SlidersHorizontal } from 'lucide-react';
 import type { ControlSpec, ParamValue, Preset } from '../../../engine/contract';
 import { ActionRow, PresetList, SliderList } from './TrafficControls';
 import { TrafficReadout } from './TrafficReadout';
@@ -9,9 +10,12 @@ interface DesktopTrafficProps {
   params: Readonly<Record<string, ParamValue>>;
   speed: number;
   slow: number;
+  cars: number;
   history: readonly number[];
   playing: boolean;
-  panelRef: RefObject<HTMLDivElement | null>;
+  telemetryRef: RefObject<HTMLElement | null>;
+  panelRef: RefObject<HTMLElement | null>;
+  transportRef: RefObject<HTMLDivElement | null>;
   onTogglePlay(): void;
   onReset(): void;
   onBrake(): void;
@@ -25,9 +29,12 @@ export function DesktopTraffic({
   params,
   speed,
   slow,
+  cars,
   history,
   playing,
+  telemetryRef,
   panelRef,
+  transportRef,
   onTogglePlay,
   onReset,
   onBrake,
@@ -35,25 +42,48 @@ export function DesktopTraffic({
   onPreset,
 }: DesktopTrafficProps) {
   return (
-    <div className="pointer-events-none absolute top-[calc(var(--stage-bar-height,56px)_+_4.5rem)] right-6 bottom-[5.5rem]">
-      <div
-        ref={panelRef}
-        data-slot="parameter-dock"
-        className="glass pointer-events-auto flex h-fit max-h-full w-[320px] flex-col gap-2 overflow-y-auto p-2.5"
-      >
-        <TrafficReadout speed={speed} slow={slow} history={history} />
-        <p className="text-xs leading-snug text-muted-foreground">
-          Click a car to tap its brakes. Watch the slow cluster drift backwards.
-        </p>
-        <SliderList controls={controls} params={params} onParam={onParam} />
-        <PresetList presets={presets} onPreset={onPreset} />
-        <ActionRow
-          playing={playing}
-          onTogglePlay={onTogglePlay}
-          onReset={onReset}
-          onBrake={onBrake}
-        />
+    <>
+      <div className="pointer-events-none absolute top-[calc(var(--stage-bar-height,56px)_+_4.5rem)] bottom-[6.5rem] left-6">
+        <section
+          ref={telemetryRef}
+          data-slot="traffic-telemetry"
+          className="glass pointer-events-auto h-fit max-h-full w-[248px] overflow-y-auto p-3"
+        >
+          <TrafficReadout speed={speed} slow={slow} cars={cars} history={history} />
+        </section>
       </div>
-    </div>
+
+      <div className="pointer-events-none absolute top-[calc(var(--stage-bar-height,56px)_+_4.5rem)] right-6 bottom-[6.5rem]">
+        <section
+          ref={panelRef}
+          data-slot="parameter-dock"
+          className="glass pointer-events-auto flex h-fit max-h-full w-[320px] flex-col gap-3 overflow-y-auto p-3"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <p className="font-display text-[0.6875rem] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
+              Controls
+            </p>
+            <SlidersHorizontal className="size-4 text-muted-foreground" aria-hidden="true" />
+          </div>
+          <SliderList controls={controls} params={params} onParam={onParam} />
+          <PresetList presets={presets} onPreset={onPreset} />
+        </section>
+      </div>
+
+      <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center">
+        <div
+          ref={transportRef}
+          data-slot="traffic-transport"
+          className="glass pointer-events-auto flex items-center gap-2 p-1.5"
+        >
+          <ActionRow
+            playing={playing}
+            onTogglePlay={onTogglePlay}
+            onReset={onReset}
+            onBrake={onBrake}
+          />
+        </div>
+      </div>
+    </>
   );
 }

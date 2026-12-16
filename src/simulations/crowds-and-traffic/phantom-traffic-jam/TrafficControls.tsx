@@ -11,7 +11,7 @@ interface SliderListProps {
 
 export function SliderList({ controls, params, onParam }: SliderListProps) {
   return (
-    <div className="grid gap-2">
+    <div className="grid gap-3">
       {controls.map((control) => {
         if (control.kind !== 'range') return null;
         const current = params[control.id];
@@ -40,18 +40,23 @@ interface PresetListProps {
 export function PresetList({ presets, onPreset }: PresetListProps) {
   if (presets.length === 0) return null;
   return (
-    <div className="flex flex-wrap gap-1.5">
-      {presets.map((preset) => (
-        <Button
-          key={preset.id}
-          type="button"
-          variant="outline"
-          size="xs"
-          onClick={() => onPreset(preset)}
-        >
-          {preset.label}
-        </Button>
-      ))}
+    <div className="grid gap-2">
+      <p className="text-[0.6875rem] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+        Presets
+      </p>
+      <div className="flex flex-wrap gap-1.5">
+        {presets.map((preset) => (
+          <Button
+            key={preset.id}
+            type="button"
+            variant="outline"
+            size="xs"
+            onClick={() => onPreset(preset)}
+          >
+            {preset.label}
+          </Button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -65,9 +70,10 @@ interface ActionRowProps {
 
 export function ActionRow({ playing, onTogglePlay, onReset, onBrake }: ActionRowProps) {
   return (
-    <div className="flex items-center gap-2">
+    <>
       <Button
         type="button"
+        variant="secondary"
         size="icon-lg"
         aria-label={playing ? 'Pause' : 'Play'}
         onClick={onTogglePlay}
@@ -84,17 +90,11 @@ export function ActionRow({ playing, onTogglePlay, onReset, onBrake }: ActionRow
       >
         <RotateCcw />
       </Button>
-      <Button
-        type="button"
-        variant="secondary"
-        size="sm"
-        aria-label="Brake a car"
-        className="ml-auto"
-        onClick={onBrake}
-      >
+      <span className="mx-0.5 h-6 w-px bg-border" aria-hidden="true" />
+      <Button type="button" variant="default" size="sm" aria-label="Brake a car" onClick={onBrake}>
         <CircleStop />
         Brake a car
       </Button>
-    </div>
+    </>
   );
 }
