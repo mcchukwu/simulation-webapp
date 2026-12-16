@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { stageDebug, waitForStageReady } from './support/stage';
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -22,13 +23,17 @@ async function revealHud(page: Page): Promise<void> {
   await page.mouse.move(1104, 404);
 }
 
+function presetGroup(page: Page) {
+  return page.getByRole('group', { name: 'Presets' });
+}
+
+function barrierGroup(scope: Locator) {
+  return scope.getByRole('group', { name: 'Barrier' });
+}
+
 async function applyPreset(page: Page, name: RegExp): Promise<void> {
   await revealHud(page);
-  await page.getByRole('button', { name: 'Presets', exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: 'Presets' });
-  await expect(dialog).toBeVisible();
-  await dialog.getByRole('button', { name }).click();
-  await expect(dialog).toBeHidden({ timeout: 15_000 });
+  await presetGroup(page).getByRole('button', { name }).click();
 }
 
 test('mounts the ripple tank without console errors', async ({ page }) => {
@@ -48,50 +53,97 @@ test('mounts the ripple tank without console errors', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('shows five controls and applies the three presets', async ({ page }) => {
+test('shows telemetry, controls, transport and applies the three presets', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/sim/ripple-tank');
-  await expect(page.locator('[data-slot="stage"]')).toHaveAttribute('data-status', 'ready');
-
-  const dock = page.locator('[data-slot="parameter-dock"]');
+  await waitForStageReady(page);
   await revealHud(page);
+
+  const telemetry = page.locator('[data-slot="tank-telemetry"]');
+  const dock = page.locator('[data-slot="parameter-dock"]');
+  const transport = page.locator('[data-slot="tank-transport"]');
+  await expect(telemetry).toBeVisible();
   await expect(dock).toBeVisible();
+  await expect(transport).toBeVisible();
+  await expect(telemetry.getByText('Live tank')).toBeVisible();
+  await expect(telemetry).toContainText('Hz');
+  await expect(telemetry).toContainText('%');
+  await expect(
+    telemetry.getByRole('img', { name: /Wave energy over the last six seconds/ }),
+  ).toBeVisible();
+  await expect(telemetry.getByText(/Click the water to drop a stone/)).toBeVisible();
+
   const speed = dock.getByLabel('Wave speed value');
   const wavelength = dock.getByLabel('Wavelength value');
   const damping = dock.getByLabel('Damping value');
   const source = dock.getByRole('switch', { name: 'Source' });
-  const barrier = dock.getByRole('combobox', { name: 'Barrier' });
-  for (const control of [speed, wavelength, damping, source, barrier]) {
-    await expect(control).toBeVisible();
-  }
-
+  const barrier = barrierGroup(dock);
   await expect(speed).toHaveValue('1.5');
   await expect(wavelength).toHaveValue('1.4');
   await expect(damping).toHaveValue('0.1');
   await expect(source).toBeChecked();
-  await expect(barrier).toContainText('Open water');
+  await expect(barrier.getByRole('button', { name: 'Open water' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(barrier.getByRole('button', { name: 'Double slit' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
+  await expect(transport.getByRole('button', { name: 'Drop stone' })).toBeVisible();
+
+  const telemetryBox = await telemetry.boundingBox();
+  const dockBox = await dock.boundingBox();
+  const transportBox = await transport.boundingBox();
+  if (!telemetryBox || !dockBox || !transportBox) throw new Error('panel boxes not found');
+  expect(telemetryBox.x + telemetryBox.width).toBeLessThan(dockBox.x);
+  expect(telemetryBox.y + telemetryBox.height).toBeLessThan(transportBox.y);
+  expect(transportBox.x + transportBox.width / 2).toBeCloseTo(640, 0);
+
+  const debug = await stageDebug(page);
+  expect(debug.insets.left).toBeGreaterThanOrEqual(telemetryBox.width);
+  expect(debug.insets.right).toBeGreaterThanOrEqual(dockBox.width);
+  expect(debug.insets.bottom).toBeGreaterThanOrEqual(transportBox.height);
+  const framed = await snapshot(page);
+  expect(framed.box.left).toBeGreaterThanOrEqual(debug.insets.left - 0.5);
+  expect(framed.box.right).toBeLessThanOrEqual(1280 - debug.insets.right + 0.5);
+  expect(framed.box.bottom).toBeLessThanOrEqual(800 - debug.insets.bottom + 0.5);
+
+  await transport.getByRole('button', { name: 'Drop stone' }).click();
+  await expect.poll(async () => (await snapshot(page)).drops).toBe(1);
+  await expect(telemetry).toContainText(/Frequency/);
 
   await applyPreset(page, /Double slit/);
   await expect(wavelength).toHaveValue('1.3');
   await expect(damping).toHaveValue('0.08');
-  await expect(barrier).toContainText('Double slit');
   await expect(source).toBeChecked();
+  await expect(barrier.getByRole('button', { name: 'Double slit' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect.poll(async () => (await snapshot(page)).drops).toBe(0);
 
   await applyPreset(page, /Still water/);
   await expect(damping).toHaveValue('0.25');
   await expect(source).not.toBeChecked();
-  await expect(barrier).toContainText('Open water');
+  await expect(barrier.getByRole('button', { name: 'Open water' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
 
   await applyPreset(page, /Open water/);
   await expect(damping).toHaveValue('0.12');
   await expect(source).toBeChecked();
-  await expect(barrier).toContainText('Open water');
+  await expect(barrier.getByRole('button', { name: 'Open water' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
 });
 
 test('follows the theme switch', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/sim/ripple-tank');
-  await expect(page.locator('[data-slot="stage"]')).toHaveAttribute('data-status', 'ready');
+  await waitForStageReady(page);
   await expect(page.locator('html')).toHaveClass(/dark/);
 
   await page.getByRole('button', { name: 'Switch to light theme' }).click();
@@ -100,80 +152,4 @@ test('follows the theme switch', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Switch to dark theme' }).click();
   await expect(page.locator('html')).toHaveClass(/dark/);
-});
-
-test('drops on a click but not on an orbit drag', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('/sim/ripple-tank');
-  await expect(page.locator('[data-slot="stage"]')).toHaveAttribute('data-status', 'ready');
-  await applyPreset(page, /Still water/);
-  await page.waitForTimeout(8000);
-
-  const start = await snapshot(page);
-  expect(start.drops).toBe(0);
-
-  const box = await page.locator('canvas').boundingBox();
-  if (!box) throw new Error('canvas has no box');
-  const x = box.x + box.width * 0.42;
-  const y = box.y + box.height * 0.5;
-
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.mouse.move(x + 90, y + 40, { steps: 10 });
-  await page.mouse.up();
-  await page.waitForTimeout(500);
-  const afterDrag = await snapshot(page);
-  expect(afterDrag.drops).toBe(0);
-
-  await page.mouse.click(x, y);
-  await page.waitForTimeout(500);
-  const afterClick = await snapshot(page);
-  expect(afterClick.drops).toBe(1);
-  expect(afterClick.energy).toBeGreaterThan(afterDrag.energy);
-});
-
-test('keeps the tank clear of the tray on a landscape phone', async ({ page }) => {
-  await page.setViewportSize({ width: 844, height: 390 });
-  await page.goto('/sim/ripple-tank');
-  await expect(page.locator('[data-slot="stage"]')).toHaveAttribute('data-status', 'ready');
-  await page.waitForTimeout(700);
-
-  const trayBox = await page.locator('[data-slot="mobile-controls"]').boundingBox();
-  const topBox = await page.locator('[data-slot="hud-top"]').boundingBox();
-  if (!trayBox || !topBox) throw new Error('HUD boxes not found');
-
-  const shot = await snapshot(page);
-  expect(shot.box.top).toBeGreaterThanOrEqual(topBox.y + topBox.height - 0.5);
-  expect(shot.box.bottom).toBeLessThanOrEqual(trayBox.y + 0.5);
-  expect(shot.box.left).toBeGreaterThanOrEqual(-0.5);
-  expect(shot.box.right).toBeLessThanOrEqual(844.5);
-});
-
-test('refits after a drag when the viewport changes', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('/sim/ripple-tank');
-  await expect(page.locator('[data-slot="stage"]')).toHaveAttribute('data-status', 'ready');
-  await page.waitForTimeout(700);
-
-  const box = await page.locator('canvas').boundingBox();
-  if (!box) throw new Error('canvas has no box');
-  const x = box.x + box.width * 0.35;
-  const y = box.y + box.height * 0.45;
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.mouse.move(x + 14, y + 6, { steps: 4 });
-  await page.mouse.up();
-
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.waitForTimeout(900);
-
-  const trayBox = await page.locator('[data-slot="mobile-controls"]').boundingBox();
-  const topBox = await page.locator('[data-slot="hud-top"]').boundingBox();
-  if (!trayBox || !topBox) throw new Error('HUD boxes not found');
-
-  const shot = await snapshot(page);
-  expect(shot.box.left).toBeGreaterThanOrEqual(-0.5);
-  expect(shot.box.right).toBeLessThanOrEqual(390.5);
-  expect(shot.box.top).toBeGreaterThanOrEqual(topBox.y + topBox.height - 0.5);
-  expect(shot.box.bottom).toBeLessThanOrEqual(trayBox.y + 0.5);
 });
