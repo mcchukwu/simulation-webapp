@@ -49,6 +49,7 @@ Wheel zoom works only after the canvas is clicked or focused; before that the st
 
 - Controls belong to the simulation. `meta.ts` declares ranges, choices, toggles and presets; the generated dock, phone sheet and keyboard shortcuts are the default built from that declaration. A simulation with a bespoke interface presents its own direct manipulation and controls inside the stage instead, under the shared frame and rules below.
 - The page is a place to watch first and tune second. A simulation starts running and should stay interesting without input: ambient motion, a slow orbit, drifting particles or a small event that the model itself produces. Do not add a UI timer that fakes activity, and do not add pops or bounces where the model has no reason for them. Reduced motion starts paused.
+- Living reactions such as Phantom traffic jam's speech bubbles and horns observe the model, never a decorative timer. Keep them short, anchored to the car or person, capped and rate limited, clear of the HUD and the subject, and silent until audio has started. They are flavour on top of the readout, never the only signal.
 - Live readouts and data displays belong to the simulation's story. A scene with a bespoke interface can show its own readouts, graphs and charts through `instance.read()` and `useSimulationReadout`. The default interface has no readout slot yet, so the current Lorenz page stays deliberately clean.
 - Listing cards use a captured frame of the simulation, lazy-loaded, with a token-drawn fallback while it loads or when it is missing. The screenshot is part of the card, not a decorative image beside it. The card arrow is only the open action.
 - Small screens are the same page, not a reduced copy: one bottom tray, compact edge keys, the parameter sheet, and the same theme and info controls. Every card keeps a 12 px gap from its neighbour and a 16 px page gutter; nothing touches the viewport edge.
@@ -198,6 +199,8 @@ Only simulation pages have an ambient bed, and it is chosen to match the scene: 
 The engine maps `energy()` to filter cutoff and level with smooth ramps. Ambient is on by default at about minus 14 dB, so it sits quietly under the scene without disappearing on laptop speakers.
 
 Interaction sounds (tap, nav, toggle, reset) are small parameter objects rendered to samples by a pure function, so tests check duration, peak level, silent ends, DC offset and loudness without a browser. They play through a separate effect gain. Everything here is generated; third-party audio, if it is ever added, must be CC0 or CC-BY and listed in `ATTRIBUTION.md`.
+
+Simulations can also emit causal world-event sounds through `playWorldSfx` from `src/engine/audio/context.ts`. The two-tone horn in Phantom traffic jam is rendered the same pure way and plays on the effect bus. Unlike interaction cues, a world sound never creates the AudioContext: it stays silent until a visitor gesture has started audio, so automatic events cannot break the autoplay rule.
 
 ## Deliberately left out
 

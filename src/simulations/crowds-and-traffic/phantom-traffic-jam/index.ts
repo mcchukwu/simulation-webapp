@@ -1,5 +1,6 @@
 import { Color, Vector3 } from 'three';
 import { readToken } from '../../../design/readToken';
+import { playWorldSfx } from '../../../engine/audio/context';
 import type {
   ParamValue,
   PointerInfo,
@@ -9,6 +10,7 @@ import type {
 } from '../../../engine/contract';
 import type { ViewInsets } from '../../../engine/viewInsets';
 import { makeRng } from '../../../engine/rng';
+import { createTrafficBubbles } from './bubbles';
 import { createTrafficScene } from './cars';
 import { attachDevSnapshot } from './dev';
 import { definition } from './meta';
@@ -23,18 +25,20 @@ import {
   type TrafficParams,
   type TrafficState,
 } from './model';
-import { defaultParams } from './params';
+import { TIME_SCALE, defaultParams } from './params';
 import { nearestCar } from './path';
+import { createTrafficReactions } from './reactions';
 import { createLoopView, isClick } from './view';
 
-const TIME_SCALE = 3;
 const EMPTY_INSETS: ViewInsets = { top: 0, right: 0, bottom: 0, left: 0 };
 
 function create(ctx: SimContext): SimInstance {
   const params: TrafficParams = defaultParams();
   let resetSeed = 1;
   let state: TrafficState = createTraffic(params, ctx.rng);
+  const reactions = createTrafficReactions(state);
   const cars = createTrafficScene(ctx.scene);
+  const bubbles = createTrafficBubbles(ctx.scene, ctx.camera);
   const view = createLoopView(ctx.camera);
   let width = ctx.width;
   let height = ctx.height;
@@ -43,8 +47,13 @@ function create(ctx: SimContext): SimInstance {
   let pressX = 0;
   let pressY = 0;
   let nextBrake = 0;
+  let hornCount = 0;
   const hit = new Vector3();
   const clear = new Color();
+
+  function syncBubbles(): void {
+    bubbles.update(reactions.bubbles(), state, width, height, insets);
+  }
 
   function applyTheme(): void {
     clear.set(readToken('bg'));
@@ -56,7 +65,10 @@ function create(ctx: SimContext): SimInstance {
     resetSeed = seed;
     state = createTraffic(params, makeRng(seed));
     nextBrake = 0;
+    hornCount = 0;
+    reactions.reset(state);
     cars.refresh(state);
+    syncBubbles();
   }
 
   function brakeAt(index: number): void {
@@ -91,6 +103,7 @@ function create(ctx: SimContext): SimInstance {
   view.frame(width, height, insets);
   applyTheme();
   cars.refresh(state);
+  syncBubbles();
 
   let detachDev = () => {};
   if (import.meta.env.DEV) {
@@ -98,6 +111,8 @@ function create(ctx: SimContext): SimInstance {
       ctx.camera,
       () => state,
       () => ({ width, height }),
+      () => hornCount,
+      () => bubbles.snapshot(),
     );
   }
 
@@ -107,18 +122,28 @@ function create(ctx: SimContext): SimInstance {
       for (let step = 0; step < TIME_SCALE; step += 1) {
         stepTraffic(state, dt, params);
       }
+      const events = reactions.step(state, params, dt, dt * TIME_SCALE, bubbles.capacity(width));
+      for (const event of events) {
+        if (event.type === 'horn') {
+          hornCount += 1;
+          playWorldSfx('horn');
+        }
+      }
       const pace = 0.25 + 0.75 * Math.min(1, averageSpeed(state) / MAX_SPEED);
       cars.refresh(state, dt * TIME_SCALE * pace);
+      syncBubbles();
     },
     resize(nextWidth: number, nextHeight: number) {
       if (nextWidth <= 0 || nextHeight <= 0) return;
       width = nextWidth;
       height = nextHeight;
       view.frame(width, height, insets);
+      syncBubbles();
     },
     setInsets(next: ViewInsets) {
       insets = next;
       view.frame(width, height, insets);
+      syncBubbles();
     },
     setParam(id: string, value: ParamValue) {
       if (typeof value !== 'number' || !Number.isFinite(value)) return;
@@ -155,6 +180,8 @@ function create(ctx: SimContext): SimInstance {
     setTheme() {
       applyTheme();
       cars.refresh(state);
+      bubbles.setTheme();
+      syncBubbles();
     },
     energy() {
       return Math.min(1, Math.max(0, averageSpeed(state) / MAX_SPEED));
@@ -162,6 +189,7 @@ function create(ctx: SimContext): SimInstance {
     dispose() {
       detachDev();
       view.dispose();
+      bubbles.dispose();
       cars.dispose();
     },
   };

@@ -1,38 +1,13 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { stageDebug, waitForStageReady } from './support/stage';
+import {
+  revealHud,
+  trafficSnapshot as snapshot,
+  waitForBottomInset,
+  type TrafficWindow,
+} from './support/traffic';
 
 test.describe.configure({ timeout: 120_000 });
-
-interface TrafficSnapshot {
-  averageSpeed: number;
-  slowCars: number;
-  cars: number;
-  minGap: number;
-  box: { left: number; top: number; right: number; bottom: number };
-  points: { x: number; y: number }[];
-}
-
-type TrafficWindow = Window & { __trafficJam?: { snapshot(): TrafficSnapshot } };
-
-async function snapshot(page: Page): Promise<TrafficSnapshot> {
-  return page.evaluate(() => (window as unknown as TrafficWindow).__trafficJam!.snapshot());
-}
-
-async function revealHud(page: Page): Promise<void> {
-  const hud = page.locator('[data-hud-visible]');
-  await page.mouse.move(1100, 400);
-  await expect(hud).toHaveAttribute('data-hud-visible', 'true');
-  await page.mouse.move(1104, 404);
-}
-
-async function waitForBottomInset(page: Page): Promise<void> {
-  await page.waitForFunction(() => {
-    const debug = (
-      window as unknown as { __simHost?: { snapshot(): { insets: { bottom: number } } } }
-    ).__simHost?.snapshot();
-    return debug !== undefined && debug.insets.bottom > 0;
-  });
-}
 
 test('mounts the phantom traffic jam without console errors', async ({ page }) => {
   const errors: string[] = [];
@@ -213,6 +188,10 @@ test('shows Play under reduced motion and follows the theme switch', async ({ pa
   const transport = page.locator('[data-slot="traffic-transport"]');
   await expect(transport.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
   await expect(transport.getByRole('button', { name: 'Pause', exact: true })).toHaveCount(0);
+  await page.waitForTimeout(300);
+  const paused = await snapshot(page);
+  expect(paused.horns).toBe(0);
+  expect(paused.bubbles).toEqual([]);
 
   await page
     .locator('[data-slot="hud-top"]')

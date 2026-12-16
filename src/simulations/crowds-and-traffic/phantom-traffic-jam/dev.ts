@@ -1,5 +1,6 @@
 import { Vector3 } from 'three';
 import type { PerspectiveCamera } from 'three';
+import type { RenderedBubble } from './bubbles';
 import { projectedLoopBox } from './framing';
 import { averageSpeed, countSlowCars, minimumGap, type TrafficState } from './model';
 import { loopPose } from './path';
@@ -9,6 +10,8 @@ export interface TrafficDevSnapshot {
   slowCars: number;
   cars: number;
   minGap: number;
+  horns: number;
+  bubbles: RenderedBubble[];
   box: ReturnType<typeof projectedLoopBox>;
   points: { x: number; y: number }[];
 }
@@ -22,6 +25,8 @@ export function attachDevSnapshot(
   camera: PerspectiveCamera,
   getState: () => TrafficState,
   getSize: () => { width: number; height: number },
+  getHorns: () => number,
+  getBubbles: () => RenderedBubble[],
 ): () => void {
   const devWindow = window as TrafficDevWindow;
   const handle = {
@@ -45,6 +50,8 @@ export function attachDevSnapshot(
         slowCars: countSlowCars(state),
         cars: state.count,
         minGap: minimumGap(state),
+        horns: getHorns(),
+        bubbles: getBubbles(),
         box: projectedLoopBox(camera, width, height),
         points,
       };

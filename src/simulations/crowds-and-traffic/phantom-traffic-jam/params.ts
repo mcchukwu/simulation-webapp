@@ -1,6 +1,9 @@
 import type { TrafficParams } from './model';
 import { definition } from './meta';
 
+/** The loop runs three times faster than wall-clock time so jams are easy to watch. */
+export const TIME_SCALE = 3;
+
 function control(id: string) {
   return definition.controls.find((candidate) => candidate.id === id);
 }
