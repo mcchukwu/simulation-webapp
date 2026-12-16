@@ -32,7 +32,7 @@ HUD, all glass and all from the page theme:
 
 - One flat stage bar, attached to the top edge: a back key to the category, the category crumb and title, a one-line summary on very wide screens, then the sound control and theme, quality, fullscreen and info on the right. It is a page bar, not a floating card. The sound key appears from 640 px up; below that it would clip the title at 320 px. Fullscreen appears from 640 px up too: iOS Safari does not expose element fullscreen, and the stage already fills the phone viewport.
 - Previous and next simulation keys, one at each top corner below the bar, outside every card. They are category-scoped; the neighbour title replaces the short label on hover or focus. They become compact icon keys on small screens, keep a 44 px target, and stay disabled when the category has no other simulation, with no hover fill.
-- Parameter dock, right, max 320 px, collapsible, built from the simulation's control specs. It starts below the edge keys. A simulation never writes HUD code. Below 1100 px the dock is replaced by the phone tray and its parameter sheet.
+- Parameter dock, right, max 320 px, collapsible, built from the simulation's control specs. It starts below the edge keys. This is the default interface for simple parameter scenes; a simulation with a bespoke interface replaces the dock and tray with its own controls inside the stage. Below 1100 px the dock is replaced by the phone tray and its parameter sheet.
 - Transport bar, bottom centre on desktop: play and pause, reset, presets.
 - One bottom tray below 1100 px: transport, presets and a Parameters button that opens the same controls in a rounded bottom sheet. The tray is one card, not a transport card stacked on a peek card.
 - Hint line, bottom left, desktop only. Small screens rely on the info sheet's "How to play".
@@ -47,12 +47,25 @@ Wheel zoom works only after the canvas is clicked or focused; before that the st
 
 ### Simulation page conventions
 
-- Controls belong to the simulation. `meta.ts` declares ranges, choices, toggles and presets; the dock, phone sheet and keyboard shortcuts are generated from that declaration. A simulation never imports the dock or writes a one-off control panel.
+- Controls belong to the simulation. `meta.ts` declares ranges, choices, toggles and presets; the generated dock, phone sheet and keyboard shortcuts are the default built from that declaration. A simulation with a bespoke interface presents its own direct manipulation and controls inside the stage instead, under the shared frame and rules below.
 - The page is a place to watch first and tune second. A simulation starts running and should stay interesting without input: ambient motion, a slow orbit, drifting particles or a small event that the model itself produces. Do not add a UI timer that fakes activity, and do not add pops or bounces where the model has no reason for them. Reduced motion starts paused.
-- Live readouts are a shared slot. When a simulation has numbers worth watching, it will declare them in the contract and the same readout component will render them on desktop and in the phone sheet. Until that slot exists, do not ship a bespoke data panel; the current Lorenz page is deliberately clean.
+- Live readouts and data displays belong to the simulation's story. The shared readout slot is not built yet; until bespoke interfaces are wired, the current Lorenz page stays deliberately clean. When a scene benefits from numbers, graphs or charts, use the shared slot once it exists or include them in that simulation's own interface.
 - Listing cards use a captured frame of the simulation, lazy-loaded, with a token-drawn fallback while it loads or when it is missing. The screenshot is part of the card, not a decorative image beside it. The card arrow is only the open action.
 - Small screens are the same page, not a reduced copy: one bottom tray, compact edge keys, the parameter sheet, and the same theme and info controls. Every card keeps a 12 px gap from its neighbour and a 16 px page gutter; nothing touches the viewport edge.
 - The stage bar h1 is the title that must stay whole at 320 px. The category crumb above it can truncate; the back key and the category page carry the full name.
+
+### Simulation-specific interfaces
+
+The page is not one fixed template. The shared frame stays consistent: the stage bar with back, category and title, sound, theme, quality, fullscreen and info, the previous and next keys, the theme tokens, accessibility, reduced motion, performance limits and the about/assumptions text. Inside that frame, each simulation decides how its experiment is played and explained:
+
+- Direct manipulation on the stage: tap to add a wedge, drag a gate open, click to break or release something, draw on the canvas, poke the model. Pointer events already reach the simulation through `instance.pointer`.
+- Its own controls: in-world handles, context actions, custom panels, presets and story prompts, not only the generated sliders and switches.
+- Explanatory UI inside the stage: speech bubbles and callouts, guided steps, live graphs, charts, counters and small data panels arranged for the story and readable on a phone.
+- Its own mobile layout: the interface reflows for small screens, keeps core actions reachable with 44 px targets and never covers the subject. The shared bar and edge keys stay; the content area is free.
+
+Every bespoke piece still uses design tokens and shared shadcn primitives where they fit, follows light and dark, works by keyboard and screen reader, and stays inside the performance budget. The generated `ControlSpec` dock remains the default when a scene is mostly parameter tuning.
+
+Current state: the generic dock and phone tray are the only interface wired today. A folder-per-simulation UI hook is a small contract extension for the engine and playground, to be built before the first scene that needs it. This does not change the rule that adding a simulation never edits a shared file.
 
 ## Design rules
 
@@ -123,7 +136,7 @@ Rules that keep contributions reviewable:
 - Anything pure lives in `model.ts`, with tests first.
 - `index.ts` imports only what it uses from `three` and `three/addons`.
 - Colour, spacing, radii and motion come from tokens; no raw colour outside `src/index.css`, including in arbitrary values or inline styles.
-- A simulation owns no page, no layout and no HUD. It declares, the playground renders.
+- A simulation shares the stage frame and tokens, but owns the experience inside it. Simple scenes declare controls and let the playground render; bespoke scenes ship their own interface through the simulation UI hook once it exists.
 
 ## Simulation contract
 

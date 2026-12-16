@@ -6,6 +6,8 @@ You add one folder. You do not edit any shared file: the registry finds your sim
 
 The registry and the validation tests discover the folder as soon as it exists, and `/sim/<slug>` mounts the scene on the full stage. The parameter dock, presets, keyboard support, ambient sound and the info dialog are wired.
 
+The generated dock is the default interface for simple parameter scenes, not a fixed template for every simulation. A scene can be played by tapping, dragging, drawing, opening gates, breaking things or following guided prompts, and it can show callouts, speech bubbles, live graphs, charts and readouts. The shared frame stays: stage bar (title, sound, theme, quality, fullscreen, info), previous and next keys, theme tokens, mobile responsiveness, 44 px targets, keyboard and screen reader access, reduced motion and the about text. The folder-per-simulation UI hook for bespoke interfaces is an upcoming engine extension; until it lands, use the generated controls described in section 5.
+
 ## 1. Pick a category
 
 Categories live in `src/categories/`, one file per category. The current slugs are:
@@ -179,6 +181,8 @@ presets: [
 ```
 
 If two presets set different subsets of controls, TypeScript may infer optional keys and reject the spread in `index.ts`. Give the list an explicit type (`const presets: Preset[] = [...]`) or list the same keys in each preset.
+
+These generated controls are the default, not the ceiling. When a scene is better played directly (tap to add a wedge, drag a gate open, click to destroy or release something) or explained with speech bubbles, charts and data readouts, that bespoke interface belongs to the simulation folder and follows the shared frame and rules above. It still has to work on a phone, by keyboard and in both themes, and stay within the performance budget.
 
 ## 6. Sound
 
