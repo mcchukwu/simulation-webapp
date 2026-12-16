@@ -1,16 +1,27 @@
 import { useId } from 'react';
-import { MAX_SPEED } from './model';
-import { CHART_SAMPLES } from './readout';
 
-const TOP_SPEED = MAX_SPEED * 3.6;
+interface SparklineProps {
+  title: string;
+  windowLabel: string;
+  values: readonly number[];
+  sampleCount: number;
+  max: number;
+  ariaLabel: string;
+}
 
-export function SpeedChart({ values }: { values: readonly number[] }) {
+export function Sparkline({
+  title,
+  windowLabel,
+  values,
+  sampleCount,
+  max,
+  ariaLabel,
+}: SparklineProps) {
   const gradientId = useId();
-  const samples =
-    values.length === CHART_SAMPLES ? values : new Array<number>(CHART_SAMPLES).fill(0);
+  const samples = values.length === sampleCount ? values : new Array<number>(sampleCount).fill(0);
   const points = samples.map((value, index) => {
-    const x = (index / (CHART_SAMPLES - 1)) * 100;
-    const ratio = Math.max(0, Math.min(1, value / TOP_SPEED));
+    const x = (index / (sampleCount - 1)) * 100;
+    const ratio = Math.max(0, Math.min(1, value / max));
     return [x, 36 - ratio * 28] as const;
   });
   const line = points
@@ -18,18 +29,17 @@ export function SpeedChart({ values }: { values: readonly number[] }) {
     .join(' ');
   const area = `${line} L100,40 L0,40 Z`;
   const last = points[points.length - 1]!;
-  const now = values.length > 0 ? values[values.length - 1]! : 0;
 
   return (
     <div className="grid gap-1.5">
       <div className="flex items-center justify-between text-[0.6875rem] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
-        <span>Speed history</span>
-        <span className="normal-case tracking-normal">last 6 s</span>
+        <span>{title}</span>
+        <span className="normal-case tracking-normal">{windowLabel}</span>
       </div>
       <div className="relative h-16 overflow-hidden rounded-lg border border-border/60 bg-[color-mix(in_oklch,var(--glass)_45%,transparent)]">
         <svg
           role="img"
-          aria-label={`Average speed over the last six seconds, now ${Math.round(now)} kilometres per hour`}
+          aria-label={ariaLabel}
           viewBox="0 0 100 40"
           preserveAspectRatio="none"
           className="h-full w-full"

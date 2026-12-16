@@ -1,4 +1,8 @@
-import { SpeedChart } from './SpeedChart';
+import { Sparkline } from '../../../playground/Sparkline';
+import { MAX_SPEED } from './model';
+import { CHART_SAMPLES } from './readout';
+
+const TOP_SPEED = MAX_SPEED * 3.6;
 
 export interface TrafficReadoutProps {
   speed: number;
@@ -64,7 +68,14 @@ export function TrafficReadout({ speed, slow, cars, history }: TrafficReadoutPro
         </div>
       </div>
 
-      <SpeedChart values={history} />
+      <Sparkline
+        title="Speed history"
+        windowLabel="last 6 s"
+        values={history}
+        sampleCount={CHART_SAMPLES}
+        max={TOP_SPEED}
+        ariaLabel={`Average speed over the last six seconds, now ${Math.round(speed)} kilometres per hour`}
+      />
 
       <p className="text-xs leading-snug text-muted-foreground">
         Click a car to tap its brakes. Watch the slow cluster drift backwards.
