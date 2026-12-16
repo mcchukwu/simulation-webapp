@@ -11,7 +11,7 @@ import { makeRng } from '../../../engine/rng';
 import { FRAMING_FOV, framingDistance, framingRadius } from './framing';
 import { CLASSIC_PARAMS, createTrajectories, energy, step, type LorenzParams } from './model';
 import { definition } from './meta';
-import { TRAIL_CAPACITY, appendLink, createTrail, showTail } from './trail';
+import { TRAIL_CAPACITY, appendLink, createTrail, showTail } from '../../../engine/trail';
 
 const TRAJECTORIES = 6;
 const TRAIL_COLOURS = ['accent', 'glow', 'glow-warm'] as const;
