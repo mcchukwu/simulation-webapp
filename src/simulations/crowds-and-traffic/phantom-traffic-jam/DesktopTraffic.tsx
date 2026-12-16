@@ -1,5 +1,6 @@
-import type { RefObject } from 'react';
-import { SlidersHorizontal } from 'lucide-react';
+import { useState, type RefObject } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import type { ControlSpec, ParamValue, Preset } from '../../../engine/contract';
 import { ActionRow, PresetList, SliderList } from './TrafficControls';
 import { TrafficReadout } from './TrafficReadout';
@@ -41,6 +42,8 @@ export function DesktopTraffic({
   onParam,
   onPreset,
 }: DesktopTrafficProps) {
+  const [collapsed, setCollapsed] = useState(false);
+
   return (
     <>
       <div className="pointer-events-none absolute top-[calc(var(--stage-bar-height,56px)_+_4.5rem)] bottom-[6.5rem] left-6">
@@ -57,16 +60,42 @@ export function DesktopTraffic({
         <section
           ref={panelRef}
           data-slot="parameter-dock"
-          className="glass pointer-events-auto flex h-fit max-h-full w-[320px] flex-col gap-3 overflow-y-auto p-3"
+          className={
+            collapsed
+              ? 'glass pointer-events-auto p-1'
+              : 'glass pointer-events-auto flex h-fit max-h-full w-[320px] flex-col gap-3 overflow-y-auto p-3'
+          }
         >
-          <div className="flex items-center justify-between gap-2">
-            <p className="font-display text-[0.6875rem] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
-              Controls
-            </p>
-            <SlidersHorizontal className="size-4 text-muted-foreground" aria-hidden="true" />
-          </div>
-          <SliderList controls={controls} params={params} onParam={onParam} />
-          <PresetList presets={presets} onPreset={onPreset} />
+          {collapsed ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Show controls"
+              onClick={() => setCollapsed(false)}
+            >
+              <ChevronLeft />
+            </Button>
+          ) : (
+            <>
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-display text-[0.6875rem] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
+                  Controls
+                </p>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Hide controls"
+                  onClick={() => setCollapsed(true)}
+                >
+                  <ChevronRight />
+                </Button>
+              </div>
+              <SliderList controls={controls} params={params} onParam={onParam} />
+              <PresetList presets={presets} onPreset={onPreset} />
+            </>
+          )}
         </section>
       </div>
 
