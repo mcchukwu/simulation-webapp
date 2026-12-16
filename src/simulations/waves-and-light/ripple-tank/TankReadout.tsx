@@ -1,3 +1,5 @@
+import { ChevronLeft } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { Sparkline } from '../../../playground/Sparkline';
 import { CHART_SAMPLES } from './readout';
 
@@ -6,6 +8,7 @@ export interface TankReadoutProps {
   energy: number;
   drops: number;
   history: readonly number[];
+  onCollapse?: () => void;
 }
 
 function LiveDot() {
@@ -17,7 +20,7 @@ function LiveDot() {
   );
 }
 
-export function TankReadout({ frequency, energy, drops, history }: TankReadoutProps) {
+export function TankReadout({ frequency, energy, drops, history, onCollapse }: TankReadoutProps) {
   const percent = Math.round(energy * 100);
 
   return (
@@ -26,10 +29,23 @@ export function TankReadout({ frequency, energy, drops, history }: TankReadoutPr
         <p className="font-display text-[0.6875rem] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
           Live tank
         </p>
-        <span className="flex items-center gap-1.5 text-[0.6875rem] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
-          <LiveDot />
-          Live
-        </span>
+        <div className="flex items-center gap-1">
+          <span className="flex items-center gap-1.5 text-[0.6875rem] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+            <LiveDot />
+            Live
+          </span>
+          {onCollapse ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Hide data"
+              onClick={onCollapse}
+            >
+              <ChevronLeft />
+            </Button>
+          ) : null}
+        </div>
       </div>
 
       <div className="grid gap-1">

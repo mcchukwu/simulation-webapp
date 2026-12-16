@@ -123,6 +123,23 @@ test('folds the controls and keeps the folded state through the HUD fade', async
   await expect
     .poll(async () => (await stageDebug(page)).insets.right)
     .toBeGreaterThanOrEqual(before.insets.right - 1);
+
+  const telemetry = page.locator('[data-slot="traffic-telemetry"]');
+  await telemetry.getByRole('button', { name: 'Hide data' }).click();
+  const showData = telemetry.getByRole('button', { name: 'Show data' });
+  await expect(showData).toBeVisible();
+  await expect(telemetry.getByText('Live traffic')).toHaveCount(0);
+  await expect
+    .poll(async () => (await stageDebug(page)).insets.left)
+    .toBeLessThan(before.insets.left - 150);
+  const dataDebug = await stageDebug(page);
+  const reframed = await snapshot(page);
+  expect(reframed.box.left).toBeGreaterThanOrEqual(dataDebug.insets.left - 0.5);
+  await showData.click();
+  await expect(telemetry.getByRole('button', { name: 'Hide data' })).toBeVisible();
+  await expect
+    .poll(async () => (await stageDebug(page)).insets.left)
+    .toBeGreaterThanOrEqual(before.insets.left - 1);
 });
 
 test('brakes the car under the pointer', async ({ page }) => {

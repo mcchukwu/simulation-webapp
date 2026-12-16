@@ -43,6 +43,7 @@ export function DesktopTraffic({
   onPreset,
 }: DesktopTrafficProps) {
   const [collapsed, setCollapsed] = useState(false);
+  const [dataCollapsed, setDataCollapsed] = useState(false);
 
   return (
     <>
@@ -50,9 +51,31 @@ export function DesktopTraffic({
         <section
           ref={telemetryRef}
           data-slot="traffic-telemetry"
-          className="glass pointer-events-auto h-fit max-h-full w-[248px] overflow-y-auto p-3"
+          className={
+            dataCollapsed
+              ? 'glass pointer-events-auto p-1'
+              : 'glass pointer-events-auto h-fit max-h-full w-[248px] overflow-y-auto p-3'
+          }
         >
-          <TrafficReadout speed={speed} slow={slow} cars={cars} history={history} />
+          {dataCollapsed ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Show data"
+              onClick={() => setDataCollapsed(false)}
+            >
+              <ChevronRight />
+            </Button>
+          ) : (
+            <TrafficReadout
+              speed={speed}
+              slow={slow}
+              cars={cars}
+              history={history}
+              onCollapse={() => setDataCollapsed(true)}
+            />
+          )}
         </section>
       </div>
 
@@ -63,7 +86,7 @@ export function DesktopTraffic({
           className={
             collapsed
               ? 'glass pointer-events-auto p-1'
-              : 'glass pointer-events-auto flex h-fit max-h-full w-[320px] flex-col gap-3 overflow-y-auto p-3'
+              : 'glass pointer-events-auto flex h-fit max-h-full w-[320px] flex-col gap-3 overflow-y-auto p-2'
           }
         >
           {collapsed ? (

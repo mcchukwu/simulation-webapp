@@ -1,3 +1,5 @@
+import { ChevronLeft } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { Sparkline } from '../../../playground/Sparkline';
 import { MAX_SPEED } from './model';
 import { CHART_SAMPLES } from './readout';
@@ -9,6 +11,7 @@ export interface TrafficReadoutProps {
   slow: number;
   cars: number;
   history: readonly number[];
+  onCollapse?: () => void;
 }
 
 function LiveDot() {
@@ -20,17 +23,30 @@ function LiveDot() {
   );
 }
 
-export function TrafficReadout({ speed, slow, cars, history }: TrafficReadoutProps) {
+export function TrafficReadout({ speed, slow, cars, history, onCollapse }: TrafficReadoutProps) {
   return (
     <div className="grid gap-3">
       <div className="flex items-center justify-between gap-2">
         <p className="font-display text-[0.6875rem] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
           Live traffic
         </p>
-        <span className="flex items-center gap-1.5 text-[0.6875rem] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
-          <LiveDot />
-          Live
-        </span>
+        <div className="flex items-center gap-1">
+          <span className="flex items-center gap-1.5 text-[0.6875rem] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+            <LiveDot />
+            Live
+          </span>
+          {onCollapse ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Hide data"
+              onClick={onCollapse}
+            >
+              <ChevronLeft />
+            </Button>
+          ) : null}
+        </div>
       </div>
 
       <div className="grid gap-1">

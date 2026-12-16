@@ -1,3 +1,5 @@
+import { ChevronLeft } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { Sparkline } from '../../../playground/Sparkline';
 import type { OrbitStatus } from './model';
 import { CHART_SAMPLES } from './readout';
@@ -8,6 +10,7 @@ export interface OrbitReadoutProps {
   period: number;
   status: OrbitStatus;
   history: readonly number[];
+  onCollapse?: () => void;
 }
 
 const STATUS_LABEL: Record<OrbitStatus, string> = {
@@ -27,7 +30,14 @@ function LiveDot() {
   );
 }
 
-export function OrbitReadout({ altitude, speed, period, status, history }: OrbitReadoutProps) {
+export function OrbitReadout({
+  altitude,
+  speed,
+  period,
+  status,
+  history,
+  onCollapse,
+}: OrbitReadoutProps) {
   const periodLabel =
     period > 0 ? Math.round(period).toString() : status === 'escape' ? 'Open' : 'n/a';
 
@@ -37,10 +47,23 @@ export function OrbitReadout({ altitude, speed, period, status, history }: Orbit
         <p className="font-display text-[0.6875rem] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
           Live flight
         </p>
-        <span className="flex items-center gap-1.5 text-[0.6875rem] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
-          <LiveDot />
-          {STATUS_LABEL[status]}
-        </span>
+        <div className="flex items-center gap-1">
+          <span className="flex items-center gap-1.5 text-[0.6875rem] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+            <LiveDot />
+            {STATUS_LABEL[status]}
+          </span>
+          {onCollapse ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Hide data"
+              onClick={onCollapse}
+            >
+              <ChevronLeft />
+            </Button>
+          ) : null}
+        </div>
       </div>
 
       <div className="grid gap-1">

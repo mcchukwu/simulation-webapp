@@ -46,6 +46,7 @@ export function DesktopOrbit({
   onPreset,
 }: DesktopOrbitProps) {
   const [collapsed, setCollapsed] = useState(false);
+  const [dataCollapsed, setDataCollapsed] = useState(false);
 
   return (
     <>
@@ -53,15 +54,32 @@ export function DesktopOrbit({
         <section
           ref={telemetryRef}
           data-slot="orbit-telemetry"
-          className="glass pointer-events-auto h-fit max-h-full w-[248px] overflow-y-auto p-3"
+          className={
+            dataCollapsed
+              ? 'glass pointer-events-auto p-1'
+              : 'glass pointer-events-auto h-fit max-h-full w-[248px] overflow-y-auto p-3'
+          }
         >
-          <OrbitReadout
-            altitude={altitude}
-            speed={speed}
-            period={period}
-            status={status}
-            history={history}
-          />
+          {dataCollapsed ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Show data"
+              onClick={() => setDataCollapsed(false)}
+            >
+              <ChevronRight />
+            </Button>
+          ) : (
+            <OrbitReadout
+              altitude={altitude}
+              speed={speed}
+              period={period}
+              status={status}
+              history={history}
+              onCollapse={() => setDataCollapsed(true)}
+            />
+          )}
         </section>
       </div>
 
@@ -72,7 +90,7 @@ export function DesktopOrbit({
           className={
             collapsed
               ? 'glass pointer-events-auto p-1'
-              : 'glass pointer-events-auto flex h-fit max-h-full w-[320px] flex-col gap-3 overflow-y-auto p-3'
+              : 'glass pointer-events-auto flex h-fit max-h-full w-[320px] flex-col gap-3 overflow-y-auto p-2'
           }
         >
           {collapsed ? (
