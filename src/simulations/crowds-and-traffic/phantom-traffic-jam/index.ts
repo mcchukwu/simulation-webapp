@@ -10,6 +10,7 @@ import type {
 import type { ViewInsets } from '../../../engine/viewInsets';
 import { makeRng } from '../../../engine/rng';
 import { createTrafficScene } from './cars';
+import { attachDevSnapshot } from './dev';
 import { definition } from './meta';
 import {
   MAX_SPEED,
@@ -91,13 +92,23 @@ function create(ctx: SimContext): SimInstance {
   applyTheme();
   cars.refresh(state);
 
+  let detachDev = () => {};
+  if (import.meta.env.DEV) {
+    detachDev = attachDevSnapshot(
+      ctx.camera,
+      () => state,
+      () => ({ width, height }),
+    );
+  }
+
   return {
     update(dt: number) {
       if (!Number.isFinite(dt) || dt <= 0) return;
       for (let step = 0; step < TIME_SCALE; step += 1) {
         stepTraffic(state, dt, params);
       }
-      cars.refresh(state);
+      const pace = 0.25 + 0.75 * Math.min(1, averageSpeed(state) / MAX_SPEED);
+      cars.refresh(state, dt * TIME_SCALE * pace);
     },
     resize(nextWidth: number, nextHeight: number) {
       if (nextWidth <= 0 || nextHeight <= 0) return;
@@ -149,6 +160,7 @@ function create(ctx: SimContext): SimInstance {
       return Math.min(1, Math.max(0, averageSpeed(state) / MAX_SPEED));
     },
     dispose() {
+      detachDev();
       view.dispose();
       cars.dispose();
     },

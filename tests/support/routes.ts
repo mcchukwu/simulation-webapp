@@ -45,6 +45,12 @@ export const ROUTES: RouteCheck[] = [
     simulation: true,
     ripple: true,
   },
+  {
+    name: 'phantom traffic jam',
+    path: '/sim/phantom-traffic-jam',
+    title: 'Phantom traffic jam | Twirlab',
+    simulation: true,
+  },
   { name: 'missing simulation', path: '/sim/not-a-simulation' },
   { name: 'style guide', path: '/styleguide' },
   { name: 'not found', path: '/missing' },

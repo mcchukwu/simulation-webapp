@@ -23,7 +23,7 @@ const ARROW_COUNT = 8;
 const ARROW_OFFSET = 18;
 
 export interface TrafficScene {
-  refresh(state: TrafficState): void;
+  refresh(state: TrafficState, spin?: number): void;
   setTheme(): void;
   dispose(): void;
 }
@@ -38,6 +38,13 @@ export function createTrafficScene(scene: Scene): TrafficScene {
   });
   const bodyMaterial = new MeshBasicMaterial();
   const cabinMaterial = new MeshBasicMaterial({ color: readToken('bg') });
+  const hubMaterial = new MeshBasicMaterial({ color: readToken('surface'), side: DoubleSide });
+  const hubAccentMaterial = new MeshBasicMaterial({
+    color: readToken('accent'),
+    transparent: true,
+    opacity: 0.65,
+    side: DoubleSide,
+  });
   const dangerColor = new Color();
   const warningColor = new Color();
   const accentColor = new Color();
@@ -46,6 +53,8 @@ export function createTrafficScene(scene: Scene): TrafficScene {
     roadMaterial.color.set(readToken('surface'));
     edgeMaterial.color.set(readToken('text-dim'));
     cabinMaterial.color.set(readToken('bg'));
+    hubMaterial.color.set(readToken('surface'));
+    hubAccentMaterial.color.set(readToken('accent'));
     dangerColor.set(readToken('danger'));
     warningColor.set(readToken('warning'));
     accentColor.set(readToken('accent'));
@@ -90,6 +99,25 @@ export function createTrafficScene(scene: Scene): TrafficScene {
   arrows.instanceMatrix.needsUpdate = true;
   group.add(arrows);
 
+  const hub = new Group();
+  const hubDisc = new Mesh(track(new CircleGeometry(3.1, 48)), hubMaterial);
+  hubDisc.rotation.x = -Math.PI / 2;
+  hubDisc.position.y = 0.015;
+  const hubArc = new Mesh(
+    track(new RingGeometry(1.85, 2.1, 32, 1, 0, Math.PI * 1.15)),
+    hubAccentMaterial,
+  );
+  hubArc.rotation.x = -Math.PI / 2;
+  hubArc.position.y = 0.03;
+  const hubArcTail = new Mesh(
+    track(new RingGeometry(1.85, 2.1, 32, 1, Math.PI, Math.PI * 1.15)),
+    hubAccentMaterial,
+  );
+  hubArcTail.rotation.x = -Math.PI / 2;
+  hubArcTail.position.y = 0.03;
+  hub.add(hubDisc, hubArc, hubArcTail);
+  group.add(hub);
+
   const bodyGeometry = track(new BoxGeometry(CAR_LENGTH_SCENE, 0.16, CAR_WIDTH_SCENE));
   bodyGeometry.translate(0, 0.14, 0);
   const cabinGeometry = track(
@@ -118,7 +146,8 @@ export function createTrafficScene(scene: Scene): TrafficScene {
     return color.copy(accentColor);
   }
 
-  function refresh(state: TrafficState): void {
+  function refresh(state: TrafficState, spin = 0): void {
+    if (spin !== 0) hub.rotation.y += spin;
     const count = Math.min(state.count, MAX_CARS);
     bodies.count = count;
     cabins.count = count;
@@ -151,6 +180,8 @@ export function createTrafficScene(scene: Scene): TrafficScene {
       edgeMaterial.dispose();
       bodyMaterial.dispose();
       cabinMaterial.dispose();
+      hubMaterial.dispose();
+      hubAccentMaterial.dispose();
       for (const geometry of geometries) geometry.dispose();
     },
   };
