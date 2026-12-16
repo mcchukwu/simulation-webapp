@@ -1,6 +1,7 @@
 import { getMuted, setMuted, subscribeToMute } from './mute';
 import { dBToGain, MASTER_VOLUME_DB } from './prefs';
 import { playSfx as playSample, type SfxKind } from './sfx';
+import { playWorldSfxSample, type WorldSfxKind } from './worldSfx';
 
 /** Interaction sounds sit above the ambient bed but still under the master. */
 const SFX_VOLUME_DB = -4;
@@ -74,6 +75,16 @@ export function playSfx(kind: SfxKind): void {
   if (typeof window === 'undefined' || getMuted()) return;
   const bus = ensureAudioContext();
   if (bus) playSample(bus.context, bus.effectBus, kind);
+}
+
+/**
+ * Plays a simulation event on the effect bus. Unlike interaction cues it never
+ * creates the context, so automatic world events cannot start audio before a gesture.
+ */
+export function playWorldSfx(kind: WorldSfxKind): void {
+  if (typeof window === 'undefined' || getMuted() || !hasAudioContext()) return;
+  const bus = ensureAudioContext();
+  if (bus) playWorldSfxSample(bus.context, bus.effectBus, kind);
 }
 
 /** Mute toggle with audible feedback in both directions. */
