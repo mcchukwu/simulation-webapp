@@ -35,11 +35,11 @@ test.describe('explore and category pages', () => {
     const all = group.getByRole('button', { name: /^All/ });
     await expect(all).toHaveAttribute('aria-pressed', 'true');
 
-    const gravity = group.getByRole('button', { name: /^Gravity and space/ });
-    await gravity.click();
-    await expect(gravity).toHaveAttribute('aria-pressed', 'true');
+    const electric = group.getByRole('button', { name: /^Electricity and magnetism/ });
+    await electric.click();
+    await expect(electric).toHaveAttribute('aria-pressed', 'true');
     await expect(all).toHaveAttribute('aria-pressed', 'false');
-    await expect(page.getByText('Nothing in Gravity and space yet')).toBeVisible();
+    await expect(page.getByText('Nothing in Electricity and magnetism yet')).toBeVisible();
     await expect(page.getByRole('status').filter({ hasText: '0 simulations' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Show every simulation' }).click();
@@ -60,8 +60,8 @@ test.describe('explore and category pages', () => {
       'Lorenz attractor',
     );
 
-    await page.goto('/category/gravity-and-space');
-    await expect(page).toHaveTitle('Gravity and space | Twirlab');
+    await page.goto('/category/electricity-and-magnetism');
+    await expect(page).toHaveTitle('Electricity and magnetism | Twirlab');
     await expect(page.getByText('Nothing here yet')).toBeVisible();
 
     await page.goto('/category/no-such-field');

@@ -1,0 +1,105 @@
+import { expect, test } from '@playwright/test';
+import { stageDebug, waitForStageReady } from './support/stage';
+
+test.describe.configure({ timeout: 120_000 });
+
+interface OrbitSnapshot {
+  status: 'orbit' | 'escape' | 'impact';
+  altitude: number;
+  speed: number;
+  period: number;
+  launches: number;
+  preview: boolean;
+  previewPoints: number;
+  trail: number;
+  box: { left: number; top: number; right: number; bottom: number };
+  launchScreen: { x: number; y: number };
+  camera: { x: number; y: number; z: number };
+}
+
+type OrbitWindow = Window & { __orbitSandbox?: { snapshot(): OrbitSnapshot } };
+
+async function snapshot(page: import('@playwright/test').Page) {
+  return page.evaluate(() => (window as unknown as OrbitWindow).__orbitSandbox!.snapshot());
+}
+
+async function revealHud(page: import('@playwright/test').Page): Promise<void> {
+  const hud = page.locator('[data-hud-visible]');
+  await page.mouse.move(1100, 400);
+  await expect(hud).toHaveAttribute('data-hud-visible', 'true');
+  await page.mouse.move(1104, 404);
+}
+
+test('drag from the cannon previews and launches, drag elsewhere orbits', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/sim/orbit-sandbox');
+  await waitForStageReady(page);
+  await revealHud(page);
+  await page.waitForTimeout(300);
+
+  const canvas = await page.locator('canvas').boundingBox();
+  if (!canvas) throw new Error('canvas has no box');
+  const before = await snapshot(page);
+  const launchX = canvas.x + before.launchScreen.x;
+  const launchY = canvas.y + before.launchScreen.y;
+
+  await page.mouse.move(launchX, launchY);
+  await page.mouse.down();
+  await page.mouse.move(launchX, launchY + 85, { steps: 8 });
+  await expect.poll(async () => (await snapshot(page)).preview).toBe(true);
+  const aiming = await snapshot(page);
+  expect(aiming.previewPoints).toBeGreaterThan(10);
+  expect(aiming.launches).toBe(before.launches);
+  expect(aiming.camera.x).toBeCloseTo(before.camera.x, 4);
+  expect(aiming.camera.y).toBeCloseTo(before.camera.y, 4);
+  expect(aiming.camera.z).toBeCloseTo(before.camera.z, 4);
+
+  await page.mouse.up();
+  await expect.poll(async () => (await snapshot(page)).launches).toBe(before.launches + 1);
+  const afterLaunch = await snapshot(page);
+  expect(afterLaunch.preview).toBe(false);
+  expect(afterLaunch.status).toBe('orbit');
+
+  const cameraBefore = afterLaunch.camera;
+  const launchesBefore = afterLaunch.launches;
+  await page.mouse.move(640, 520);
+  await page.mouse.down();
+  await page.mouse.move(720, 548, { steps: 8 });
+  await page.mouse.up();
+  await page.waitForTimeout(400);
+  const afterOrbit = await snapshot(page);
+  expect(afterOrbit.launches).toBe(launchesBefore);
+  const moved =
+    Math.abs(afterOrbit.camera.x - cameraBefore.x) +
+    Math.abs(afterOrbit.camera.y - cameraBefore.y) +
+    Math.abs(afterOrbit.camera.z - cameraBefore.z);
+  expect(moved).toBeGreaterThan(0.05);
+});
+
+test('folds the controls and reframes the orbit box', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/sim/orbit-sandbox');
+  await waitForStageReady(page);
+  await revealHud(page);
+
+  const dock = page.locator('[data-slot="parameter-dock"]');
+  const before = await stageDebug(page);
+  await dock.getByRole('button', { name: 'Hide controls' }).click();
+  const show = dock.getByRole('button', { name: 'Show controls' });
+  await expect(show).toBeVisible();
+  await expect(dock.getByLabel('Launch speed value')).toHaveCount(0);
+
+  await expect
+    .poll(async () => (await stageDebug(page)).insets.right)
+    .toBeLessThan(before.insets.right - 200);
+  const debug = await stageDebug(page);
+  const framed = await snapshot(page);
+  expect(framed.box.right).toBeLessThanOrEqual(1280 - debug.insets.right + 0.5);
+
+  await show.click();
+  await expect(dock.getByRole('button', { name: 'Hide controls' })).toBeVisible();
+  await expect(dock.getByLabel('Launch speed value')).toHaveValue('6.8');
+  await expect
+    .poll(async () => (await stageDebug(page)).insets.right)
+    .toBeGreaterThanOrEqual(before.insets.right - 1);
+});

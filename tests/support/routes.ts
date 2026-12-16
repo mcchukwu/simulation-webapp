@@ -23,8 +23,8 @@ export const ROUTES: RouteCheck[] = [
   { name: 'category', path: '/category/chaos', title: 'Chaos | Twirlab' },
   {
     name: 'empty category',
-    path: '/category/gravity-and-space',
-    title: 'Gravity and space | Twirlab',
+    path: '/category/electricity-and-magnetism',
+    title: 'Electricity and magnetism | Twirlab',
   },
   {
     name: 'lorenz',
@@ -49,6 +49,12 @@ export const ROUTES: RouteCheck[] = [
     name: 'phantom traffic jam',
     path: '/sim/phantom-traffic-jam',
     title: 'Phantom traffic jam | Twirlab',
+    simulation: true,
+  },
+  {
+    name: 'orbit sandbox',
+    path: '/sim/orbit-sandbox',
+    title: 'Orbit sandbox | Twirlab',
     simulation: true,
   },
   { name: 'missing simulation', path: '/sim/not-a-simulation' },
