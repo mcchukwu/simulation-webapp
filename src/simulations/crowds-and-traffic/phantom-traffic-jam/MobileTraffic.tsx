@@ -15,7 +15,8 @@ import {
 import { SoundControl } from '../../../app/SoundControl';
 import type { ControlSpec, ParamValue, Preset } from '../../../engine/contract';
 import type { QualityTier } from '../../../engine/quality';
-import { PresetList, SliderList, StatsPanel } from './TrafficControls';
+import { PresetList, SliderList } from './TrafficControls';
+import { TrafficReadout } from './TrafficReadout';
 
 interface MobileTrafficProps {
   title: string;
@@ -128,7 +129,7 @@ export function MobileTraffic({
                 <SheetDescription>Tune {title}. Changes apply while it runs.</SheetDescription>
               </SheetHeader>
               <div className="grid min-h-0 flex-1 gap-3 overflow-y-auto px-4 pb-4">
-                <StatsPanel speed={speed} slow={slow} history={history} />
+                <TrafficReadout speed={speed} slow={slow} history={history} />
                 <SliderList controls={controls} params={params} onParam={onParam} />
                 <PresetList presets={presets} onPreset={onPreset} />
               </div>

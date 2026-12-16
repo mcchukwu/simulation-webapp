@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
 import type { ParamValue, Preset, SimUiProps } from '../../../engine/contract';
 import { useMediaQuery } from '../../../ui/useMediaQuery';
+import { DesktopTraffic } from './DesktopTraffic';
 import { MobileTraffic } from './MobileTraffic';
-import { ActionRow, PresetList, SliderList, StatsPanel } from './TrafficControls';
 import { useTrafficReadout } from './useTrafficReadout';
 
 export default function PhantomTrafficInterface({
@@ -97,25 +97,20 @@ export default function PhantomTrafficInterface({
   }
 
   return (
-    <div className="pointer-events-none absolute top-[calc(var(--stage-bar-height,56px)_+_4.5rem)] right-6 bottom-[5.5rem]">
-      <div
-        ref={panelRef}
-        data-slot="parameter-dock"
-        className="glass pointer-events-auto flex h-fit max-h-full w-[320px] flex-col gap-2 overflow-y-auto p-2.5"
-      >
-        <StatsPanel speed={speed} slow={slow} history={history} />
-        <p className="text-xs leading-snug text-muted-foreground">
-          Click a car to tap its brakes. Watch the slow cluster drift backwards.
-        </p>
-        <SliderList controls={controls} params={params} onParam={handleParam} />
-        <PresetList presets={presets} onPreset={applyExperience} />
-        <ActionRow
-          playing={playing}
-          onTogglePlay={togglePlay}
-          onReset={handleReset}
-          onBrake={() => action('brake')}
-        />
-      </div>
-    </div>
+    <DesktopTraffic
+      controls={controls}
+      presets={presets}
+      params={params}
+      speed={speed}
+      slow={slow}
+      history={history}
+      playing={playing}
+      panelRef={panelRef}
+      onTogglePlay={togglePlay}
+      onReset={handleReset}
+      onBrake={() => action('brake')}
+      onParam={handleParam}
+      onPreset={applyExperience}
+    />
   );
 }

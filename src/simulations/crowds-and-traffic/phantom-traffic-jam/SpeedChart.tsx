@@ -1,6 +1,6 @@
 import { MAX_SPEED } from './model';
+import { CHART_SAMPLES } from './readout';
 
-export const CHART_SAMPLES = 48;
 const TOP_SPEED = MAX_SPEED * 3.6;
 
 export function SpeedChart({ values }: { values: readonly number[] }) {

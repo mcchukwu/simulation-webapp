@@ -1,27 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { SimulationRead } from '../../../engine/contract';
-import { CHART_SAMPLES } from './SpeedChart';
-
-const SAMPLE_MS = 125;
-
-function numberField(snapshot: SimulationRead, key: string): number {
-  const value = snapshot[key];
-  return typeof value === 'number' ? value : 0;
-}
+import { CHART_SAMPLES, SAMPLE_MS, readTrafficSnapshot } from './readout';
 
 export function useTrafficReadout(read: () => SimulationRead) {
   const [state, setState] = useState(() => {
-    const snapshot = read();
-    const speed = numberField(snapshot, 'averageSpeed');
-    const slow = numberField(snapshot, 'slowCars');
+    const { speed, slow } = readTrafficSnapshot(read);
     return { speed, slow, history: new Array<number>(CHART_SAMPLES).fill(speed) };
   });
 
   useEffect(() => {
     const timer = window.setInterval(() => {
-      const snapshot = read();
-      const speed = numberField(snapshot, 'averageSpeed');
-      const slow = numberField(snapshot, 'slowCars');
+      const { speed, slow } = readTrafficSnapshot(read);
       setState((previous) => ({
         speed,
         slow,
