@@ -217,7 +217,7 @@ export default function Interface({
 - Use tokens and shared shadcn primitives, make it reflow on phones with 44 px targets, keep it usable by keyboard and screen reader, and follow light and dark. A fixed panel needs `reportInsets` so the camera keeps the subject visible.
 - `index.ts` and `ui.tsx` count together under the 60 KB simulation budget. `pnpm check` runs the source guards; add a Playwright spec for custom interactions like you would for pointer behaviour.
 
-The default scaffold does not create `ui.tsx`; the existing three simulations do not need one.
+The default scaffold does not create `ui.tsx`. Lorenz, flocking and the ripple tank use the generated controls; Phantom traffic jam is a worked example of a custom interface.
 
 ## 6. Sound
 
