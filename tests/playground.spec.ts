@@ -68,6 +68,10 @@ test('starts paused and keeps the HUD under reduced motion', async ({ page }) =>
 
 test('applies a preset from the controls dock', async ({ page }) => {
   await page.goto('/sim/lorenz');
+  await page.locator('[data-slot="stage"]').waitFor();
+  await expect(page.locator('[data-slot="stage"]')).toHaveAttribute('data-status', 'ready');
+  await page.mouse.move(640, 400);
+  await expect(page.locator('[data-hud-visible]')).toHaveAttribute('data-hud-visible', 'true');
   const presets = page.getByRole('group', { name: 'Presets' });
   await presets.getByRole('button', { name: /Slow trace/ }).click();
 

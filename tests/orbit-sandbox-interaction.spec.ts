@@ -96,6 +96,7 @@ test('folds the controls and reframes the orbit box', async ({ page }) => {
   const framed = await snapshot(page);
   expect(framed.box.right).toBeLessThanOrEqual(1280 - debug.insets.right + 0.5);
 
+  await revealHud(page);
   await show.click();
   await expect(dock.getByRole('button', { name: 'Hide controls' })).toBeVisible();
   await expect(dock.getByLabel('Launch speed value')).toHaveValue('6.8');
@@ -114,6 +115,7 @@ test('folds the controls and reframes the orbit box', async ({ page }) => {
   const dataDebug = await stageDebug(page);
   const reframed = await snapshot(page);
   expect(reframed.box.left).toBeGreaterThanOrEqual(dataDebug.insets.left - 0.5);
+  await revealHud(page);
   await showData.click();
   await expect(telemetry.getByRole('button', { name: 'Hide data' })).toBeVisible();
   await expect

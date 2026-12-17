@@ -117,6 +117,7 @@ test('folds the controls and keeps the folded state through the HUD fade', async
   await expect(page.locator('[data-hud-visible]')).toHaveAttribute('data-hud-visible', 'true');
   await expect(show).toBeVisible();
 
+  await revealHud(page);
   await show.click();
   await expect(dock.getByRole('button', { name: 'Hide controls' })).toBeVisible();
   await expect(dock.getByLabel('Density value')).toHaveValue('24');
@@ -135,6 +136,7 @@ test('folds the controls and keeps the folded state through the HUD fade', async
   const dataDebug = await stageDebug(page);
   const reframed = await snapshot(page);
   expect(reframed.box.left).toBeGreaterThanOrEqual(dataDebug.insets.left - 0.5);
+  await revealHud(page);
   await showData.click();
   await expect(telemetry.getByRole('button', { name: 'Hide data' })).toBeVisible();
   await expect

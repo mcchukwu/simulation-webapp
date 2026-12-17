@@ -52,6 +52,7 @@ test('folds the controls and reframes the tank', async ({ page }) => {
   const framed = await snapshot(page);
   expect(framed.box.right).toBeLessThanOrEqual(1280 - debug.insets.right + 0.5);
 
+  await revealHud(page);
   await show.click();
   await expect(dock.getByRole('button', { name: 'Hide controls' })).toBeVisible();
   await expect(dock.getByLabel('Wave speed value')).toHaveValue('1.5');
@@ -59,6 +60,7 @@ test('folds the controls and reframes the tank', async ({ page }) => {
     .poll(async () => (await stageDebug(page)).insets.right)
     .toBeGreaterThanOrEqual(before.insets.right - 1);
 
+  await revealHud(page);
   const telemetry = page.locator('[data-slot="tank-telemetry"]');
   await telemetry.getByRole('button', { name: 'Hide data' }).click();
   const showData = telemetry.getByRole('button', { name: 'Show data' });
@@ -70,6 +72,7 @@ test('folds the controls and reframes the tank', async ({ page }) => {
   const dataDebug = await stageDebug(page);
   const reframed = await snapshot(page);
   expect(reframed.box.left).toBeGreaterThanOrEqual(dataDebug.insets.left - 0.5);
+  await revealHud(page);
   await showData.click();
   await expect(telemetry.getByRole('button', { name: 'Hide data' })).toBeVisible();
   await expect

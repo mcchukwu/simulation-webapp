@@ -28,7 +28,7 @@ export function SystemButtons({
         <span
           data-slot="quality"
           role="status"
-          className="hidden h-7 items-center gap-1.5 rounded-full border border-border bg-surface/60 px-2.5 font-mono text-[11px] text-muted-foreground sm:flex"
+          className="hidden h-7 min-w-[6.5rem] items-center justify-center gap-1.5 rounded-full border border-border bg-surface/60 px-2.5 font-mono text-[11px] text-muted-foreground sm:flex"
           aria-label={`Quality: ${tier.label}`}
         >
           <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
