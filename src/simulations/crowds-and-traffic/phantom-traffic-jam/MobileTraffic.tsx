@@ -86,10 +86,12 @@ export function MobileTraffic({
 
       <div
         ref={trayRef}
-        data-slot="mobile-controls"
         className="pointer-events-none absolute inset-x-4 bottom-3 sm:inset-x-6 sm:flex sm:justify-center"
       >
-        <div className="glass pointer-events-auto flex max-w-full items-center gap-1 p-1.5">
+        <div
+          data-slot="mobile-controls"
+          className="glass pointer-events-auto flex max-w-full items-center gap-1 p-1.5"
+        >
           <Button
             type="button"
             variant="secondary"
