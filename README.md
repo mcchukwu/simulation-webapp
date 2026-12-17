@@ -19,9 +19,9 @@ Eight categories, one or two simulations each:
 - **Crowds and traffic**: phantom traffic jam, evacuation
 - **Math and probability**: Galton board, 3D random walks
 
-The first four are live: the Lorenz attractor, 3D flocking, the ripple tank and Phantom
-traffic jam. More are on the way. Each one is a small, self-contained folder, so adding
-another is easy.
+Five are live: the Lorenz attractor, 3D flocking, the ripple tank, Phantom traffic jam
+and Orbit sandbox. More are on the way. Each one is a small, self-contained folder, so
+adding another is easy.
 
 ## Run it locally
 

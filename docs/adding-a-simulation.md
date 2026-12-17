@@ -112,7 +112,7 @@ The full types, including `PointerInfo` and `setInsets`, are in `src/engine/cont
 - `resize(width, height)` runs after create and on every resize, with CSS pixels; `ctx.width` and `ctx.height` are updated first. The host updates the camera aspect and the HUD view offset itself.
 - `setQuality(tier)` is called when the governor changes tier, after `ctx.quality` is updated. Scale counts and detail with `tier.detail` and gate optional effects on `tier.effects`. The host applies `tier.pixelRatio` to the renderer.
 - `setTheme(theme)` is called when the page theme changes after mount; `ctx.theme` has the initial theme. Re-read the token colours and update materials and the clear colour there.
-- `setInsets(insets)` is an advanced hook: the host calls it with top, right, bottom and left HUD sizes in CSS pixels if your camera has to frame around the HUD. The ripple tank has an example.
+- `setInsets(insets)` is an advanced hook: the host calls it with top, right, bottom and left HUD sizes in CSS pixels if your camera has to frame around the HUD. Ripple tank, Orbit sandbox, Lorenz and Flocking have examples.
 - The host starts paused under `prefers-reduced-motion` but still renders one frame, so build the complete initial scene before returning from `create()`.
 - `energy()` drives ambient sound intensity and should stay in 0 to 1.
 - `action(id, payload)` receives commands from a custom `ui.tsx`, such as `'brake'`, `'add'` or `'break'`. `read()` returns the latest numbers, flags or short strings for that interface. Neither is called by the default dock.
@@ -217,7 +217,7 @@ export default function Interface({
 - Use tokens and shared shadcn primitives, make it reflow on phones with 44 px targets, keep it usable by keyboard and screen reader, and follow light and dark. A fixed panel needs `reportInsets` so the camera keeps the subject visible.
 - `index.ts` and `ui.tsx` count together under the 60 KB simulation budget. `pnpm check` runs the source guards; add a Playwright spec for custom interactions like you would for pointer behaviour.
 
-The default scaffold does not create `ui.tsx`. Lorenz, flocking and the ripple tank use the generated controls; Phantom traffic jam is a worked example of a custom interface.
+The default scaffold does not create `ui.tsx`. The five live simulations (Lorenz, Flocking, Ripple tank, Phantom traffic jam and Orbit sandbox) ship custom interfaces as worked examples; new simple parameter scenes can still use the generated controls.
 
 ## 6. Sound
 
