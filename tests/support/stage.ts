@@ -28,6 +28,8 @@ export interface RippleSnapshot {
 export interface StageRoute {
   simulation?: boolean;
   ripple?: boolean;
+  /** A bespoke interface owns its own chrome instead of the default dock and tray. */
+  bespoke?: boolean;
 }
 
 type StageWindow = Window & {
@@ -153,7 +155,9 @@ export async function expectStageLayout(
 
   expect(insets.top).toBeGreaterThanOrEqual(chromeBox(chrome, 'top').height);
   if (viewport.width >= 1100) {
-    expect(insets.right).toBeGreaterThanOrEqual(chromeBox(chrome, 'dock').width);
+    if (!route.bespoke) {
+      expect(insets.right).toBeGreaterThanOrEqual(chromeBox(chrome, 'dock').width);
+    }
   } else {
     expect(insets.bottom).toBeGreaterThanOrEqual(chromeBox(chrome, 'tray').height);
   }

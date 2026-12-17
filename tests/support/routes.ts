@@ -57,6 +57,13 @@ export const ROUTES: RouteCheck[] = [
     title: 'Orbit sandbox | Twirlab',
     simulation: true,
   },
+  {
+    name: 'zipper merge',
+    path: '/sim/zipper-merge',
+    title: 'Zipper merge | Twirlab',
+    simulation: true,
+    bespoke: true,
+  },
   { name: 'missing simulation', path: '/sim/not-a-simulation' },
   { name: 'style guide', path: '/styleguide' },
   { name: 'not found', path: '/missing' },
