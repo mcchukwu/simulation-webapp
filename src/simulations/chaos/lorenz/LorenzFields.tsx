@@ -116,7 +116,7 @@ export function ActionRow({
         variant="default"
         size="sm"
         aria-label="New paths"
-        className={compact ? 'px-2.5' : undefined}
+        className={compact ? 'min-w-11 px-2.5' : undefined}
         onClick={onReseed}
       >
         <Shuffle />
