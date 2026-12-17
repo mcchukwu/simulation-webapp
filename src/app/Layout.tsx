@@ -8,7 +8,7 @@ import { useTheme } from '../theme/useTheme';
 import { BottomNav } from './BottomNav';
 import { navigationSection } from './navigation';
 import { PAGE_COLUMN } from './pageColumn';
-import { REPOSITORY_URL, SITE_NAME } from './site';
+import { REPOSITORY_URL, SITE_NAME, SITE_WORDMARK } from './site';
 import { SoundControl } from './SoundControl';
 import { SocialIcon } from './SocialIcon';
 import { UiSounds } from './UiSounds';
@@ -78,7 +78,7 @@ export function Layout() {
               className="inline-flex min-h-11 items-center font-display text-lg font-semibold tracking-tight text-foreground no-underline transition-colors hover:text-primary"
               to="/"
             >
-              {SITE_NAME}
+              {SITE_WORDMARK}
             </Link>
 
             <div className="ml-auto flex items-center gap-2">

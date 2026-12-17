@@ -55,6 +55,12 @@ test('shows both edge key states in the style guide', async ({ page }) => {
   await expect(next).toBeEnabled();
 });
 
+test('uses a lowercase wordmark in the site header', async ({ page }) => {
+  await page.goto('/');
+  const header = page.locator('[data-slot="site-header"]');
+  await expect(header.getByRole('link', { name: 'twirlab', exact: true })).toBeVisible();
+});
+
 test('moves the primary navigation to the floating bar on phones', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
