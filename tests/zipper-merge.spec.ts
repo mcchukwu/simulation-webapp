@@ -5,7 +5,7 @@ import { zipperSnapshot as snapshot } from './support/zipper';
 
 test.describe.configure({ timeout: 120_000 });
 
-test('mounts with a road report, console and clear framing', async ({ page }) => {
+test('mounts with a folded road report, console and clear framing', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   const errors: string[] = [];
   page.on('console', (message) => {
@@ -22,22 +22,22 @@ test('mounts with a road report, console and clear framing', async ({ page }) =>
 
   const sign = page.locator('[data-slot="zipper-sign"]');
   const consoleBar = page.locator('[data-slot="zipper-console"]');
+  const controls = page.locator('[data-slot="zipper-controls"]');
   await expect(sign).toBeVisible();
   await expect(consoleBar).toBeVisible();
+  await expect(controls).toHaveAttribute('data-open', 'false');
   await expect(sign).toContainText('Road report');
-  await expect(sign).toContainText('Flow');
-  await expect(sign).toContainText('Delay');
-  await expect(sign).toContainText('Conflicts');
-  await expect(sign).toContainText('Merge at the cones');
-  await expect(sign).toContainText('Drag the cones. Tap a car to wave it in.');
+  await expect(sign).toContainText('cars/min');
+  await expect(sign).toContainText('conflicts');
+  const showReport = sign.getByRole('button', { name: /Show details/ });
+  await expect(showReport).toHaveAttribute('aria-expanded', 'false');
+  await expect(sign.getByText('Merge at the cones')).toHaveCount(0);
+  await expect(sign.getByText('Drag the cones. Tap a car to wave it in.')).toHaveCount(0);
   await expect(consoleBar.getByRole('button', { name: 'Pause' })).toBeVisible();
   await expect(consoleBar.getByRole('button', { name: 'Reset' })).toBeVisible();
   await expect(consoleBar.getByRole('button', { name: 'Wave one in' })).toBeVisible();
   await expect(consoleBar.getByRole('button', { name: 'Settings' })).toBeVisible();
-  const presets = consoleBar.getByRole('group', { name: 'Scenarios' });
-  for (const name of ['Zipper merge', 'Merge early', 'Free-for-all']) {
-    await expect(presets.getByRole('button', { name })).toBeVisible();
-  }
+  await expect(consoleBar.getByRole('group', { name: 'Scenarios' })).toHaveCount(0);
   await expect(page.locator('[data-slot="parameter-dock"]')).toHaveCount(0);
   await expect(page.locator('[data-slot="traffic-telemetry"]')).toHaveCount(0);
 
@@ -48,37 +48,65 @@ test('mounts with a road report, console and clear framing', async ({ page }) =>
   expect(Math.abs(consoleBox.x + consoleBox.width / 2 - 640)).toBeLessThanOrEqual(1);
   expect(signBox.y + signBox.height).toBeLessThan(consoleBox.y);
 
-  const debug = await stageDebug(page);
-  expect(debug.insets.top).toBeGreaterThanOrEqual(signBox.y + signBox.height);
-  expect(debug.insets.bottom).toBeGreaterThanOrEqual(800 - consoleBox.y);
+  const closed = await stageDebug(page);
+  expect(closed.insets.right).toBe(0);
+  expect(closed.insets.top).toBeGreaterThanOrEqual(signBox.y + signBox.height);
+  expect(closed.insets.bottom).toBeGreaterThanOrEqual(800 - consoleBox.y);
   const value = await snapshot(page);
-  expect(value.box.left).toBeGreaterThanOrEqual(debug.insets.left - 1);
-  expect(value.box.right).toBeLessThanOrEqual(1280 - debug.insets.right + 1);
-  expect(value.box.top).toBeGreaterThanOrEqual(debug.insets.top - 1);
-  expect(value.box.bottom).toBeLessThanOrEqual(800 - debug.insets.bottom + 1);
+  expect(value.box.left).toBeGreaterThanOrEqual(closed.insets.left - 1);
+  expect(value.box.right).toBeLessThanOrEqual(1280 - closed.insets.right + 1);
+  expect(value.box.top).toBeGreaterThanOrEqual(closed.insets.top - 1);
+  expect(value.box.bottom).toBeLessThanOrEqual(800 - closed.insets.bottom + 1);
   expect(value.flowSetting).toBe(48);
   expect(value.mergeAt).toBe(100);
   expect(value.takeTurns).toBe(true);
   expect(value.minGap).toBeGreaterThan(0);
   await expect.poll(async () => (await snapshot(page)).flow).toBeGreaterThan(20);
+
+  await revealHud(page);
+  await showReport.click();
+  const hideReport = sign.getByRole('button', { name: /Hide details/ });
+  await expect(hideReport).toHaveAttribute('aria-expanded', 'true');
+  await expect(sign).toContainText('Merge at the cones · Taking turns');
+  await expect(sign).toContainText('Drag the cones. Tap a car to wave it in.');
+  await expect
+    .poll(async () => (await stageDebug(page)).insets.top)
+    .toBeGreaterThan(closed.insets.top + 30);
+  await revealHud(page);
+  await hideReport.click();
+  await expect(sign.getByRole('button', { name: /Show details/ })).toBeVisible();
+  await expect(sign.getByText('Merge at the cones')).toHaveCount(0);
+  await expect
+    .poll(async () => (await stageDebug(page)).insets.top)
+    .toBeLessThanOrEqual(closed.insets.top + 1);
 });
 
-test('opens road settings and keeps the camera clear of them', async ({ page }) => {
+test('groups scenarios and road settings in one collapsible side panel', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/sim/zipper-merge');
   await waitForStageReady(page);
   await revealHud(page);
 
   const before = await stageDebug(page);
+  const controls = page.locator('[data-slot="zipper-controls"]');
   await page.getByRole('button', { name: 'Settings' }).click();
+  await expect(controls).toHaveAttribute('data-open', 'true');
   const settings = page.locator('#merge-settings-desktop');
   await expect(settings).toBeVisible();
+  await expect(settings).toContainText('Road controls');
+  const presets = settings.getByRole('group', { name: 'Scenarios' });
+  for (const name of ['Zipper merge', 'Merge early', 'Free-for-all']) {
+    await expect(presets.getByRole('button', { name })).toBeVisible();
+  }
   await expect(settings.getByLabel('Traffic flow value')).toHaveValue('48');
   await expect(settings.getByLabel('Merge point value')).toHaveValue('100');
   await expect(settings.getByRole('switch')).toBeChecked();
   await expect
+    .poll(async () => (await stageDebug(page)).insets.right)
+    .toBeGreaterThan(before.insets.right + 250);
+  await expect
     .poll(async () => (await stageDebug(page)).insets.bottom)
-    .toBeGreaterThan(before.insets.bottom + 100);
+    .toBeLessThanOrEqual(before.insets.bottom + 1);
 
   const flow = settings.getByLabel('Traffic flow value');
   await flow.fill('40');
@@ -86,17 +114,21 @@ test('opens road settings and keeps the camera clear of them', async ({ page }) 
   await expect.poll(async () => (await snapshot(page)).flowSetting).toBe(40);
   await expect(flow).toHaveValue('40');
 
-  await page.getByRole('button', { name: 'Settings' }).click();
-  await expect(settings).toBeHidden();
-  await expect
-    .poll(async () => (await stageDebug(page)).insets.bottom)
-    .toBeLessThanOrEqual(before.insets.bottom + 1);
-  const value = await snapshot(page);
   const debug = await stageDebug(page);
+  const value = await snapshot(page);
+  expect(value.box.right).toBeLessThanOrEqual(1280 - debug.insets.right + 1);
   expect(value.box.bottom).toBeLessThanOrEqual(800 - debug.insets.bottom + 1);
+
+  await revealHud(page);
+  await settings.getByRole('button', { name: 'Hide controls' }).click();
+  await expect(settings).toHaveCount(0);
+  await expect(controls).toHaveAttribute('data-open', 'false');
+  await expect.poll(async () => (await stageDebug(page)).insets.right).toBe(0);
 });
 
-test('applies the three presets and resets the merge state', async ({ page }) => {
+test('applies the three presets from the grouped settings panel and resets state', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/sim/zipper-merge');
   await waitForStageReady(page);
@@ -104,7 +136,13 @@ test('applies the three presets and resets the merge state', async ({ page }) =>
 
   const sign = page.locator('[data-slot="zipper-sign"]');
   const consoleBar = page.locator('[data-slot="zipper-console"]');
-  const freeForAll = consoleBar.getByRole('button', { name: 'Free-for-all' });
+  await revealHud(page);
+  await sign.getByRole('button', { name: /Show details/ }).click();
+  await revealHud(page);
+  await consoleBar.getByRole('button', { name: 'Settings' }).click();
+  const presets = page.locator('#merge-settings-desktop').getByRole('group', { name: 'Scenarios' });
+
+  const freeForAll = presets.getByRole('button', { name: 'Free-for-all' });
   await freeForAll.click();
   await expect(freeForAll).toHaveAttribute('aria-pressed', 'true');
   await expect(sign).toContainText('Free-for-all');
@@ -113,7 +151,7 @@ test('applies the three presets and resets the merge state', async ({ page }) =>
   await expect.poll(async () => (await snapshot(page)).flowSetting).toBe(48);
 
   await revealHud(page);
-  const early = consoleBar.getByRole('button', { name: 'Merge early' });
+  const early = presets.getByRole('button', { name: 'Merge early' });
   await early.click();
   await expect(early).toHaveAttribute('aria-pressed', 'true');
   await expect(sign).toContainText('Early merge');
@@ -122,7 +160,7 @@ test('applies the three presets and resets the merge state', async ({ page }) =>
   expect((await snapshot(page)).mergePointZ).toBeLessThan(-20);
 
   await revealHud(page);
-  const zipper = consoleBar.getByRole('button', { name: 'Zipper merge' });
+  const zipper = presets.getByRole('button', { name: 'Zipper merge' });
   await zipper.click();
   await expect(zipper).toHaveAttribute('aria-pressed', 'true');
   await expect(sign).toContainText('Merge at the cones · Taking turns');

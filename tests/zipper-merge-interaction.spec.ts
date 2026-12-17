@@ -27,14 +27,21 @@ test('drags the cones to move the merge earlier', async ({ page }) => {
   const after = await snapshot(page);
   expect(after.mergePointZ).toBeLessThan(before.mergePointZ - 5);
   expect(after.handle.y).toBeLessThan(before.handle.y);
-  await expect(page.locator('[data-slot="zipper-sign"]')).toContainText(
-    /Early merge|Mid-way merge/,
-  );
+  await revealHud(page);
+  const report = page.locator('[data-slot="zipper-sign"]');
+  await report.getByRole('button', { name: /Show details/ }).click();
+  await expect(report).toContainText(/Early merge|Mid-way merge/);
   expect(after.waves).toBe(before.waves);
 
   await revealHud(page);
   await page
     .locator('[data-slot="zipper-console"]')
+    .getByRole('button', { name: 'Settings' })
+    .click();
+  await revealHud(page);
+  await page
+    .locator('#merge-settings-desktop')
+    .getByRole('group', { name: 'Scenarios' })
     .getByRole('button', { name: 'Zipper merge' })
     .click();
   await expect.poll(async () => (await snapshot(page)).mergeAt).toBe(100);
@@ -77,8 +84,16 @@ test('free-for-all traffic produces causal complaints, horns and bubbles clear o
   await revealHud(page);
   await page
     .locator('[data-slot="zipper-console"]')
+    .getByRole('button', { name: 'Settings' })
+    .click();
+  await revealHud(page);
+  const settings = page.locator('#merge-settings-desktop');
+  await settings
+    .getByRole('group', { name: 'Scenarios' })
     .getByRole('button', { name: 'Free-for-all' })
     .click();
+  await revealHud(page);
+  await settings.getByRole('button', { name: 'Hide controls' }).click();
 
   await page.waitForFunction(
     () => {

@@ -16,6 +16,8 @@ function booleanParam(params: Readonly<Record<string, ParamValue>>, id: string, 
 }
 
 export default function ZipperMergeInterface({
+  meta,
+  tier,
   controls,
   presets,
   params,
@@ -35,6 +37,7 @@ export default function ZipperMergeInterface({
   const [mergeAt, setMergeAt] = useState(() => numberParam(params, 'mergeAt', 100));
   const signRef = useRef<HTMLElement>(null);
   const consoleRef = useRef<HTMLElement>(null);
+  const controlsRef = useRef<HTMLElement>(null);
   const stripRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -45,13 +48,15 @@ export default function ZipperMergeInterface({
     if (desktop) {
       const sign = signRef.current;
       const consoleElement = consoleRef.current;
-      if (!sign || !consoleElement) return;
+      const controls = controlsRef.current;
+      if (!sign || !consoleElement || !controls) return;
       const measure = () => {
         const signHeight = sign.getBoundingClientRect().height;
         const consoleHeight = consoleElement.getBoundingClientRect().height;
+        const controlsOpen = controls.dataset.open === 'true';
         reportInsets({
           top: Math.max(0, Math.ceil(signHeight - 12)),
-          right: 0,
+          right: controlsOpen ? Math.ceil(controls.getBoundingClientRect().width + 24) : 0,
           bottom: Math.ceil(consoleHeight + 32),
           left: 0,
         });
@@ -60,6 +65,7 @@ export default function ZipperMergeInterface({
       const observer = new ResizeObserver(measure);
       observer.observe(sign);
       observer.observe(consoleElement);
+      observer.observe(controls);
       return () => observer.disconnect();
     }
     const strip = stripRef.current;
@@ -126,8 +132,10 @@ export default function ZipperMergeInterface({
   };
 
   if (!desktop) {
-    return <MobileMerge {...shared} stripRef={stripRef} />;
+    return <MobileMerge {...shared} title={meta.title} tier={tier} stripRef={stripRef} />;
   }
 
-  return <DesktopMerge {...shared} signRef={signRef} consoleRef={consoleRef} />;
+  return (
+    <DesktopMerge {...shared} signRef={signRef} consoleRef={consoleRef} controlsRef={controlsRef} />
+  );
 }

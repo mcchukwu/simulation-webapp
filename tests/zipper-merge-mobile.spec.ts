@@ -4,7 +4,7 @@ import { zipperSnapshot as snapshot } from './support/zipper';
 
 test.describe.configure({ timeout: 120_000 });
 
-test('keeps the phone controls in one action strip and edits them inline', async ({ page }) => {
+test('keeps the phone controls in one strip and edits settings in a sheet', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/sim/zipper-merge');
   await waitForStageReady(page);
@@ -36,29 +36,23 @@ test('keeps the phone controls in one action strip and edits them inline', async
   expect(framed.box.bottom).toBeLessThanOrEqual(844 - debug.insets.bottom + 1);
 
   await strip.getByRole('button', { name: 'Road settings' }).click();
-  const settings = page.locator('#merge-settings-mobile');
-  await expect(settings).toBeVisible();
-  await expect(strip.getByRole('button', { name: 'Hide road settings' })).toHaveAttribute(
-    'aria-expanded',
-    'true',
-  );
-  const flow = settings.getByLabel('Traffic flow value');
+  const sheet = page.getByRole('dialog', { name: 'Road settings' });
+  await expect(sheet).toBeVisible();
+  await expect(page.locator('#merge-settings-mobile')).toHaveCount(0);
+  const flow = sheet.getByLabel('Traffic flow value');
   await expect(flow).toHaveValue('48');
-  await expect(settings.getByLabel('Merge point value')).toHaveValue('100');
-  await expect(settings.getByRole('switch')).toBeChecked();
+  await expect(sheet.getByLabel('Merge point value')).toHaveValue('100');
+  await expect(sheet.getByRole('switch')).toBeChecked();
   await flow.fill('40');
   await flow.press('Enter');
   await expect.poll(async () => (await snapshot(page)).flowSetting).toBe(40);
 
-  await settings.getByRole('button', { name: 'Merge early' }).click();
+  await sheet.getByRole('button', { name: 'Merge early' }).click();
   await expect.poll(async () => (await snapshot(page)).mergeAt).toBe(5);
   await expect.poll(async () => (await snapshot(page)).flowSetting).toBe(48);
-  await expect
-    .poll(async () => (await stageDebug(page)).insets.bottom)
-    .toBeGreaterThan(debug.insets.bottom + 100);
-
-  await strip.getByRole('button', { name: 'Hide road settings' }).click();
-  await expect(settings).toBeHidden();
+  expect((await stageDebug(page)).insets.bottom).toBe(debug.insets.bottom);
+  await sheet.getByRole('button', { name: 'Done' }).click();
+  await expect(sheet).toBeHidden();
   expect(await page.locator('[data-slot="parameter-dock"]').count()).toBe(0);
 });
 
