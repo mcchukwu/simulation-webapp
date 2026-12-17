@@ -16,12 +16,12 @@ Eight categories, one or two simulations each:
 - **Gravity and space**: orbit sandbox, black hole lensing
 - **Fluids and particles**: curl-noise smoke, sand pour
 - **Electricity and magnetism**: charged particles, field lines
-- **Crowds and traffic**: phantom traffic jam, evacuation
+- **Crowds and traffic**: phantom traffic jam, zipper merge, evacuation
 - **Math and probability**: Galton board, 3D random walks
 
-Five are live: the Lorenz attractor, 3D flocking, the ripple tank, Phantom traffic jam
-and Orbit sandbox. More are on the way. Each one is a small, self-contained folder, so
-adding another is easy.
+Six are live: the Lorenz attractor, 3D flocking, the ripple tank, Phantom traffic jam,
+Orbit sandbox and Zipper merge. More are on the way. Each one is a small, self-contained
+folder, so adding another is easy.
 
 ## Run it locally
 

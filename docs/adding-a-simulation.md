@@ -112,7 +112,7 @@ The full types, including `PointerInfo` and `setInsets`, are in `src/engine/cont
 - `resize(width, height)` runs after create and on every resize, with CSS pixels; `ctx.width` and `ctx.height` are updated first. The host updates the camera aspect and the HUD view offset itself.
 - `setQuality(tier)` is called when the governor changes tier, after `ctx.quality` is updated. Scale counts and detail with `tier.detail` and gate optional effects on `tier.effects`. The host applies `tier.pixelRatio` to the renderer.
 - `setTheme(theme)` is called when the page theme changes after mount; `ctx.theme` has the initial theme. Re-read the token colours and update materials and the clear colour there.
-- `setInsets(insets)` is an advanced hook: the host calls it with top, right, bottom and left HUD sizes in CSS pixels if your camera has to frame around the HUD. Ripple tank, Orbit sandbox, Lorenz and Flocking have examples.
+- `setInsets(insets)` is an advanced hook: the host calls it with top, right, bottom and left HUD sizes in CSS pixels if your camera has to frame around the HUD. Ripple tank, Orbit sandbox, Lorenz, Flocking and Zipper merge have examples.
 - The host starts paused under `prefers-reduced-motion` but still renders one frame, so build the complete initial scene before returning from `create()`.
 - `energy()` drives ambient sound intensity and should stay in 0 to 1.
 - `action(id, payload)` receives commands from a custom `ui.tsx`, such as `'brake'`, `'add'` or `'break'`. `read()` returns the latest numbers, flags or short strings for that interface. Neither is called by the default dock.
@@ -217,7 +217,7 @@ export default function Interface({
 - Use tokens and shared shadcn primitives, make it reflow on phones with 44 px targets, keep it usable by keyboard and screen reader, and follow light and dark. A fixed panel needs `reportInsets` so the camera keeps the subject visible.
 - `index.ts` and `ui.tsx` count together under the 60 KB simulation budget. `pnpm check` runs the source guards; add a Playwright spec for custom interactions like you would for pointer behaviour.
 
-The default scaffold does not create `ui.tsx`. The five live simulations (Lorenz, Flocking, Ripple tank, Phantom traffic jam and Orbit sandbox) ship custom interfaces as worked examples; new simple parameter scenes can still use the generated controls.
+The default scaffold does not create `ui.tsx`. The six live simulations (Lorenz, Flocking, Ripple tank, Phantom traffic jam, Orbit sandbox and Zipper merge) ship custom interfaces as worked examples; new simple parameter scenes can still use the generated controls. Zipper merge keeps its readout in a road-report sign and its actions in one bottom console instead of copying the side cards, so use it as the example when your scene needs a different shape.
 
 ## 6. Sound
 
