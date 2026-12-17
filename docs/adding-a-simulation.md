@@ -6,7 +6,7 @@ You add one folder. You do not edit any shared file: the registry finds your sim
 
 The registry and the validation tests discover the folder as soon as it exists, and `/sim/<slug>` mounts the scene on the full stage. The parameter dock, presets, keyboard support, ambient sound and the info dialog are wired.
 
-The generated dock is the default interface for simple parameter scenes, not a fixed template for every simulation. A scene can be played by tapping, dragging, drawing, opening gates, breaking things or following guided prompts, and it can show callouts, speech bubbles, live graphs, charts and readouts. The shared frame stays: stage bar (title, sound, theme, quality, fullscreen, info), previous and next keys, theme tokens, mobile responsiveness, 44 px targets, keyboard and screen reader access, reduced motion and the about text. Add an optional `ui.tsx` in the simulation folder for a bespoke interface; section 5 shows how. Without one, the generated controls run the scene.
+The generated dock is the default interface for simple parameter scenes, not a fixed template for every simulation. A scene can be played by tapping, dragging, drawing, opening gates, breaking things or following guided prompts, and it can show callouts, speech bubbles, live readouts and small data panels. The shared frame stays: stage bar (title, sound, theme, quality, fullscreen, info), previous and next keys, theme tokens, mobile responsiveness, 44 px targets, keyboard and screen reader access, reduced motion and the about text. Add an optional `ui.tsx` in the simulation folder for a bespoke interface; section 5 shows how. Before designing it, read [the simulation console layout rules](interface-layout.md). Without a `ui.tsx`, the generated controls run the scene.
 
 ## 1. Pick a category
 
@@ -98,7 +98,7 @@ interface SimInstance {
   setTheme?(theme: 'light' | 'dark'): void;
   energy?(): number; // 0 to 1
   action?(id: string, payload?: unknown): void; // commands from ui.tsx
-  read?(): SimulationRead; // latest snapshot for ui.tsx readouts and charts
+  read?(): SimulationRead; // latest snapshot for ui.tsx readouts
   dispose(): void;
 }
 ```
@@ -187,7 +187,7 @@ presets: [
 
 If two presets set different subsets of controls, TypeScript may infer optional keys and reject the spread in `index.ts`. Give the list an explicit type (`const presets: Preset[] = [...]`) or list the same keys in each preset.
 
-These generated controls are the default, not the ceiling. When a scene is better played directly (tap to add a wedge, drag a gate open, click to destroy or release something) or explained with speech bubbles, charts and data readouts, add a `ui.tsx` to the simulation folder.
+These generated controls are the default, not the ceiling. When a scene is better played directly (tap to add a wedge, drag a gate open, click to destroy or release something) or explained with speech bubbles, live readouts and compact data panels, add a `ui.tsx` to the simulation folder. Follow [interface-layout.md](interface-layout.md): group secondary controls in one collapsible panel, keep the canvas clear and do not add a history chart unless it answers a question the live values cannot.
 
 `ui.tsx` default-exports a React component typed `SimUiComponent`. The registry finds it lazily; no shared file changes. It replaces the generated dock, phone tray, transport, presets dialog and hint. The stage bar, previous/next keys, info dialog, theme and loading states stay shared. The component receives `SimUiProps`:
 
@@ -204,8 +204,8 @@ export default function Interface({
   reportInsets,
 }: SimUiProps) {
   const data = useSimulationReadout(read, { hz: 5 });
-  // Render your own buttons, direct-manipulation panel, graph, speech bubble
-  // or chart. Call action('add', payload) or setParam(id, value) as needed.
+  // Render your own buttons, direct-manipulation panel, readout or callout.
+  // Call action('add', payload) or setParam(id, value) as needed.
   // reportInsets({ bottom: 160 }) keeps the camera clear of a fixed panel.
   return null;
 }
@@ -217,7 +217,7 @@ export default function Interface({
 - Use tokens and shared shadcn primitives, make it reflow on phones with 44 px targets, keep it usable by keyboard and screen reader, and follow light and dark. A fixed panel needs `reportInsets` so the camera keeps the subject visible.
 - `index.ts` and `ui.tsx` count together under the 60 KB simulation budget. `pnpm check` runs the source guards; add a Playwright spec for custom interactions like you would for pointer behaviour.
 
-The default scaffold does not create `ui.tsx`. The six live simulations (Lorenz, Flocking, Ripple tank, Phantom traffic jam, Orbit sandbox and Zipper merge) ship different custom interfaces as worked examples; new simple parameter scenes can still use the generated controls. Lorenz uses a bottom flight strip, Flocking a rules rail and order compass, Ripple tank a lab bench and side gauge, Phantom traffic jam a dashboard and road rules panel, Orbit sandbox a mission tape and launch rail, and Zipper merge a road-report sign and road console. Pick the worked example that matches the shape your scene needs instead of copying the side cards.
+The default scaffold does not create `ui.tsx`. The six live simulations (Lorenz, Flocking, Ripple tank, Phantom traffic jam, Orbit sandbox and Zipper merge) ship different custom interfaces as worked examples; new simple parameter scenes can still use the generated controls. Lorenz uses a bottom flight strip, Flocking a rules rail and order compass, Ripple tank a lab bench and side gauge, Phantom traffic jam a compact dashboard and road rules panel, Orbit sandbox a mission tape and launch rail, and Zipper merge a collapsible road-report ticker with grouped road controls. Pick the worked example that matches the shape your scene needs instead of copying the side cards, and check it against the console layout rules.
 
 ## 6. Sound
 
