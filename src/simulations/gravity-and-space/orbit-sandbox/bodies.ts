@@ -19,6 +19,7 @@ const UP = new Vector3(0, 1, 0);
 const LAUNCH = new Vector3(LAUNCH_RADIUS, 0, 0);
 
 export interface OrbitBodies {
+  update(dt: number): void;
   setTheme(theme: ColorScheme): void;
   setAim(direction: Vector3, aiming: boolean): void;
   placeSatellite(x: number, z: number, visible: boolean): void;
@@ -103,6 +104,10 @@ export function createOrbitBodies(scene: Scene, theme: ColorScheme): OrbitBodies
   paint(theme);
 
   return {
+    update(dt) {
+      if (!Number.isFinite(dt) || dt <= 0) return;
+      grid.rotation.y += dt * 0.14;
+    },
     setTheme(theme) {
       paint(theme);
     },

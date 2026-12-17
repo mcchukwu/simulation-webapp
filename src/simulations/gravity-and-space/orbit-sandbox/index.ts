@@ -120,6 +120,7 @@ function create(ctx: SimContext): SimInstance {
   return {
     update(dt: number) {
       if (!Number.isFinite(dt) || dt <= 0) return;
+      bodies.update(dt);
       flight.step(dt);
       effects.update(dt);
       if (previewTimer > 0) {
