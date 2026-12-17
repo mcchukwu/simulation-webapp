@@ -189,6 +189,7 @@ test('folds rules and the compass and refits insets', async ({ page }) => {
   await expect
     .poll(async () => (await stageDebug(page)).insets.left)
     .toBeLessThan(before.insets.left - 200);
+  await revealHud(page);
   await rules.getByRole('button', { name: 'Show rules' }).click();
   await expect(rules.getByLabel('Separation value')).toHaveValue('1.5');
   await expect

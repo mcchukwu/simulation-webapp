@@ -102,6 +102,7 @@ test('shows a mission tape and launch rail and applies the three presets', async
   expect(framed.speed).toBeGreaterThan(6.5);
   expect(framed.speed).toBeLessThan(7);
 
+  await revealHud(page);
   await rail.getByRole('button', { name: 'Launch' }).click();
   await expect.poll(async () => (await orbitSnapshot(page)).launches).toBe(2);
 
