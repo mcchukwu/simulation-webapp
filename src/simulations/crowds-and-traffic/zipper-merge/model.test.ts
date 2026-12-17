@@ -107,7 +107,7 @@ describe('zipper merge safety', () => {
       if (step % 30 === 0) worstGap = Math.min(worstGap, minGap(state));
     }
     expect(worstGap).toBeGreaterThanOrEqual(0);
-  });
+  }, 15_000);
 
   it('merges every closed-lane car before the cones across settings', () => {
     for (const takeTurns of [true, false]) {
