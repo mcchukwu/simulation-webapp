@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react';
 import type { ParamValue, Preset, SimUiProps } from '../../../engine/contract';
+import { useSimulationReadout } from '../../../playground/useSimulationReadout';
 import { useMediaQuery } from '../../../ui/useMediaQuery';
 import { DesktopTraffic } from './DesktopTraffic';
 import { MobileTraffic } from './MobileTraffic';
-import { useTrafficReadout } from './useTrafficReadout';
+import { readTrafficSnapshot } from './readout';
 
 export default function PhantomTrafficInterface({
   meta,
@@ -21,7 +22,8 @@ export default function PhantomTrafficInterface({
   tier,
 }: SimUiProps) {
   const desktop = useMediaQuery('(min-width: 1100px)');
-  const { speed, slow, cars, history, clearHistory } = useTrafficReadout(read);
+  const snapshot = useSimulationReadout(read, { hz: 8 });
+  const { speed, slow, cars } = readTrafficSnapshot(() => snapshot);
   const dashRef = useRef<HTMLElement>(null);
   const rulesRef = useRef<HTMLElement>(null);
   const chipRef = useRef<HTMLElement>(null);
@@ -64,14 +66,12 @@ export default function PhantomTrafficInterface({
   }, [desktop, reportInsets]);
 
   function applyExperience(preset: Preset) {
-    clearHistory();
     applyPreset(preset);
     reset();
     if (preset.id === 'one-brake-tap') action('brake');
   }
 
   function handleReset() {
-    clearHistory();
     reset();
   }
 
@@ -109,7 +109,6 @@ export default function PhantomTrafficInterface({
       speed={speed}
       slow={slow}
       cars={cars}
-      history={history}
       playing={playing}
       dashRef={dashRef}
       rulesRef={rulesRef}

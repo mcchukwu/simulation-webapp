@@ -33,13 +33,11 @@ test('shows a bottom dashboard and a road rules panel on desktop', async ({ page
   await expect(page.locator('[data-slot="traffic-telemetry"]')).toHaveCount(0);
   await expect(page.locator('[data-slot="traffic-transport"]')).toHaveCount(0);
   await expect(readout.getByText('Live traffic')).toBeVisible();
-  await expect(
-    readout.getByRole('img', { name: /Average speed over the last six seconds/ }),
-  ).toBeVisible();
+  await expect(readout.getByRole('img', { name: /six seconds/ })).toHaveCount(0);
   await expect(
     readout.getByRole('img', { name: /Average speed \d+ of \d+ kilometres per hour/ }),
   ).toBeVisible();
-  await expect(readout.getByText(/Click a car to tap its brakes/)).toBeVisible();
+  await expect(readout.getByText(/Click a car to tap its brakes/)).toHaveCount(0);
   await expect(dash.getByRole('button', { name: 'Brake a car' })).toBeVisible();
 
   const closedDebug = await stageDebug(page);
@@ -48,7 +46,10 @@ test('shows a bottom dashboard and a road rules panel on desktop', async ({ page
   if (!dashBox) throw new Error('dashboard box not found');
   expect(Math.abs(dashBox.x + dashBox.width / 2 - 640)).toBeLessThanOrEqual(1);
   expect(dashBox.y + dashBox.height).toBeLessThanOrEqual(800 - 12);
+  expect(dashBox.height).toBeLessThanOrEqual(96);
   expect(closedDebug.insets.bottom).toBeGreaterThanOrEqual(dashBox.height);
+  const overflow = await readout.evaluate((element) => element.scrollWidth - element.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
 
   await page.getByRole('button', { name: 'Road rules' }).click();
   const rules = page.locator('[data-slot="traffic-rules"]');
@@ -134,14 +135,16 @@ test('folds the dashboard data and road rules and keeps them through the HUD fad
   const showData = readout.getByRole('button', { name: 'Show data' });
   await expect(showData).toBeVisible();
   await expect(readout.getByRole('img')).toHaveCount(0);
+  await expect(readout.getByText('Slow')).toHaveCount(0);
   const foldedDebug = await stageDebug(page);
-  expect(foldedDebug.insets.bottom).toBeLessThan(before.insets.bottom - 20);
+  expect(foldedDebug.insets.bottom).toBeLessThan(before.insets.bottom - 8);
   const folded = await snapshot(page);
   expect(folded.box.bottom).toBeLessThanOrEqual(800 - foldedDebug.insets.bottom + 0.5);
   await revealHud(page);
   await showData.click();
   await expect(readout.getByRole('button', { name: 'Hide data' })).toBeVisible();
-  await expect(readout.getByRole('img')).toHaveCount(2);
+  await expect(readout.getByRole('img')).toHaveCount(1);
+  await expect(readout.getByText('Slow')).toBeVisible();
   await expect
     .poll(async () => (await stageDebug(page)).insets.bottom)
     .toBeGreaterThanOrEqual(before.insets.bottom - 1);

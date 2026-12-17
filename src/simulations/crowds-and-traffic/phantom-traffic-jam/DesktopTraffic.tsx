@@ -12,7 +12,6 @@ interface DesktopTrafficProps {
   speed: number;
   slow: number;
   cars: number;
-  history: readonly number[];
   playing: boolean;
   dashRef: RefObject<HTMLElement | null>;
   rulesRef: RefObject<HTMLElement | null>;
@@ -30,7 +29,6 @@ export function DesktopTraffic({
   speed,
   slow,
   cars,
-  history,
   playing,
   dashRef,
   rulesRef,
@@ -104,7 +102,6 @@ export function DesktopTraffic({
             speed={speed}
             slow={slow}
             cars={cars}
-            history={history}
             collapsed={dataCollapsed}
             onToggleCollapse={() => setDataCollapsed((value) => !value)}
           />

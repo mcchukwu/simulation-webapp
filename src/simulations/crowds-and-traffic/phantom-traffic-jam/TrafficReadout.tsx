@@ -1,8 +1,6 @@
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Sparkline } from '../../../playground/Sparkline';
 import { MAX_SPEED } from './model';
-import { CHART_SAMPLES } from './readout';
 
 const TOP_SPEED = MAX_SPEED * 3.6;
 
@@ -36,7 +34,6 @@ export interface TrafficReadoutProps {
   speed: number;
   slow: number;
   cars: number;
-  history: readonly number[];
   collapsed: boolean;
   onToggleCollapse(): void;
 }
@@ -45,7 +42,6 @@ export function TrafficReadout({
   speed,
   slow,
   cars,
-  history,
   collapsed,
   onToggleCollapse,
 }: TrafficReadoutProps) {
@@ -54,74 +50,50 @@ export function TrafficReadout({
       data-slot="traffic-readout"
       role="group"
       aria-label="Live traffic"
-      className="flex items-center gap-4 whitespace-nowrap"
+      className="flex items-center gap-3 whitespace-nowrap"
     >
-      <div className="grid w-[276px] gap-2">
-        <div className="flex items-center justify-between gap-2">
-          <div className="grid gap-0.5">
-            <p className="flex items-center gap-1.5 text-[0.625rem] leading-none font-semibold tracking-[0.12em] text-muted-foreground uppercase">
-              <LiveDot />
-              Live traffic
+      <div className="grid w-[176px] gap-1.5">
+        <p className="flex items-center gap-1.5 text-[0.625rem] leading-none font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+          <LiveDot />
+          Live traffic
+        </p>
+        <p className="font-display text-3xl leading-none tracking-tight tabular-nums">
+          {Math.round(speed)}
+          <span className="ml-1 text-xs font-normal tracking-normal text-muted-foreground">
+            km/h
+          </span>
+        </p>
+        {collapsed ? null : <SpeedBar speed={speed} />}
+      </div>
+      {collapsed ? null : (
+        <div className="flex items-center gap-3 border-l border-border/60 pl-3">
+          <div className="text-right">
+            <p className="text-[0.625rem] leading-none font-semibold tracking-[0.1em] text-muted-foreground uppercase">
+              Slow
             </p>
-            <p className="font-display text-3xl leading-none tracking-tight tabular-nums">
-              {Math.round(speed)}
-              <span className="ml-1 text-xs font-normal tracking-normal text-muted-foreground">
-                km/h
-              </span>
+            <p
+              className={`font-display text-xl leading-tight tabular-nums ${slow > 0 ? 'text-warning' : ''}`}
+            >
+              {slow}
             </p>
           </div>
-          {collapsed ? null : (
-            <div className="flex gap-3">
-              <div className="text-right">
-                <p className="text-[0.625rem] leading-none font-semibold tracking-[0.1em] text-muted-foreground uppercase">
-                  Slow
-                </p>
-                <p
-                  className={`font-display text-xl leading-tight tabular-nums ${slow > 0 ? 'text-warning' : ''}`}
-                >
-                  {slow}
-                </p>
-              </div>
-              <div className="text-right">
-                <p className="text-[0.625rem] leading-none font-semibold tracking-[0.1em] text-muted-foreground uppercase">
-                  Cars
-                </p>
-                <p className="font-display text-xl leading-tight tabular-nums">{cars}</p>
-              </div>
-            </div>
-          )}
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label={collapsed ? 'Show data' : 'Hide data'}
-            onClick={onToggleCollapse}
-          >
-            {collapsed ? <ChevronUp /> : <ChevronDown />}
-          </Button>
-        </div>
-        {collapsed ? null : (
-          <>
-            <SpeedBar speed={speed} />
-            <p className="text-xs text-muted-foreground">
-              Click a car to tap its brakes. Watch the slow cluster drift backwards.
+          <div className="text-right">
+            <p className="text-[0.625rem] leading-none font-semibold tracking-[0.1em] text-muted-foreground uppercase">
+              Cars
             </p>
-          </>
-        )}
-      </div>
-
-      {collapsed ? null : (
-        <div className="w-[170px] shrink-0">
-          <Sparkline
-            title="Speed history"
-            windowLabel="last 6 s"
-            values={history}
-            sampleCount={CHART_SAMPLES}
-            max={TOP_SPEED}
-            ariaLabel={`Average speed over the last six seconds, now ${Math.round(speed)} kilometres per hour`}
-          />
+            <p className="font-display text-xl leading-tight tabular-nums">{cars}</p>
+          </div>
         </div>
       )}
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        aria-label={collapsed ? 'Show data' : 'Hide data'}
+        onClick={onToggleCollapse}
+      >
+        {collapsed ? <ChevronUp /> : <ChevronDown />}
+      </Button>
     </div>
   );
 }
