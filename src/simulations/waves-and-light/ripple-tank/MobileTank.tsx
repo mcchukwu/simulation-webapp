@@ -59,7 +59,7 @@ export function MobileTank({
       <section
         ref={gaugeRef}
         data-slot="tank-readout"
-        className="pointer-events-none absolute top-[calc(var(--stage-bar-height,56px)_+_4rem)] right-4"
+        className="pointer-events-none absolute top-[calc(var(--stage-bar-height,56px)_+_4rem)] right-4 sm:right-6"
       >
         <TankCompactGauge energy={energy} frequency={frequency} />
       </section>

@@ -73,6 +73,18 @@ test('keeps the side gauge clear and edits controls in the sheet', async ({ page
   await expect(gauge).toContainText('0.8 Hz');
 });
 
+test('keeps the side gauge aligned with the edge key on a tablet', async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto('/sim/ripple-tank');
+  await waitForStageReady(page);
+
+  const gauge = await page.locator('[data-slot="tank-readout"]').boundingBox();
+  const next = await page.getByRole('button', { name: 'Next simulation' }).boundingBox();
+  if (!gauge || !next) throw new Error('mobile chrome boxes not found');
+  expect(Math.abs(gauge.x + gauge.width - (next.x + next.width))).toBeLessThan(1);
+  expect(gauge.y).toBeGreaterThanOrEqual(next.y + next.height);
+});
+
 test('fits the tank between the chrome on a landscape phone', async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });
   await page.goto('/sim/ripple-tank');
