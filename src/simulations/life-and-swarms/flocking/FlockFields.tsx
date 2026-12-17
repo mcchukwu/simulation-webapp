@@ -14,7 +14,7 @@ interface ControlFieldsProps {
 export function ControlFields({ controls, params, onParam }: ControlFieldsProps) {
   const baseId = useId();
   return (
-    <div className="grid gap-2">
+    <div className="grid gap-1.5">
       {controls.map((control) => {
         const current = params[control.id];
         if (control.kind === 'range') {
@@ -80,13 +80,14 @@ export function PresetList({ presets, onPreset }: PresetListProps) {
       <p id={labelId} className="sr-only">
         Presets
       </p>
-      <div role="group" aria-labelledby={labelId} className="flex flex-wrap gap-1.5">
+      <div role="group" aria-labelledby={labelId} className="flex flex-wrap gap-1">
         {presets.map((preset) => (
           <Button
             key={preset.id}
             type="button"
             variant="outline"
             size="xs"
+            className="px-2"
             onClick={() => onPreset(preset)}
           >
             {preset.label}

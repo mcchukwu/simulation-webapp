@@ -52,7 +52,7 @@ export function DesktopFlock({
           className={
             collapsed
               ? 'glass pointer-events-auto p-1'
-              : 'glass pointer-events-auto flex h-fit max-h-full w-[320px] flex-col gap-2 overflow-y-auto p-2'
+              : 'glass pointer-events-auto flex h-fit max-h-full w-[320px] flex-col gap-1.5 overflow-y-auto p-2'
           }
         >
           {collapsed ? (

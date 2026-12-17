@@ -152,6 +152,31 @@ test('shows rules on the left, an order compass on the right and applies presets
   expect((await snapshot(page)).startles).toBe(before.startles + 1);
 });
 
+test('fits all rules on a short laptop screen', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/sim/flocking');
+  await waitForStageReady(page);
+  await revealHud(page);
+
+  const rules = page.locator('[data-slot="flock-rules"]');
+  const metrics = await rules.evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    const bottoms = [...element.querySelectorAll('*')]
+      .filter((child) => {
+        const rect = child.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0;
+      })
+      .map((child) => child.getBoundingClientRect().bottom);
+    return {
+      scrollOverflow: element.scrollHeight - element.clientHeight,
+      panelBottom: box.bottom,
+      contentBottom: Math.max(...bottoms),
+    };
+  });
+  expect(metrics.scrollOverflow).toBeLessThanOrEqual(0);
+  expect(metrics.contentBottom).toBeLessThanOrEqual(metrics.panelBottom);
+});
+
 test('folds rules and the compass and refits insets', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/sim/flocking');
