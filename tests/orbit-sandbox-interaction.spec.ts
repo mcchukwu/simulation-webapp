@@ -76,6 +76,32 @@ test('drag from the cannon previews and launches, drag elsewhere orbits', async 
   expect(moved).toBeGreaterThan(0.05);
 });
 
+test('rotates the camera all the way around the globe', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/sim/orbit-sandbox');
+  await waitForStageReady(page);
+  await page.waitForTimeout(300);
+  const before = await snapshot(page);
+  expect(before.camera.y).toBeGreaterThan(0);
+
+  await page.mouse.move(640, 560);
+  await page.mouse.down();
+  await page.mouse.move(640, 320, { steps: 20 });
+  await page.mouse.up();
+  await page.waitForTimeout(500);
+  const below = await snapshot(page);
+  expect(below.camera.y).toBeLessThan(0);
+
+  await page.mouse.move(360, 420);
+  await page.mouse.down();
+  await page.mouse.move(860, 420, { steps: 20 });
+  await page.mouse.up();
+  await page.waitForTimeout(500);
+  const turned = await snapshot(page);
+  expect(turned.camera.x).not.toBeCloseTo(below.camera.x, 1);
+  expect(turned.camera.z).not.toBeCloseTo(below.camera.z, 1);
+});
+
 test('folds the controls and reframes the orbit box', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/sim/orbit-sandbox');

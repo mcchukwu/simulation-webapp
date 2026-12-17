@@ -5,7 +5,7 @@ import { clamp } from '../../../lib/math';
 import { LAUNCH_RADIUS } from './model';
 import { pointerToPlane, projectPoint, type ScreenPoint } from './view';
 
-const CANNON_HIT_PX = 52;
+const CANNON_HIT_PX = 30;
 const DRAG_START_PX = 10;
 const SPEED_KM_PER_PX = 0.085;
 

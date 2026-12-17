@@ -22,8 +22,6 @@ export function createView(camera: PerspectiveCamera, dom: HTMLElement): OrbitVi
   orbit.enableDamping = true;
   orbit.dampingFactor = 0.08;
   orbit.enablePan = false;
-  orbit.minPolarAngle = 0.2;
-  orbit.maxPolarAngle = 1.45;
 
   const direction = initialDirection();
   let framed = false;
