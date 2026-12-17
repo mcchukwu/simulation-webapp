@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FRAMING_FOV, framingDistance, framingRadius } from './framing';
+import { FRAMING_FOV, framingDistance, framingDistanceInArea, framingRadius } from './framing';
 
 const NARROW_RADIUS = 36;
 const WIDE_RADIUS = 28;
@@ -33,5 +33,50 @@ describe('Lorenz framing', () => {
     expect(framingRadius(1280 / 800)).toBe(WIDE_RADIUS);
     expect(framingRadius(2560 / 1080)).toBe(WIDE_RADIUS);
     expect(framingRadius(844 / 390)).toBe(WIDE_RADIUS);
+  });
+
+  it('fits the sphere in the free area left by the HUD', () => {
+    const width = 1280;
+    const height = 800;
+    const insets = { top: 93, right: 344, bottom: 88, left: 272 };
+    const radius = 28;
+    const distance = framingDistanceInArea(FRAMING_FOV, width, height, insets, radius);
+    const tanV = Math.tan((FRAMING_FOV * Math.PI) / 360);
+    const freeW = width - insets.left - insets.right;
+    const freeH = height - insets.top - insets.bottom;
+    const pixelRadius =
+      (radius * height) / (2 * tanV * Math.sqrt(distance * distance - radius * radius));
+    expect(pixelRadius).toBeCloseTo(0.92 * Math.min(freeW, freeH) * 0.5, 6);
+
+    const tight = framingDistanceInArea(
+      FRAMING_FOV,
+      width,
+      height,
+      {
+        top: 0,
+        right: 500,
+        bottom: 0,
+        left: 500,
+      },
+      radius,
+    );
+    expect(tight).toBeGreaterThan(distance);
+    const bad = framingDistanceInArea(
+      FRAMING_FOV,
+      width,
+      height,
+      { top: Number.NaN, right: -10, bottom: Number.POSITIVE_INFINITY, left: 0 },
+      radius,
+    );
+    expect(bad).toBeCloseTo(
+      framingDistanceInArea(
+        FRAMING_FOV,
+        width,
+        height,
+        { top: 0, right: 0, bottom: 0, left: 0 },
+        radius,
+      ),
+      12,
+    );
   });
 });

@@ -18,16 +18,16 @@ for (const viewport of VIEWPORTS) {
     const heading = page.getByRole('heading', { name: 'Lorenz attractor' });
     await expect(heading).toBeVisible();
 
-    const [stageBox, barBox, cardBox, hintBox] = await Promise.all([
+    const [stageBox, barBox, cardBox, chromeBox] = await Promise.all([
       page.locator('main > div').first().boundingBox(),
       page.locator('[data-slot="hud-top"]').boundingBox(),
       heading.locator('..').boundingBox(),
       viewport.width >= 1100
-        ? page.locator('[data-slot="stage-hint"]').boundingBox()
-        : Promise.resolve(null),
+        ? page.locator('[data-slot="lorenz-telemetry"]').boundingBox()
+        : page.locator('[data-slot="lorenz-readout"]').boundingBox(),
     ]);
 
-    if (!stageBox || !barBox || !cardBox) {
+    if (!stageBox || !barBox || !cardBox || !chromeBox) {
       throw new Error('stage boxes not found');
     }
 
@@ -42,20 +42,16 @@ for (const viewport of VIEWPORTS) {
     expect(barBox.y).toBeCloseTo(stageBox.y, 0);
     expect(cardBox.y).toBeGreaterThanOrEqual(barBox.y);
     expect(cardBox.y + cardBox.height).toBeLessThanOrEqual(barBox.y + barBox.height);
-    if (hintBox) {
-      expect(hintBox.y).toBeGreaterThanOrEqual(stageBox.y);
-      expect(hintBox.y).toBeGreaterThanOrEqual(cardBox.y + cardBox.height);
-      expect(hintBox.y + hintBox.height).toBeLessThanOrEqual(viewport.height);
-    } else {
-      expect(await page.locator('[data-slot="stage-hint"]').count()).toBe(0);
-    }
+    expect(chromeBox.y).toBeGreaterThanOrEqual(barBox.y);
+    expect(chromeBox.y + chromeBox.height).toBeLessThanOrEqual(viewport.height);
+    expect(await page.locator('[data-slot="stage-hint"]').count()).toBe(0);
 
     expect(await page.locator('[data-slot="site-header"]').count()).toBe(0);
     expect(await page.locator('footer').count()).toBe(0);
   });
 }
 
-test('hides the desktop orbit hint when the stage is too short', async ({ page }) => {
+test('keeps the custom panels inside a very short stage', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 200 });
   await page.goto('/sim/lorenz');
   await page.evaluate(() => document.fonts.ready);
@@ -63,7 +59,17 @@ test('hides the desktop orbit hint when the stage is too short', async ({ page }
   const heading = page.getByRole('heading', { name: 'Lorenz attractor' });
   await expect(heading).toBeVisible();
 
-  await expect(page.locator('[data-slot="stage-hint"]')).toBeHidden();
+  const [telemetry, dock, transport] = await Promise.all([
+    page.locator('[data-slot="lorenz-telemetry"]').boundingBox(),
+    page.locator('[data-slot="parameter-dock"]').boundingBox(),
+    page.locator('[data-slot="lorenz-transport"]').boundingBox(),
+  ]);
+  if (!telemetry || !dock || !transport) throw new Error('panel boxes not found');
+  expect(telemetry.y + telemetry.height).toBeLessThanOrEqual(200);
+  expect(dock.y + dock.height).toBeLessThanOrEqual(200);
+  expect(transport.y + transport.height).toBeLessThanOrEqual(200);
+  expect(telemetry.x + telemetry.width).toBeLessThan(dock.x);
+  expect(transport.x + transport.width).toBeLessThan(dock.x);
 });
 
 test('mounts the Lorenz attractor without errors', async ({ page }) => {

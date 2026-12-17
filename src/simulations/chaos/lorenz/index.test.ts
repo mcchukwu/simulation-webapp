@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { makeRng } from '../../../engine/rng';
-import { createTrajectories, energy, speed, step, type LorenzParams, type Vec3 } from './model';
+import {
+  createTrajectories,
+  energy,
+  meanSpeed,
+  regime,
+  speed,
+  spread,
+  step,
+  type LorenzParams,
+  type Vec3,
+} from './model';
 
 const CLASSIC: LorenzParams = { sigma: 10, rho: 28, beta: 8 / 3 };
 // sqrt(beta * (rho - 1)) for the classic parameters.
@@ -98,5 +108,32 @@ describe('lorenz model', () => {
     const moving = { x: 1, y: 1, z: 1 };
     expect(energy(moving, CLASSIC)).toBeGreaterThan(0);
     expect(energy(moving, CLASSIC)).toBeLessThan(1);
+  });
+
+  it('classifies origin, settling and chaos regimes from the threshold', () => {
+    expect(regime({ sigma: 10, rho: 0.5, beta: 8 / 3 })).toBe('origin');
+    expect(regime({ sigma: 10, rho: 20, beta: 8 / 3 })).toBe('settling');
+    expect(regime(CLASSIC)).toBe('chaos');
+    // For sigma = 10, beta = 8/3 the Hopf threshold is 10 * 15.667 / 6.333 = 24.7368.
+    expect(regime({ sigma: 10, rho: 24.7, beta: 8 / 3 })).toBe('settling');
+    expect(regime({ sigma: 10, rho: 24.8, beta: 8 / 3 })).toBe('chaos');
+    expect(regime({ sigma: 1, rho: 28, beta: 8 / 3 })).toBe('settling');
+  });
+
+  it('measures the widest pair distance and mean flow speed', () => {
+    const points: Vec3[] = [
+      { x: 0, y: 0, z: 0 },
+      { x: 3, y: 4, z: 0 },
+      { x: 1, y: 0, z: 0 },
+    ];
+    expect(spread(points)).toBeCloseTo(5, 12);
+    expect(spread([points[0]!, points[0]!])).toBe(0);
+    expect(spread([])).toBe(0);
+    expect(meanSpeed(FIXED_POINTS, CLASSIC)).toBeCloseTo(0, 6);
+    expect(meanSpeed([{ x: 1, y: 1, z: 1 }], CLASSIC)).toBeCloseTo(
+      speed({ x: 1, y: 1, z: 1 }, CLASSIC),
+      12,
+    );
+    expect(meanSpeed([], CLASSIC)).toBe(0);
   });
 });

@@ -88,3 +88,35 @@ export function speed(point: Vec3, params: LorenzParams): number {
 export function energy(point: Vec3, params: LorenzParams): number {
   return Math.tanh(speed(point, params) / ENERGY_SCALE);
 }
+
+export type LorenzRegime = 'origin' | 'settling' | 'chaos';
+
+/** Which attractor the parameters are heading for, from the linear stability test. */
+export function regime(params: LorenzParams): LorenzRegime {
+  if (params.rho < 1) return 'origin';
+  if (params.sigma <= params.beta + 1) return 'settling';
+  const threshold =
+    (params.sigma * (params.sigma + params.beta + 3)) / (params.sigma - params.beta - 1);
+  return params.rho > threshold ? 'chaos' : 'settling';
+}
+
+/** Widest pair distance between trajectories, a live measure of divergence. */
+export function spread(points: readonly Vec3[]): number {
+  let widest = 0;
+  for (let i = 0; i < points.length; i += 1) {
+    for (let j = i + 1; j < points.length; j += 1) {
+      const a = points[i]!;
+      const b = points[j]!;
+      const distance = Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+      if (distance > widest) widest = distance;
+    }
+  }
+  return widest;
+}
+
+export function meanSpeed(points: readonly Vec3[], params: LorenzParams): number {
+  if (points.length === 0) return 0;
+  let total = 0;
+  for (const point of points) total += speed(point, params);
+  return total / points.length;
+}

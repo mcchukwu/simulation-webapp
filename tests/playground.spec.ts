@@ -8,7 +8,6 @@ test('mounts the full playground HUD', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Lorenz attractor' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Reset', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Presets', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Info', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Back to Chaos' })).toHaveAttribute(
     'href',
@@ -31,7 +30,10 @@ test('mounts the full playground HUD', async ({ page }) => {
   await expect(page.locator('footer')).toHaveCount(0);
   await expect(page.locator('[data-slot="hud-top"]')).toBeVisible();
   await expect(page.locator('[data-slot="quality"]')).toBeVisible();
-  await expect(page.getByText('Parameters', { exact: true }).first()).toBeVisible();
+  await expect(page.locator('[data-slot="lorenz-telemetry"]')).toBeVisible();
+  await expect(page.locator('[data-slot="lorenz-transport"]')).toBeVisible();
+  await expect(page.locator('[data-slot="parameter-dock"]')).toBeVisible();
+  await expect(page.getByText('Controls', { exact: true })).toBeVisible();
   expect(await page.title()).toBe('Lorenz attractor | Twirlab');
   expect(errors).toEqual([]);
 });
@@ -64,18 +66,14 @@ test('starts paused and keeps the HUD under reduced motion', async ({ page }) =>
   await expect(page.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
 });
 
-test('applies a preset to the dock', async ({ page }) => {
+test('applies a preset from the controls dock', async ({ page }) => {
   await page.goto('/sim/lorenz');
-  await page.getByRole('button', { name: 'Presets', exact: true }).click();
-
-  const dialog = page.getByRole('dialog', { name: 'Presets' });
-  await expect(dialog).toBeVisible();
-  await dialog.getByRole('button', { name: /Slow trace/ }).click();
-  await expect(dialog).toBeHidden();
+  const presets = page.getByRole('group', { name: 'Presets' });
+  await presets.getByRole('button', { name: /Slow trace/ }).click();
 
   await expect(page.getByLabel('Speed value')).toHaveValue('0.3');
   await expect(page.getByLabel('Trail length value')).toHaveValue('4000');
-  await expect(page.getByRole('button', { name: 'Presets', exact: true })).toBeFocused();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
 test('opens the info dialog and returns focus', async ({ page }) => {
