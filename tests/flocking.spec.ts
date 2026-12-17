@@ -60,9 +60,6 @@ test('shows rules on the left, an order compass on the right and applies presets
   await expect(compass.getByRole('img', { name: /Flock order \d+ percent/ })).toBeVisible();
   await expect(compass).toContainText('Spread');
   await expect(compass).toContainText('Birds');
-  await expect(
-    compass.getByRole('img', { name: /Flock order over the last six seconds/ }),
-  ).toBeVisible();
   await expect(compass.getByText(/Move the pointer to scare or feed/)).toBeVisible();
   await expect(compass.getByRole('button', { name: /^(Play|Pause)$/ })).toBeVisible();
   await expect(compass.getByRole('button', { name: 'Reset' })).toBeVisible();

@@ -13,7 +13,6 @@ interface DesktopLorenzProps {
   spread: number;
   flow: number;
   regime: LorenzRegime;
-  history: readonly number[];
   playing: boolean;
   stripRef: RefObject<HTMLElement | null>;
   onTogglePlay(): void;
@@ -30,7 +29,6 @@ export function DesktopLorenz({
   spread,
   flow,
   regime,
-  history,
   playing,
   stripRef,
   onTogglePlay,
@@ -77,7 +75,6 @@ export function DesktopLorenz({
             spread={spread}
             flow={flow}
             regime={regime}
-            history={history}
             collapsed={dataCollapsed}
             onToggle={() => setDataCollapsed((value) => !value)}
           />

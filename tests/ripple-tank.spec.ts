@@ -69,9 +69,6 @@ test('shows a bottom bench, a side gauge and applies the three presets', async (
   await expect(gauge.getByText('Live tank')).toBeVisible();
   await expect(gauge).toContainText('Hz');
   await expect(gauge).toContainText('%');
-  await expect(
-    gauge.getByRole('img', { name: /Wave energy over the last six seconds/ }),
-  ).toBeVisible();
   await expect(gauge.getByText(/Click the water to drop a stone/)).toBeVisible();
 
   const speed = bench.getByLabel('Wave speed value');

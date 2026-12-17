@@ -14,7 +14,6 @@ interface DesktopOrbitProps {
   speed: number;
   period: number;
   status: OrbitStatus;
-  history: readonly number[];
   playing: boolean;
   missionRef: RefObject<HTMLElement | null>;
   railRef: RefObject<HTMLElement | null>;
@@ -33,7 +32,6 @@ export function DesktopOrbit({
   speed,
   period,
   status,
-  history,
   playing,
   missionRef,
   railRef,
@@ -74,7 +72,6 @@ export function DesktopOrbit({
               speed={speed}
               period={period}
               status={status}
-              history={history}
               onCollapse={() => setDataCollapsed(true)}
             />
           )}

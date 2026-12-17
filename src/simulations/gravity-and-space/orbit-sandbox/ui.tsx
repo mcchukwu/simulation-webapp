@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react';
 import type { ParamValue, Preset, SimUiProps } from '../../../engine/contract';
+import { useSimulationReadout } from '../../../playground/useSimulationReadout';
 import { useMediaQuery } from '../../../ui/useMediaQuery';
 import { DesktopOrbit } from './DesktopOrbit';
 import { MobileOrbit } from './MobileOrbit';
-import { useOrbitReadout } from './useOrbitReadout';
+import { readOrbitSnapshot } from './readout';
 
 export default function OrbitSandboxInterface({
   meta,
@@ -21,7 +22,8 @@ export default function OrbitSandboxInterface({
   tier,
 }: SimUiProps) {
   const desktop = useMediaQuery('(min-width: 1100px)');
-  const { altitude, speed, period, status, history, clearHistory } = useOrbitReadout(read);
+  const snapshot = useSimulationReadout(read, { hz: 8 });
+  const { altitude, speed, period, status } = readOrbitSnapshot(() => snapshot);
   const missionRef = useRef<HTMLElement>(null);
   const railRef = useRef<HTMLElement>(null);
   const chipRef = useRef<HTMLElement>(null);
@@ -63,18 +65,15 @@ export default function OrbitSandboxInterface({
   }, [desktop, reportInsets]);
 
   function applyExperience(preset: Preset) {
-    clearHistory();
     applyPreset(preset);
     reset();
   }
 
   function handleReset() {
-    clearHistory();
     reset();
   }
 
   function handleLaunch() {
-    clearHistory();
     action('launch');
   }
 
@@ -114,7 +113,6 @@ export default function OrbitSandboxInterface({
       speed={speed}
       period={period}
       status={status}
-      history={history}
       playing={playing}
       missionRef={missionRef}
       railRef={railRef}

@@ -1,10 +1,6 @@
 import type { SimulationRead } from '../../../engine/contract';
 import type { LorenzRegime } from './model';
 
-export const CHART_SAMPLES = 48;
-export const SAMPLE_MS = 125;
-export const SPREAD_SCALE = 60;
-
 export interface LorenzReading {
   spread: number;
   flow: number;

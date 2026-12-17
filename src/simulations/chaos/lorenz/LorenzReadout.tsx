@@ -1,14 +1,11 @@
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Sparkline } from '../../../playground/Sparkline';
 import type { LorenzRegime } from './model';
-import { CHART_SAMPLES, SPREAD_SCALE } from './readout';
 
 export interface LorenzReadoutProps {
   spread: number;
   flow: number;
   regime: LorenzRegime;
-  history: readonly number[];
   collapsed?: boolean;
   onToggle?(): void;
 }
@@ -38,7 +35,6 @@ export function LorenzReadout({
   spread,
   flow,
   regime,
-  history,
   collapsed = false,
   onToggle,
 }: LorenzReadoutProps) {
@@ -95,16 +91,6 @@ export function LorenzReadout({
               {Math.round(flow)}
               <span className="ml-1 text-xs font-normal text-muted-foreground">u/s</span>
             </p>
-          </div>
-          <div className="w-[176px] shrink-0">
-            <Sparkline
-              title="Spread history"
-              windowLabel="last 6 s"
-              values={history}
-              sampleCount={CHART_SAMPLES}
-              max={SPREAD_SCALE}
-              ariaLabel={`Trajectory spread over the last six seconds, now ${spread.toFixed(1)} units`}
-            />
           </div>
           {onToggle ? (
             <Button

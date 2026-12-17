@@ -1,15 +1,12 @@
 import { ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Sparkline } from '../../../playground/Sparkline';
 import type { OrbitStatus } from './model';
-import { CHART_SAMPLES } from './readout';
 
 export interface OrbitReadoutProps {
   altitude: number;
   speed: number;
   period: number;
   status: OrbitStatus;
-  history: readonly number[];
   onCollapse(): void;
 }
 
@@ -18,8 +15,6 @@ const STATUS_LABEL: Record<OrbitStatus, string> = {
   escape: 'Escape',
   impact: 'Impact',
 };
-
-const SPEED_SCALE = 12;
 
 function LiveDot() {
   return (
@@ -34,14 +29,7 @@ function periodText(period: number, status: OrbitStatus): string {
   return period > 0 ? Math.round(period).toString() : status === 'escape' ? 'Open' : 'n/a';
 }
 
-export function OrbitReadout({
-  altitude,
-  speed,
-  period,
-  status,
-  history,
-  onCollapse,
-}: OrbitReadoutProps) {
+export function OrbitReadout({ altitude, speed, period, status, onCollapse }: OrbitReadoutProps) {
   const periodLabel = periodText(period, status);
 
   return (
@@ -99,15 +87,6 @@ export function OrbitReadout({
           </p>
         </div>
       </div>
-
-      <Sparkline
-        title="Speed history"
-        windowLabel="last 6 s"
-        values={history}
-        sampleCount={CHART_SAMPLES}
-        max={SPEED_SCALE}
-        ariaLabel={`Speed over the last six seconds, now ${speed.toFixed(2)} kilometres per second`}
-      />
 
       <p className="text-xs leading-snug text-muted-foreground">
         Drag from the cannon to aim and fire. Drag anywhere else to orbit the view.

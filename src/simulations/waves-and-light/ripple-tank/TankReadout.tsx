@@ -1,7 +1,5 @@
 import { ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Sparkline } from '../../../playground/Sparkline';
-import { CHART_SAMPLES } from './readout';
 
 function clampEnergy(value: number): number {
   return Math.max(0, Math.min(1, Number.isFinite(value) ? value : 0));
@@ -26,7 +24,6 @@ export interface TankReadoutProps {
   frequency: number;
   energy: number;
   drops: number;
-  history: readonly number[];
   onCollapse(): void;
 }
 
@@ -39,7 +36,7 @@ function LiveDot() {
   );
 }
 
-export function TankReadout({ frequency, energy, drops, history, onCollapse }: TankReadoutProps) {
+export function TankReadout({ frequency, energy, drops, onCollapse }: TankReadoutProps) {
   const percent = Math.round(clampEnergy(energy) * 100);
 
   return (
@@ -89,15 +86,6 @@ export function TankReadout({ frequency, energy, drops, history, onCollapse }: T
           </div>
         </div>
       </div>
-
-      <Sparkline
-        title="Energy history"
-        windowLabel="last 6 s"
-        values={history}
-        sampleCount={CHART_SAMPLES}
-        max={1}
-        ariaLabel={`Wave energy over the last six seconds, now ${percent} percent`}
-      />
 
       <p className="text-xs leading-snug text-muted-foreground">
         Click the water to drop a stone. Switch to Double slit to watch two waves interfere behind

@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react';
 import type { ParamValue, Preset, SimUiProps } from '../../../engine/contract';
+import { useSimulationReadout } from '../../../playground/useSimulationReadout';
 import { useMediaQuery } from '../../../ui/useMediaQuery';
 import { DesktopFlock } from './DesktopFlock';
 import { MobileFlock } from './MobileFlock';
-import { useFlockReadout } from './useFlockReadout';
+import { readFlockSnapshot } from './readout';
 
 export default function FlockingInterface({
   meta,
@@ -21,7 +22,8 @@ export default function FlockingInterface({
   tier,
 }: SimUiProps) {
   const desktop = useMediaQuery('(min-width: 1100px)');
-  const { order, spread, birds, history, clearHistory } = useFlockReadout(read);
+  const snapshot = useSimulationReadout(read, { hz: 8 });
+  const { order, spread, birds } = readFlockSnapshot(() => snapshot);
   const rulesRef = useRef<HTMLElement>(null);
   const compassRef = useRef<HTMLElement>(null);
   const chipRef = useRef<HTMLElement>(null);
@@ -63,13 +65,11 @@ export default function FlockingInterface({
   }, [desktop, reportInsets]);
 
   function applyExperience(preset: Preset) {
-    clearHistory();
     applyPreset(preset);
     reset();
   }
 
   function handleReset() {
-    clearHistory();
     reset();
   }
 
@@ -107,7 +107,6 @@ export default function FlockingInterface({
       order={order}
       spread={spread}
       birds={birds}
-      history={history}
       playing={playing}
       rulesRef={rulesRef}
       compassRef={compassRef}

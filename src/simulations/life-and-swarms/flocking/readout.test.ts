@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHART_SAMPLES, SAMPLE_MS, readFlockSnapshot } from './readout';
+import { readFlockSnapshot } from './readout';
 
 describe('flock readout', () => {
   it('reads order, spread and bird count', () => {
@@ -19,10 +19,5 @@ describe('flock readout', () => {
       birds: 12,
     });
     expect(readFlockSnapshot(() => ({ order: -0.2 })).order).toBe(0);
-  });
-
-  it('samples six seconds of history at eight samples per second', () => {
-    expect(CHART_SAMPLES * SAMPLE_MS).toBe(6000);
-    expect(SAMPLE_MS).toBe(125);
   });
 });

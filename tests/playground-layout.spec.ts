@@ -17,11 +17,11 @@ test('opens the tune deck and folds the readout on desktop', async ({ page }) =>
   const readout = page.locator('[data-slot="lorenz-readout"]');
   await readout.getByRole('button', { name: 'Hide data' }).click();
   await expect(readout.getByRole('button', { name: 'Show data' })).toBeVisible();
-  await expect(readout.getByRole('img')).toHaveCount(0);
+  await expect(readout.getByText('Flow speed')).toHaveCount(0);
 
   await readout.getByRole('button', { name: 'Show data' }).click();
   await expect(readout.getByRole('button', { name: 'Hide data' })).toBeVisible();
-  await expect(readout.getByRole('img')).toBeVisible();
+  await expect(readout.getByText('Flow speed')).toBeVisible();
 });
 
 test('edits the same controls from the phone tray', async ({ page }) => {

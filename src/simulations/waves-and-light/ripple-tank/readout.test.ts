@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHART_SAMPLES, SAMPLE_MS, readTankSnapshot } from './readout';
+import { readTankSnapshot } from './readout';
 
 describe('ripple tank readout', () => {
   it('reads frequency, energy and drops from the snapshot', () => {
@@ -27,10 +27,5 @@ describe('ripple tank readout', () => {
       energy: 0,
       drops: 0,
     });
-  });
-
-  it('samples six seconds of history at eight samples per second', () => {
-    expect(CHART_SAMPLES * SAMPLE_MS).toBe(6000);
-    expect(SAMPLE_MS).toBe(125);
   });
 });

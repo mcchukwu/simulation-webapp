@@ -12,7 +12,6 @@ interface DesktopFlockProps {
   order: number;
   spread: number;
   birds: number;
-  history: readonly number[];
   playing: boolean;
   rulesRef: RefObject<HTMLElement | null>;
   compassRef: RefObject<HTMLElement | null>;
@@ -30,7 +29,6 @@ export function DesktopFlock({
   order,
   spread,
   birds,
-  history,
   playing,
   rulesRef,
   compassRef,
@@ -146,7 +144,6 @@ export function DesktopFlock({
               order={order}
               spread={spread}
               birds={birds}
-              history={history}
               playing={playing}
               onTogglePlay={onTogglePlay}
               onReset={onReset}

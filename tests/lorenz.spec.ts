@@ -54,9 +54,7 @@ test('shows a flight strip, tune deck and applies presets', async ({ page }) => 
   await expect(readout.getByText('Live flow')).toBeVisible();
   await expect(readout).toContainText('Chaos');
   await expect(readout).toContainText('Flow speed');
-  await expect(
-    readout.getByRole('img', { name: /Trajectory spread over the last six seconds/ }),
-  ).toBeVisible();
+  await expect(readout.getByRole('img')).toHaveCount(0);
 
   const stripBox = await strip.boundingBox();
   if (!stripBox) throw new Error('flight strip not found');
@@ -127,16 +125,16 @@ test('folds data and toggles the tune deck with inset refits', async ({ page }) 
 
   const before = await stageDebug(page);
   const readout = page.locator('[data-slot="lorenz-readout"]');
+  await expect(readout.getByText('Flow speed')).toBeVisible();
   await readout.getByRole('button', { name: 'Hide data' }).click();
   await expect(readout.getByRole('button', { name: 'Show data' })).toBeVisible();
-  await expect(readout.getByRole('img')).toHaveCount(0);
+  await expect(readout.getByText('Flow speed')).toHaveCount(0);
   await expect
     .poll(async () => (await stageDebug(page)).insets.bottom)
-    .toBeLessThan(before.insets.bottom - 20);
+    .toBeLessThanOrEqual(before.insets.bottom + 1);
+  await revealHud(page);
   await readout.getByRole('button', { name: 'Show data' }).click();
-  await expect(
-    readout.getByRole('img', { name: /Trajectory spread over the last six seconds/ }),
-  ).toBeVisible();
+  await expect(readout.getByText('Flow speed')).toBeVisible();
   await expect
     .poll(async () => (await stageDebug(page)).insets.bottom)
     .toBeGreaterThanOrEqual(before.insets.bottom - 1);

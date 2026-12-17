@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react';
 import type { ParamValue, Preset, SimUiProps } from '../../../engine/contract';
+import { useSimulationReadout } from '../../../playground/useSimulationReadout';
 import { useMediaQuery } from '../../../ui/useMediaQuery';
 import { DesktopLorenz } from './DesktopLorenz';
 import { MobileLorenz } from './MobileLorenz';
-import { useLorenzReadout } from './useLorenzReadout';
+import { readLorenzSnapshot } from './readout';
 
 export default function LorenzInterface({
   meta,
@@ -21,7 +22,8 @@ export default function LorenzInterface({
   tier,
 }: SimUiProps) {
   const desktop = useMediaQuery('(min-width: 1100px)');
-  const { spread, flow, regime, history, clearHistory } = useLorenzReadout(read);
+  const snapshot = useSimulationReadout(read, { hz: 8 });
+  const { spread, flow, regime } = readLorenzSnapshot(() => snapshot);
   const stripRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -39,18 +41,15 @@ export default function LorenzInterface({
   }, [desktop, reportInsets]);
 
   function applyExperience(preset: Preset) {
-    clearHistory();
     applyPreset(preset);
     reset();
   }
 
   function handleReset() {
-    clearHistory();
     reset();
   }
 
   function handleReseed() {
-    clearHistory();
     action('reseed');
   }
 
@@ -88,7 +87,6 @@ export default function LorenzInterface({
       spread={spread}
       flow={flow}
       regime={regime}
-      history={history}
       playing={playing}
       stripRef={stripRef}
       onTogglePlay={togglePlay}

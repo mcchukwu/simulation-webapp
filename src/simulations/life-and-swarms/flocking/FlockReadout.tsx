@@ -1,15 +1,12 @@
 import { ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Sparkline } from '../../../playground/Sparkline';
 import { ActionRow } from './FlockFields';
 import { OrderDial } from './OrderDial';
-import { CHART_SAMPLES } from './readout';
 
 export interface FlockReadoutProps {
   order: number;
   spread: number;
   birds: number;
-  history: readonly number[];
   playing: boolean;
   onTogglePlay(): void;
   onReset(): void;
@@ -30,15 +27,12 @@ export function FlockReadout({
   order,
   spread,
   birds,
-  history,
   playing,
   onTogglePlay,
   onReset,
   onStartle,
   onCollapse,
 }: FlockReadoutProps) {
-  const percent = Math.round(order * 100);
-
   return (
     <div className="grid gap-3">
       <div className="flex items-center justify-between gap-2">
@@ -76,15 +70,6 @@ export function FlockReadout({
           <p className="font-display text-2xl leading-tight tabular-nums">{birds}</p>
         </div>
       </div>
-
-      <Sparkline
-        title="Order history"
-        windowLabel="last 6 s"
-        values={history}
-        sampleCount={CHART_SAMPLES}
-        max={1}
-        ariaLabel={`Flock order over the last six seconds, now ${percent} percent`}
-      />
 
       <p className="text-xs leading-snug text-muted-foreground">
         Move the pointer to scare or feed the flock. Drag to orbit, or use two fingers on touch.

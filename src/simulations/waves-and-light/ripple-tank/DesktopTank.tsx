@@ -13,7 +13,6 @@ interface DesktopTankProps {
   frequency: number;
   energy: number;
   drops: number;
-  history: readonly number[];
   playing: boolean;
   benchRef: RefObject<HTMLElement | null>;
   gaugeRef: RefObject<HTMLElement | null>;
@@ -31,7 +30,6 @@ export function DesktopTank({
   frequency,
   energy,
   drops,
-  history,
   playing,
   benchRef,
   gaugeRef,
@@ -125,7 +123,6 @@ export function DesktopTank({
               frequency={frequency}
               energy={energy}
               drops={drops}
-              history={history}
               onCollapse={() => setDataCollapsed(true)}
             />
           )}

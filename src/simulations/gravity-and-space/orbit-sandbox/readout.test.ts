@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHART_SAMPLES, SAMPLE_MS, readOrbitSnapshot } from './readout';
+import { readOrbitSnapshot } from './readout';
 
 describe('orbit sandbox readout', () => {
   it('reads altitude, speed, period and status', () => {
@@ -31,10 +31,5 @@ describe('orbit sandbox readout', () => {
     }));
     expect(reading).toEqual({ altitude: 0, speed: 0, period: 0, status: 'escape' });
     expect(readOrbitSnapshot(() => ({ status: 'impact' })).status).toBe('impact');
-  });
-
-  it('samples six seconds of history at eight samples per second', () => {
-    expect(CHART_SAMPLES * SAMPLE_MS).toBe(6000);
-    expect(SAMPLE_MS).toBe(125);
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHART_SAMPLES, SAMPLE_MS, SPREAD_SCALE, readLorenzSnapshot } from './readout';
+import { readLorenzSnapshot } from './readout';
 
 describe('lorenz readout', () => {
   it('reads spread, flow and regime', () => {
@@ -23,11 +23,5 @@ describe('lorenz readout', () => {
       regime: 'origin',
     });
     expect(readLorenzSnapshot(() => ({ regime: 'settling' })).regime).toBe('settling');
-    expect(SPREAD_SCALE).toBeGreaterThanOrEqual(40);
-  });
-
-  it('samples six seconds of history at eight samples per second', () => {
-    expect(CHART_SAMPLES * SAMPLE_MS).toBe(6000);
-    expect(SAMPLE_MS).toBe(125);
   });
 });

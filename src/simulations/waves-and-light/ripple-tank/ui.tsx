@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react';
 import type { ParamValue, Preset, SimUiProps } from '../../../engine/contract';
+import { useSimulationReadout } from '../../../playground/useSimulationReadout';
 import { useMediaQuery } from '../../../ui/useMediaQuery';
 import { DesktopTank } from './DesktopTank';
 import { MobileTank } from './MobileTank';
-import { useTankReadout } from './useTankReadout';
+import { readTankSnapshot } from './readout';
 
 export default function RippleTankInterface({
   meta,
@@ -21,7 +22,8 @@ export default function RippleTankInterface({
   tier,
 }: SimUiProps) {
   const desktop = useMediaQuery('(min-width: 1100px)');
-  const { frequency, energy, drops, history, clearHistory } = useTankReadout(read);
+  const snapshot = useSimulationReadout(read, { hz: 8 });
+  const { frequency, energy, drops } = readTankSnapshot(() => snapshot);
   const benchRef = useRef<HTMLElement>(null);
   const gaugeRef = useRef<HTMLElement>(null);
   const mobileGaugeRef = useRef<HTMLElement>(null);
@@ -61,13 +63,11 @@ export default function RippleTankInterface({
   }, [desktop, reportInsets]);
 
   function applyExperience(preset: Preset) {
-    clearHistory();
     applyPreset(preset);
     reset();
   }
 
   function handleReset() {
-    clearHistory();
     reset();
   }
 
@@ -105,7 +105,6 @@ export default function RippleTankInterface({
       frequency={frequency}
       energy={energy}
       drops={drops}
-      history={history}
       playing={playing}
       benchRef={benchRef}
       gaugeRef={gaugeRef}
