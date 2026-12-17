@@ -9,6 +9,7 @@ interface FlockSnapshot {
   birds: number;
   startles: number;
   pulses: number;
+  pointer: { x: number; y: number; z: number } | null;
 }
 
 type FlockWindow = Window & { __flocking?: { snapshot(): FlockSnapshot } };
@@ -134,9 +135,18 @@ test('shows live flock telemetry, controls, transport and presets', async ({ pag
 
   const canvas = await page.locator('canvas').boundingBox();
   if (!canvas) throw new Error('canvas has no box');
+  await page.mouse.move(canvas.x + 640, canvas.y + 430);
+  await page.mouse.down();
+  await page.mouse.move(canvas.x + 700, canvas.y + 460, { steps: 8 });
+  await page.mouse.up();
+  await page.waitForTimeout(250);
+  const afterDrag = await snapshot(page);
+  expect(afterDrag.startles).toBe(before.startles + 1);
+  expect(afterDrag.pulses).toBe(before.pulses + 1);
+  expect(afterDrag.pointer).not.toBeNull();
   await page.mouse.click(canvas.x + 640, canvas.y + 430);
-  await expect.poll(async () => (await snapshot(page)).startles).toBe(before.startles + 2);
-  await expect.poll(async () => (await snapshot(page)).pulses).toBe(before.pulses + 2);
+  await page.waitForTimeout(250);
+  expect((await snapshot(page)).startles).toBe(before.startles + 1);
 });
 
 test('folds telemetry and controls and refits insets', async ({ page }) => {

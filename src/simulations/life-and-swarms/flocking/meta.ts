@@ -11,7 +11,7 @@ export const definition = {
     about:
       'Each bird follows three rules: keep a little space from its neighbours, match their direction, and drift toward the middle of the group. No bird sees the whole flock, yet the group moves as if it had a plan. Craig Reynolds described these agents as boids in 1987; the same rules describe schools of fish, swarms of insects and flocks of starlings.',
     howToPlay:
-      'Drag to orbit. Click, then scroll to zoom. Move the pointer over the flock: in predator mode the birds scatter away from it, in food mode they gather around it. Use the weights to make the flock tight, loose, or divided.',
+      'Drag to orbit, or use two fingers on touch. Move the pointer over the flock: in predator mode the birds scatter away from it, in food mode they gather around it. On touch, one finger guides the pointer. Press Startle to scatter the flock. Use the weights to make it tight, loose or divided.',
     assumptions: [
       'Each bird sees only neighbours within eight units, capped at thirty-two, so the flock is shaped by local information.',
       'The world is a soft sphere: the edge turns birds back instead of stopping them dead.',

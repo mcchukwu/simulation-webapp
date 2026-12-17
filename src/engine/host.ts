@@ -275,6 +275,7 @@ export async function mount(
       height: pointerHeight,
       ndcX: (x / pointerWidth) * 2 - 1,
       ndcY: -(y / pointerHeight) * 2 + 1,
+      pointerType: event.pointerType,
     };
   }
 

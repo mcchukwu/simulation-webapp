@@ -4,6 +4,7 @@ export interface FlockDevSnapshot {
   birds: number;
   startles: number;
   pulses: number;
+  pointer: { x: number; y: number; z: number } | null;
 }
 
 export interface FlockDevGetters {
@@ -12,6 +13,7 @@ export interface FlockDevGetters {
   getBirds(): number;
   getStartles(): number;
   getPulses(): number;
+  getPointer(): { x: number; y: number; z: number } | null;
 }
 
 interface FlockDevWindow extends Window {
@@ -22,12 +24,14 @@ export function attachDevSnapshot(getters: FlockDevGetters): () => void {
   const devWindow = window as FlockDevWindow;
   const handle = {
     snapshot(): FlockDevSnapshot {
+      const pointer = getters.getPointer();
       return {
         order: getters.getOrder(),
         spread: getters.getSpread(),
         birds: getters.getBirds(),
         startles: getters.getStartles(),
         pulses: getters.getPulses(),
+        pointer: pointer === null ? null : { x: pointer.x, y: pointer.y, z: pointer.z },
       };
     },
   };

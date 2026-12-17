@@ -1,4 +1,4 @@
-import { Vector3, type PerspectiveCamera } from 'three';
+import { TOUCH, Vector3, type PerspectiveCamera } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { ViewInsets } from '../../../engine/viewInsets';
 import { FRAMING_FOV, framingDistance, framingDistanceInArea, framingRadius } from './framing';
@@ -41,6 +41,9 @@ export function createView(camera: PerspectiveCamera, dom: HTMLElement): FlockVi
   orbit.autoRotateSpeed = 0.45;
   orbit.minDistance = 18;
   orbit.maxDistance = 170;
+  // One finger guides the flock marker; two fingers pinch and turn the view.
+  orbit.touches.ONE = TOUCH.PAN;
+  orbit.touches.TWO = TOUCH.DOLLY_ROTATE;
   let userMoved = false;
   orbit.addEventListener('start', () => {
     userMoved = true;

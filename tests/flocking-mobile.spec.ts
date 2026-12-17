@@ -2,11 +2,13 @@ import { expect, test, type Page } from '@playwright/test';
 import { waitForStageReady } from './support/stage';
 
 test.describe.configure({ timeout: 120_000 });
+test.use({ hasTouch: true });
 
 interface FlockSnapshot {
   startles: number;
   pulses: number;
   birds: number;
+  pointer: { x: number; y: number; z: number } | null;
 }
 
 type FlockWindow = Window & { __flocking?: { snapshot(): FlockSnapshot } };
@@ -37,6 +39,9 @@ test('keeps the phone chip clear and edits controls in the sheet', async ({ page
   expect(Math.abs(chipBox.x + chipBox.width / 2 - 195)).toBeLessThan(2);
 
   const before = await snapshot(page);
+  await page.touchscreen.tap(195, 430);
+  await expect.poll(async () => (await snapshot(page)).pointer).not.toBeNull();
+  expect((await snapshot(page)).startles).toBe(before.startles);
   await tray.getByRole('button', { name: 'Startle' }).click();
   await expect.poll(async () => (await snapshot(page)).startles).toBe(before.startles + 1);
   await expect.poll(async () => (await snapshot(page)).pulses).toBe(before.pulses + 1);

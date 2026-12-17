@@ -79,9 +79,6 @@ function create(ctx: SimContext): SimInstance {
       predator = null;
       field.placeMarker(null);
     },
-    onStartle(point) {
-      scareTool.scare(point);
-    },
   });
 
   function warmUp(steps: number): void {
@@ -101,19 +98,20 @@ function create(ctx: SimContext): SimInstance {
       getBirds: () => visibleCount,
       getStartles: () => scareTool.startles,
       getPulses: () => ring.total(),
+      getPointer: () => tool.point(),
     });
   }
 
   return {
     update(dt: number) {
       elapsed += dt;
-      scareTool.update(dt);
       stepFlock(state, Math.max(0, dt) * speed, params, predator, visibleCount);
       field.refresh(state, visibleCount);
       field.pulse(elapsed);
       ring.update(dt);
       view.follow(state, visibleCount, dt);
       view.orbit.update(dt);
+      tool.update();
     },
     resize(nextWidth: number, nextHeight: number) {
       if (nextWidth <= 0 || nextHeight <= 0) return;

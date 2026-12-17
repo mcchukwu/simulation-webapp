@@ -88,8 +88,8 @@ export function FlockReadout({ order, spread, birds, history, onCollapse }: Floc
       />
 
       <p className="text-xs leading-snug text-muted-foreground">
-        Drag to orbit. Move the pointer to scare or feed the flock. Click or press Startle to
-        scatter it.
+        Drag to orbit, or two fingers on touch. Move the pointer to scare or feed the flock. Press
+        Startle to scatter it.
       </p>
     </div>
   );

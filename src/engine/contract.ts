@@ -64,6 +64,8 @@ export interface PointerInfo {
   height: number;
   ndcX: number;
   ndcY: number;
+  /** The browser pointer type, such as mouse, pen or touch. */
+  pointerType?: string;
 }
 
 /**
