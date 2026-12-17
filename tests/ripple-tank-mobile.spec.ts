@@ -25,26 +25,30 @@ async function waitForBottomInset(page: Page): Promise<void> {
   });
 }
 
-test('keeps the phone chip clear and edits controls in the sheet', async ({ page }) => {
+test('keeps the side gauge clear and edits controls in the sheet', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/sim/ripple-tank');
   await waitForStageReady(page);
 
-  const chip = page.locator('[data-slot="tank-readout"]');
-  await expect(chip).toBeVisible();
-  await expect(chip).toContainText('Hz');
-  await expect(chip).toContainText('%');
+  const gauge = page.locator('[data-slot="tank-readout"]');
+  await expect(gauge).toBeVisible();
+  await expect(gauge).toContainText('Hz');
+  await expect(gauge).toContainText('%');
+  await expect(gauge.getByRole('group', { name: 'Live tank' })).toBeVisible();
   const tray = page.locator('[data-slot="mobile-controls"]');
   await expect(tray).toBeVisible();
   await expect(tray.getByRole('button', { name: /^(Play|Pause)$/ })).toBeVisible();
   await expect(tray.getByRole('button', { name: 'Drop stone' })).toBeVisible();
-  await expect(page.getByRole('button', { name: /Mute sound|Unmute sound/ })).toBeVisible();
+  await expect(tray.getByRole('button', { name: 'Controls' })).toBeVisible();
+  await expect(tray.getByRole('button', { name: /Mute sound|Unmute sound/ })).toBeVisible();
 
-  const chipBox = await chip.boundingBox();
+  const gaugeBox = await gauge.boundingBox();
   const trayBox = await tray.boundingBox();
-  if (!chipBox || !trayBox) throw new Error('mobile chrome boxes not found');
-  expect(chipBox.y + chipBox.height).toBeLessThan(trayBox.y);
-  expect(Math.abs(chipBox.x + chipBox.width / 2 - 195)).toBeLessThan(2);
+  const nextBox = await page.getByRole('button', { name: 'Next simulation' }).boundingBox();
+  if (!gaugeBox || !trayBox || !nextBox) throw new Error('mobile chrome boxes not found');
+  expect(gaugeBox.y + gaugeBox.height).toBeLessThan(trayBox.y);
+  expect(gaugeBox.y).toBeGreaterThanOrEqual(nextBox.y + nextBox.height);
+  expect(gaugeBox.x + gaugeBox.width).toBeGreaterThanOrEqual(390 - 24);
 
   await waitForBottomInset(page);
   const debug = await stageDebug(page);
@@ -66,7 +70,7 @@ test('keeps the phone chip clear and edits controls in the sheet', async ({ page
   await wavelength.press('Enter');
   await sheet.getByRole('button', { name: 'Done' }).click();
   await expect(sheet).toBeHidden();
-  await expect(chip).toContainText('0.8 Hz');
+  await expect(gauge).toContainText('0.8 Hz');
 });
 
 test('fits the tank between the chrome on a landscape phone', async ({ page }) => {
@@ -82,9 +86,9 @@ test('fits the tank between the chrome on a landscape phone', async ({ page }) =
   expect(shot.box.top).toBeGreaterThanOrEqual(debug.insets.top - 0.5);
   expect(shot.box.bottom).toBeLessThanOrEqual(390 - debug.insets.bottom + 0.5);
 
-  const chip = await page.locator('[data-slot="tank-readout"]').boundingBox();
+  const gauge = await page.locator('[data-slot="tank-readout"]').boundingBox();
   const tray = await page.locator('[data-slot="mobile-controls"]').boundingBox();
-  if (!chip || !tray) throw new Error('mobile chrome boxes not found');
-  expect(chip.y + chip.height).toBeLessThanOrEqual(shot.box.top);
+  if (!gauge || !tray) throw new Error('mobile chrome boxes not found');
+  expect(shot.box.right).toBeLessThanOrEqual(gauge.x - 8);
   expect(tray.y).toBeGreaterThanOrEqual(shot.box.bottom - 0.5);
 });

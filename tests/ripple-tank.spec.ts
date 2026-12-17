@@ -53,31 +53,32 @@ test('mounts the ripple tank without console errors', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('shows telemetry, controls, transport and applies the three presets', async ({ page }) => {
+test('shows a bottom bench, a side gauge and applies the three presets', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/sim/ripple-tank');
   await waitForStageReady(page);
   await revealHud(page);
 
-  const telemetry = page.locator('[data-slot="tank-telemetry"]');
-  const dock = page.locator('[data-slot="parameter-dock"]');
-  const transport = page.locator('[data-slot="tank-transport"]');
-  await expect(telemetry).toBeVisible();
-  await expect(dock).toBeVisible();
-  await expect(transport).toBeVisible();
-  await expect(telemetry.getByText('Live tank')).toBeVisible();
-  await expect(telemetry).toContainText('Hz');
-  await expect(telemetry).toContainText('%');
+  const bench = page.locator('[data-slot="tank-bench"]');
+  const gauge = page.locator('[data-slot="tank-gauge"]');
+  await expect(bench).toBeVisible();
+  await expect(gauge).toBeVisible();
+  await expect(page.locator('[data-slot="parameter-dock"]')).toHaveCount(0);
+  await expect(page.locator('[data-slot="tank-telemetry"]')).toHaveCount(0);
+  await expect(page.locator('[data-slot="tank-transport"]')).toHaveCount(0);
+  await expect(gauge.getByText('Live tank')).toBeVisible();
+  await expect(gauge).toContainText('Hz');
+  await expect(gauge).toContainText('%');
   await expect(
-    telemetry.getByRole('img', { name: /Wave energy over the last six seconds/ }),
+    gauge.getByRole('img', { name: /Wave energy over the last six seconds/ }),
   ).toBeVisible();
-  await expect(telemetry.getByText(/Click the water to drop a stone/)).toBeVisible();
+  await expect(gauge.getByText(/Click the water to drop a stone/)).toBeVisible();
 
-  const speed = dock.getByLabel('Wave speed value');
-  const wavelength = dock.getByLabel('Wavelength value');
-  const damping = dock.getByLabel('Damping value');
-  const source = dock.getByRole('switch', { name: 'Source' });
-  const barrier = barrierGroup(dock);
+  const speed = bench.getByLabel('Wave speed value');
+  const wavelength = bench.getByLabel('Wavelength value');
+  const damping = bench.getByLabel('Damping value');
+  const source = bench.getByRole('switch', { name: 'Source' });
+  const barrier = barrierGroup(bench);
   await expect(speed).toHaveValue('1.5');
   await expect(wavelength).toHaveValue('1.4');
   await expect(damping).toHaveValue('0.1');
@@ -90,28 +91,27 @@ test('shows telemetry, controls, transport and applies the three presets', async
     'aria-pressed',
     'false',
   );
-  await expect(transport.getByRole('button', { name: 'Drop stone' })).toBeVisible();
+  await expect(bench.getByRole('button', { name: 'Drop stone' })).toBeVisible();
 
-  const telemetryBox = await telemetry.boundingBox();
-  const dockBox = await dock.boundingBox();
-  const transportBox = await transport.boundingBox();
-  if (!telemetryBox || !dockBox || !transportBox) throw new Error('panel boxes not found');
-  expect(telemetryBox.x + telemetryBox.width).toBeLessThan(dockBox.x);
-  expect(telemetryBox.y + telemetryBox.height).toBeLessThan(transportBox.y);
-  expect(transportBox.x + transportBox.width / 2).toBeCloseTo(640, 0);
+  const benchBox = await bench.boundingBox();
+  const gaugeBox = await gauge.boundingBox();
+  if (!benchBox || !gaugeBox) throw new Error('panel boxes not found');
+  expect(gaugeBox.y + gaugeBox.height).toBeLessThan(benchBox.y);
+  expect(Math.abs(benchBox.x + benchBox.width / 2 - 640)).toBeLessThanOrEqual(1);
+  expect(benchBox.y + benchBox.height).toBeLessThanOrEqual(800 - 12);
 
   const debug = await stageDebug(page);
-  expect(debug.insets.left).toBeGreaterThanOrEqual(telemetryBox.width);
-  expect(debug.insets.right).toBeGreaterThanOrEqual(dockBox.width);
-  expect(debug.insets.bottom).toBeGreaterThanOrEqual(transportBox.height);
+  expect(debug.insets.right).toBeGreaterThanOrEqual(gaugeBox.width);
+  expect(debug.insets.bottom).toBeGreaterThanOrEqual(benchBox.height);
   const framed = await snapshot(page);
   expect(framed.box.left).toBeGreaterThanOrEqual(debug.insets.left - 0.5);
   expect(framed.box.right).toBeLessThanOrEqual(1280 - debug.insets.right + 0.5);
+  expect(framed.box.top).toBeGreaterThanOrEqual(debug.insets.top - 0.5);
   expect(framed.box.bottom).toBeLessThanOrEqual(800 - debug.insets.bottom + 0.5);
 
-  await transport.getByRole('button', { name: 'Drop stone' }).click();
+  await bench.getByRole('button', { name: 'Drop stone' }).click();
   await expect.poll(async () => (await snapshot(page)).drops).toBe(1);
-  await expect(telemetry).toContainText(/Frequency/);
+  await expect(gauge).toContainText(/Frequency/);
 
   await applyPreset(page, /Double slit/);
   await expect(wavelength).toHaveValue('1.3');

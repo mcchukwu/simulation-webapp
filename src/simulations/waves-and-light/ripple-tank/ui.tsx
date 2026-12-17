@@ -22,47 +22,41 @@ export default function RippleTankInterface({
 }: SimUiProps) {
   const desktop = useMediaQuery('(min-width: 1100px)');
   const { frequency, energy, drops, history, clearHistory } = useTankReadout(read);
-  const telemetryRef = useRef<HTMLElement>(null);
-  const panelRef = useRef<HTMLElement>(null);
-  const transportRef = useRef<HTMLDivElement>(null);
-  const trayRef = useRef<HTMLDivElement>(null);
-  const chipRef = useRef<HTMLDivElement>(null);
+  const benchRef = useRef<HTMLElement>(null);
+  const gaugeRef = useRef<HTMLElement>(null);
+  const mobileGaugeRef = useRef<HTMLElement>(null);
+  const stripRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (desktop) {
-      const telemetry = telemetryRef.current;
-      const panel = panelRef.current;
-      const transport = transportRef.current;
-      if (!telemetry || !panel || !transport) return;
+      const bench = benchRef.current;
+      const gauge = gaugeRef.current;
+      if (!bench || !gauge) return;
       const measure = () => {
         reportInsets({
-          left: Math.ceil(telemetry.getBoundingClientRect().width + 24),
-          right: Math.ceil(panel.getBoundingClientRect().width + 24),
-          bottom: Math.ceil(transport.getBoundingClientRect().height + 28),
+          right: Math.ceil(gauge.getBoundingClientRect().width + 24),
+          bottom: Math.ceil(bench.getBoundingClientRect().height + 28),
         });
       };
       measure();
       const observer = new ResizeObserver(measure);
-      observer.observe(telemetry);
-      observer.observe(panel);
-      observer.observe(transport);
+      observer.observe(bench);
+      observer.observe(gauge);
       return () => observer.disconnect();
     }
-    const chip = chipRef.current;
-    const tray = trayRef.current;
-    if (!chip || !tray) return;
+    const gauge = mobileGaugeRef.current;
+    const strip = stripRef.current;
+    if (!gauge || !strip) return;
     const measure = () => {
-      const chipHeight = chip.getBoundingClientRect().height;
-      const trayHeight = tray.getBoundingClientRect().height;
       reportInsets({
-        top: Math.max(0, Math.ceil(chipHeight + 12 + 8 - 28)),
-        bottom: Math.ceil(trayHeight + 32),
+        right: Math.ceil(gauge.getBoundingClientRect().width + 24),
+        bottom: Math.ceil(strip.getBoundingClientRect().height + 32),
       });
     };
     measure();
     const observer = new ResizeObserver(measure);
-    observer.observe(chip);
-    observer.observe(tray);
+    observer.observe(gauge);
+    observer.observe(strip);
     return () => observer.disconnect();
   }, [desktop, reportInsets]);
 
@@ -92,8 +86,8 @@ export default function RippleTankInterface({
         energy={energy}
         playing={playing}
         tier={tier}
-        chipRef={chipRef}
-        trayRef={trayRef}
+        gaugeRef={mobileGaugeRef}
+        stripRef={stripRef}
         onTogglePlay={togglePlay}
         onReset={handleReset}
         onDrop={() => action('drop')}
@@ -113,9 +107,8 @@ export default function RippleTankInterface({
       drops={drops}
       history={history}
       playing={playing}
-      telemetryRef={telemetryRef}
-      panelRef={panelRef}
-      transportRef={transportRef}
+      benchRef={benchRef}
+      gaugeRef={gaugeRef}
       onTogglePlay={togglePlay}
       onReset={handleReset}
       onDrop={() => action('drop')}

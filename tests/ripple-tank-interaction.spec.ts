@@ -32,52 +32,51 @@ async function waitForBottomInset(page: Page): Promise<void> {
   });
 }
 
-test('folds the controls and reframes the tank', async ({ page }) => {
+test('folds the bench controls and gauge data and reframes the tank', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/sim/ripple-tank');
   await waitForStageReady(page);
   await revealHud(page);
 
-  const dock = page.locator('[data-slot="parameter-dock"]');
+  const bench = page.locator('[data-slot="tank-bench"]');
+  const gauge = page.locator('[data-slot="tank-gauge"]');
   const before = await stageDebug(page);
-  await dock.getByRole('button', { name: 'Hide controls' }).click();
-  const show = dock.getByRole('button', { name: 'Show controls' });
+  await bench.getByRole('button', { name: 'Hide controls' }).click();
+  const show = bench.getByRole('button', { name: 'Show controls' });
   await expect(show).toBeVisible();
-  await expect(dock.getByLabel('Wave speed value')).toHaveCount(0);
-
+  await expect(bench.getByLabel('Wave speed value')).toHaveCount(0);
   await expect
-    .poll(async () => (await stageDebug(page)).insets.right)
-    .toBeLessThan(before.insets.right - 200);
+    .poll(async () => (await stageDebug(page)).insets.bottom)
+    .toBeLessThan(before.insets.bottom - 80);
   const debug = await stageDebug(page);
   const framed = await snapshot(page);
-  expect(framed.box.right).toBeLessThanOrEqual(1280 - debug.insets.right + 0.5);
+  expect(framed.box.bottom).toBeLessThanOrEqual(800 - debug.insets.bottom + 0.5);
 
   await revealHud(page);
   await show.click();
-  await expect(dock.getByRole('button', { name: 'Hide controls' })).toBeVisible();
-  await expect(dock.getByLabel('Wave speed value')).toHaveValue('1.5');
+  await expect(bench.getByRole('button', { name: 'Hide controls' })).toBeVisible();
+  await expect(bench.getByLabel('Wave speed value')).toHaveValue('1.5');
+  await expect
+    .poll(async () => (await stageDebug(page)).insets.bottom)
+    .toBeGreaterThanOrEqual(before.insets.bottom - 1);
+
+  await revealHud(page);
+  await gauge.getByRole('button', { name: 'Hide data' }).click();
+  const showData = gauge.getByRole('button', { name: 'Show data' });
+  await expect(showData).toBeVisible();
+  await expect(gauge.getByText('Live tank')).toHaveCount(0);
+  await expect
+    .poll(async () => (await stageDebug(page)).insets.right)
+    .toBeLessThan(before.insets.right - 100);
+  const dataDebug = await stageDebug(page);
+  const reframed = await snapshot(page);
+  expect(reframed.box.right).toBeLessThanOrEqual(1280 - dataDebug.insets.right + 0.5);
+  await revealHud(page);
+  await showData.click();
+  await expect(gauge.getByRole('button', { name: 'Hide data' })).toBeVisible();
   await expect
     .poll(async () => (await stageDebug(page)).insets.right)
     .toBeGreaterThanOrEqual(before.insets.right - 1);
-
-  await revealHud(page);
-  const telemetry = page.locator('[data-slot="tank-telemetry"]');
-  await telemetry.getByRole('button', { name: 'Hide data' }).click();
-  const showData = telemetry.getByRole('button', { name: 'Show data' });
-  await expect(showData).toBeVisible();
-  await expect(telemetry.getByText('Live tank')).toHaveCount(0);
-  await expect
-    .poll(async () => (await stageDebug(page)).insets.left)
-    .toBeLessThan(before.insets.left - 150);
-  const dataDebug = await stageDebug(page);
-  const reframed = await snapshot(page);
-  expect(reframed.box.left).toBeGreaterThanOrEqual(dataDebug.insets.left - 0.5);
-  await revealHud(page);
-  await showData.click();
-  await expect(telemetry.getByRole('button', { name: 'Hide data' })).toBeVisible();
-  await expect
-    .poll(async () => (await stageDebug(page)).insets.left)
-    .toBeGreaterThanOrEqual(before.insets.left - 1);
 });
 
 test('drops on a click but not on an orbit drag', async ({ page }) => {

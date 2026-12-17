@@ -1,8 +1,9 @@
 import { useState, type RefObject } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { ControlSpec, ParamValue, Preset } from '../../../engine/contract';
-import { ControlFields, PresetList, ActionRow } from './TankControls';
+import { ActionRow, PresetList } from './TankControls';
+import { BarrierField, SliderFields, SourceField } from './TankFields';
 import { TankReadout } from './TankReadout';
 
 interface DesktopTankProps {
@@ -14,9 +15,8 @@ interface DesktopTankProps {
   drops: number;
   history: readonly number[];
   playing: boolean;
-  telemetryRef: RefObject<HTMLElement | null>;
-  panelRef: RefObject<HTMLElement | null>;
-  transportRef: RefObject<HTMLDivElement | null>;
+  benchRef: RefObject<HTMLElement | null>;
+  gaugeRef: RefObject<HTMLElement | null>;
   onTogglePlay(): void;
   onReset(): void;
   onDrop(): void;
@@ -33,28 +33,81 @@ export function DesktopTank({
   drops,
   history,
   playing,
-  telemetryRef,
-  panelRef,
-  transportRef,
+  benchRef,
+  gaugeRef,
   onTogglePlay,
   onReset,
   onDrop,
   onParam,
   onPreset,
 }: DesktopTankProps) {
-  const [collapsed, setCollapsed] = useState(false);
+  const [controlsCollapsed, setControlsCollapsed] = useState(false);
   const [dataCollapsed, setDataCollapsed] = useState(false);
 
   return (
     <>
-      <div className="pointer-events-none absolute top-[calc(var(--stage-bar-height,56px)_+_4.5rem)] bottom-[6.5rem] left-6">
+      <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center px-6">
         <section
-          ref={telemetryRef}
-          data-slot="tank-telemetry"
+          ref={benchRef}
+          data-slot="tank-bench"
+          className="pointer-events-auto flex max-w-[calc(100vw-3rem)] flex-col items-center gap-2"
+        >
+          {controlsCollapsed ? (
+            <div className="glass flex items-center gap-2 p-1.5">
+              <ActionRow
+                playing={playing}
+                onTogglePlay={onTogglePlay}
+                onReset={onReset}
+                onDrop={onDrop}
+              />
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label="Show controls"
+                onClick={() => setControlsCollapsed(false)}
+              >
+                <ChevronUp />
+              </Button>
+            </div>
+          ) : (
+            <div className="glass flex w-[min(1040px,calc(100vw-3rem))] flex-col gap-2 p-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <ActionRow
+                  playing={playing}
+                  onTogglePlay={onTogglePlay}
+                  onReset={onReset}
+                  onDrop={onDrop}
+                />
+                <span className="mx-0.5 h-8 w-px bg-border" aria-hidden="true" />
+                <SourceField controls={controls} params={params} onParam={onParam} />
+                <BarrierField controls={controls} params={params} onParam={onParam} />
+                <PresetList presets={presets} onPreset={onPreset} />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="ml-auto"
+                  aria-label="Hide controls"
+                  onClick={() => setControlsCollapsed(true)}
+                >
+                  <ChevronDown />
+                </Button>
+              </div>
+              <SliderFields controls={controls} params={params} columns={3} onParam={onParam} />
+            </div>
+          )}
+        </section>
+      </div>
+
+      <div className="pointer-events-none absolute top-[calc(var(--stage-bar-height,56px)_+_4.5rem)] right-6">
+        <section
+          ref={gaugeRef}
+          data-slot="tank-gauge"
           className={
             dataCollapsed
               ? 'glass pointer-events-auto p-1'
-              : 'glass pointer-events-auto h-fit max-h-full w-[248px] overflow-y-auto p-3'
+              : 'glass pointer-events-auto w-[196px] p-3'
           }
         >
           {dataCollapsed ? (
@@ -65,7 +118,7 @@ export function DesktopTank({
               aria-label="Show data"
               onClick={() => setDataCollapsed(false)}
             >
-              <ChevronRight />
+              <ChevronLeft />
             </Button>
           ) : (
             <TankReadout
@@ -77,64 +130,6 @@ export function DesktopTank({
             />
           )}
         </section>
-      </div>
-
-      <div className="pointer-events-none absolute top-[calc(var(--stage-bar-height,56px)_+_4.5rem)] right-6 bottom-[6.5rem]">
-        <section
-          ref={panelRef}
-          data-slot="parameter-dock"
-          className={
-            collapsed
-              ? 'glass pointer-events-auto p-1'
-              : 'glass pointer-events-auto flex h-fit max-h-full w-[320px] flex-col gap-3 overflow-y-auto p-2'
-          }
-        >
-          {collapsed ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label="Show controls"
-              onClick={() => setCollapsed(false)}
-            >
-              <ChevronLeft />
-            </Button>
-          ) : (
-            <>
-              <div className="flex items-center justify-between gap-2">
-                <p className="font-display text-[0.6875rem] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
-                  Controls
-                </p>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label="Hide controls"
-                  onClick={() => setCollapsed(true)}
-                >
-                  <ChevronRight />
-                </Button>
-              </div>
-              <ControlFields controls={controls} params={params} onParam={onParam} />
-              <PresetList presets={presets} onPreset={onPreset} />
-            </>
-          )}
-        </section>
-      </div>
-
-      <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center">
-        <div
-          ref={transportRef}
-          data-slot="tank-transport"
-          className="glass pointer-events-auto flex items-center gap-2 p-1.5"
-        >
-          <ActionRow
-            playing={playing}
-            onTogglePlay={onTogglePlay}
-            onReset={onReset}
-            onDrop={onDrop}
-          />
-        </div>
       </div>
     </>
   );

@@ -46,6 +46,7 @@ export const ROUTES: RouteCheck[] = [
     title: 'Ripple tank | Twirlab',
     simulation: true,
     ripple: true,
+    bespoke: true,
   },
   {
     name: 'phantom traffic jam',

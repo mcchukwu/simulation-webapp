@@ -4,37 +4,36 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 import type { ControlSpec, ParamValue, Preset } from '../../../engine/contract';
-import { NumberSlider } from '../../../ui/NumberSlider';
+import { BarrierField, SliderFields, SourceField } from './TankFields';
 
-interface ControlFieldsProps {
+export function ControlFields({
+  controls,
+  params,
+  onParam,
+}: {
   controls: readonly ControlSpec[];
   params: Readonly<Record<string, ParamValue>>;
   onParam(id: string, value: ParamValue): void;
-}
-
-export function ControlFields({ controls, params, onParam }: ControlFieldsProps) {
+}) {
   const baseId = useId();
-
   return (
     <div className="grid gap-3">
+      <SliderFields controls={controls} params={params} onParam={onParam} />
       {controls.map((control) => {
         const current = params[control.id];
-        if (control.kind === 'range') {
+        if (control.id === 'source') {
           return (
-            <NumberSlider
-              key={control.id}
-              label={control.label}
-              value={typeof current === 'number' ? current : control.default}
-              min={control.min}
-              max={control.max}
-              step={control.step}
-              unit={control.unit}
-              onChange={(value) => onParam(control.id, value)}
-            />
+            <SourceField key={control.id} controls={controls} params={params} onParam={onParam} />
           );
         }
+        if (control.id === 'barrier') {
+          return (
+            <BarrierField key={control.id} controls={controls} params={params} onParam={onParam} />
+          );
+        }
+        if (control.kind !== 'toggle' && control.kind !== 'choice') return null;
+        const id = `${baseId}-${control.id}`;
         if (control.kind === 'toggle') {
-          const id = `${baseId}-${control.id}`;
           return (
             <div key={control.id} className="flex min-h-11 items-center justify-between gap-3">
               <label className="text-sm font-semibold" htmlFor={id}>
@@ -92,10 +91,10 @@ export function PresetList({ presets, onPreset }: PresetListProps) {
   const labelId = useId();
   if (presets.length === 0) return null;
   return (
-    <div className="grid gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <p
         id={labelId}
-        className="text-[0.6875rem] font-semibold tracking-[0.12em] text-muted-foreground uppercase"
+        className="text-[0.625rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase"
       >
         Presets
       </p>
@@ -158,7 +157,7 @@ export function ActionRow({
         variant="default"
         size="sm"
         aria-label="Drop stone"
-        className={compact ? 'px-2.5' : undefined}
+        className={compact ? 'min-w-11 px-2.5' : undefined}
         onClick={onDrop}
       >
         <Droplet />
