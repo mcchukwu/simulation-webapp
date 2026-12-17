@@ -14,7 +14,7 @@ export function HudTitle({ category, title, heading = 'h1' }: HudTitleProps) {
       <p className="truncate font-display text-[11px] font-semibold tracking-[0.14em] text-primary uppercase">
         {categoryLabel(category)}
       </p>
-      <Heading className="truncate text-base font-semibold text-foreground sm:text-lg">
+      <Heading className="truncate text-sm font-semibold text-foreground min-[360px]:text-base sm:text-lg">
         {title}
       </Heading>
     </div>

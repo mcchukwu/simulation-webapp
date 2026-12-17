@@ -1,5 +1,15 @@
 import { expect, test } from '@playwright/test';
 
+test('keeps the longest stage title whole at 320', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/sim/phantom-traffic-jam');
+  const heading = page.getByRole('heading', { name: 'Phantom traffic jam' });
+  await expect(heading).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const clipped = await heading.evaluate((element) => element.scrollWidth > element.clientWidth);
+  expect(clipped).toBe(false);
+});
+
 for (const viewport of [
   { width: 1280, height: 800 },
   { width: 844, height: 390 },
