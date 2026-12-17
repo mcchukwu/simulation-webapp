@@ -53,6 +53,7 @@ export const ROUTES: RouteCheck[] = [
     path: '/sim/phantom-traffic-jam',
     title: 'Phantom traffic jam | Twirlab',
     simulation: true,
+    bespoke: true,
   },
   {
     name: 'orbit sandbox',

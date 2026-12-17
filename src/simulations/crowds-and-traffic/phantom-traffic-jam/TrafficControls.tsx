@@ -41,7 +41,7 @@ export function PresetList({ presets, onPreset }: PresetListProps) {
   if (presets.length === 0) return null;
   return (
     <div className="grid gap-2">
-      <p className="text-[0.6875rem] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+      <p className="text-[0.625rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
         Presets
       </p>
       <div className="flex flex-wrap gap-1.5">
@@ -63,12 +63,19 @@ export function PresetList({ presets, onPreset }: PresetListProps) {
 
 interface ActionRowProps {
   playing: boolean;
+  compact?: boolean;
   onTogglePlay(): void;
   onReset(): void;
   onBrake(): void;
 }
 
-export function ActionRow({ playing, onTogglePlay, onReset, onBrake }: ActionRowProps) {
+export function ActionRow({
+  playing,
+  compact = false,
+  onTogglePlay,
+  onReset,
+  onBrake,
+}: ActionRowProps) {
   return (
     <>
       <Button
@@ -91,9 +98,20 @@ export function ActionRow({ playing, onTogglePlay, onReset, onBrake }: ActionRow
         <RotateCcw />
       </Button>
       <span className="mx-0.5 h-6 w-px bg-border" aria-hidden="true" />
-      <Button type="button" variant="default" size="sm" aria-label="Brake a car" onClick={onBrake}>
+      <Button
+        type="button"
+        variant="default"
+        size="sm"
+        aria-label="Brake a car"
+        className={compact ? 'min-w-11 px-2.5' : undefined}
+        onClick={onBrake}
+      >
         <CircleStop />
-        Brake a car
+        {compact ? (
+          <span className="hidden min-[390px]:inline">Brake</span>
+        ) : (
+          <span>Brake a car</span>
+        )}
       </Button>
     </>
   );

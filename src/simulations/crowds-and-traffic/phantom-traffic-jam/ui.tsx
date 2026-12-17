@@ -22,47 +22,44 @@ export default function PhantomTrafficInterface({
 }: SimUiProps) {
   const desktop = useMediaQuery('(min-width: 1100px)');
   const { speed, slow, cars, history, clearHistory } = useTrafficReadout(read);
-  const telemetryRef = useRef<HTMLElement>(null);
-  const panelRef = useRef<HTMLElement>(null);
-  const transportRef = useRef<HTMLDivElement>(null);
-  const trayRef = useRef<HTMLDivElement>(null);
-  const chipRef = useRef<HTMLDivElement>(null);
+  const dashRef = useRef<HTMLElement>(null);
+  const rulesRef = useRef<HTMLElement>(null);
+  const chipRef = useRef<HTMLElement>(null);
+  const stripRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (desktop) {
-      const telemetry = telemetryRef.current;
-      const panel = panelRef.current;
-      const transport = transportRef.current;
-      if (!telemetry || !panel || !transport) return;
+      const dash = dashRef.current;
+      const rules = rulesRef.current;
+      if (!dash || !rules) return;
       const measure = () => {
+        const open = rules.dataset.open === 'true';
         reportInsets({
-          left: Math.ceil(telemetry.getBoundingClientRect().width + 24),
-          right: Math.ceil(panel.getBoundingClientRect().width + 24),
-          bottom: Math.ceil(transport.getBoundingClientRect().height + 28),
+          right: open ? Math.ceil(rules.getBoundingClientRect().width + 24) : 0,
+          bottom: Math.ceil(dash.getBoundingClientRect().height + 28),
         });
       };
       measure();
       const observer = new ResizeObserver(measure);
-      observer.observe(telemetry);
-      observer.observe(panel);
-      observer.observe(transport);
+      observer.observe(dash);
+      observer.observe(rules);
       return () => observer.disconnect();
     }
     const chip = chipRef.current;
-    const tray = trayRef.current;
-    if (!chip || !tray) return;
+    const strip = stripRef.current;
+    if (!chip || !strip) return;
     const measure = () => {
       const chipHeight = chip.getBoundingClientRect().height;
-      const trayHeight = tray.getBoundingClientRect().height;
+      const stripHeight = strip.getBoundingClientRect().height;
       reportInsets({
         top: Math.max(0, Math.ceil(chipHeight + 12 + 8 - 28)),
-        bottom: Math.ceil(trayHeight + 32),
+        bottom: Math.ceil(stripHeight + 32),
       });
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(chip);
-    observer.observe(tray);
+    observer.observe(strip);
     return () => observer.disconnect();
   }, [desktop, reportInsets]);
 
@@ -94,7 +91,7 @@ export default function PhantomTrafficInterface({
         playing={playing}
         tier={tier}
         chipRef={chipRef}
-        trayRef={trayRef}
+        stripRef={stripRef}
         onTogglePlay={togglePlay}
         onReset={handleReset}
         onBrake={() => action('brake')}
@@ -114,9 +111,8 @@ export default function PhantomTrafficInterface({
       cars={cars}
       history={history}
       playing={playing}
-      telemetryRef={telemetryRef}
-      panelRef={panelRef}
-      transportRef={transportRef}
+      dashRef={dashRef}
+      rulesRef={rulesRef}
       onTogglePlay={togglePlay}
       onReset={handleReset}
       onBrake={() => action('brake')}

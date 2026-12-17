@@ -29,8 +29,8 @@ test('complains and honks causally, inside the free area and clear of the ring',
   expect(quiet.horns).toBe(0);
   expect(quiet.bubbles).toEqual([]);
 
-  const transport = page.locator('[data-slot="traffic-transport"]');
-  await transport.getByRole('button', { name: 'Brake a car' }).click();
+  const dash = page.locator('[data-slot="traffic-dash"]');
+  await dash.getByRole('button', { name: 'Brake a car' }).click();
   await page.waitForFunction(
     () => {
       const value = (window as unknown as TrafficWindow).__trafficJam?.snapshot();
@@ -44,9 +44,8 @@ test('complains and honks causally, inside the free area and clear of the ring',
   const debug = await stageDebug(page);
   expect(after.horns).toBeGreaterThanOrEqual(1);
   expect(after.bubbles.length).toBeLessThanOrEqual(2);
-  const telemetry = await elementBox(page, 'traffic-telemetry');
-  const dock = await elementBox(page, 'parameter-dock');
-  const transportBox = await elementBox(page, 'traffic-transport');
+  const dashBox = await elementBox(page, 'traffic-dash');
+  const rulesBox = await elementBox(page, 'traffic-rules');
   const ringCenter = {
     x: (after.box.left + after.box.right) / 2,
     y: (after.box.top + after.box.bottom) / 2,
@@ -60,9 +59,8 @@ test('complains and honks causally, inside the free area and clear of the ring',
     expect(box.right).toBeLessThanOrEqual(1280 - debug.insets.right + 0.5);
     expect(box.top).toBeGreaterThanOrEqual(debug.insets.top - 0.5);
     expect(box.bottom).toBeLessThanOrEqual(800 - debug.insets.bottom + 0.5);
-    expect(overlaps(box, telemetry)).toBe(false);
-    expect(overlaps(box, dock)).toBe(false);
-    expect(overlaps(box, transportBox)).toBe(false);
+    expect(overlaps(box, dashBox)).toBe(false);
+    expect(overlaps(box, rulesBox)).toBe(false);
     for (const point of after.points) {
       expect(contains(box, point), 'bubbles must not cover cars on the ring').toBe(false);
     }
@@ -74,7 +72,7 @@ test('complains and honks causally, inside the free area and clear of the ring',
     );
   }
 
-  await transport.getByRole('button', { name: 'Reset' }).click();
+  await dash.getByRole('button', { name: 'Reset' }).click();
   await page.waitForFunction(
     () => {
       const value = (window as unknown as TrafficWindow).__trafficJam?.snapshot();
@@ -85,7 +83,7 @@ test('complains and honks causally, inside the free area and clear of the ring',
   );
 });
 
-test('keeps phone bubbles to one and off the chip and tray', async ({ page }) => {
+test('keeps phone bubbles to one and off the board and tray', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/sim/phantom-traffic-jam');
   await waitForStageReady(page);
@@ -102,7 +100,7 @@ test('keeps phone bubbles to one and off the chip and tray', async ({ page }) =>
   );
 
   const debug = await stageDebug(page);
-  const chip = await elementBox(page, 'traffic-readout');
+  const readout = await elementBox(page, 'traffic-readout');
   const trayBox = await elementBox(page, 'mobile-controls');
   let mostSeen = 0;
   for (let sample = 0; sample < 25; sample += 1) {
@@ -114,7 +112,7 @@ test('keeps phone bubbles to one and off the chip and tray', async ({ page }) =>
       expect(box.right).toBeLessThanOrEqual(390 - debug.insets.right + 0.5);
       expect(box.top).toBeGreaterThanOrEqual(debug.insets.top - 0.5);
       expect(box.bottom).toBeLessThanOrEqual(844 - debug.insets.bottom + 0.5);
-      expect(overlaps(box, chip)).toBe(false);
+      expect(overlaps(box, readout)).toBe(false);
       expect(overlaps(box, trayBox)).toBe(false);
     }
     await page.waitForTimeout(140);

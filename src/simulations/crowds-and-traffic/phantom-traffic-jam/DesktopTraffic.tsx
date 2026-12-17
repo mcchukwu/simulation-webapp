@@ -1,5 +1,5 @@
 import { useState, type RefObject } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronRight, SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { ControlSpec, ParamValue, Preset } from '../../../engine/contract';
 import { ActionRow, PresetList, SliderList } from './TrafficControls';
@@ -14,9 +14,8 @@ interface DesktopTrafficProps {
   cars: number;
   history: readonly number[];
   playing: boolean;
-  telemetryRef: RefObject<HTMLElement | null>;
-  panelRef: RefObject<HTMLElement | null>;
-  transportRef: RefObject<HTMLDivElement | null>;
+  dashRef: RefObject<HTMLElement | null>;
+  rulesRef: RefObject<HTMLElement | null>;
   onTogglePlay(): void;
   onReset(): void;
   onBrake(): void;
@@ -33,100 +32,66 @@ export function DesktopTraffic({
   cars,
   history,
   playing,
-  telemetryRef,
-  panelRef,
-  transportRef,
+  dashRef,
+  rulesRef,
   onTogglePlay,
   onReset,
   onBrake,
   onParam,
   onPreset,
 }: DesktopTrafficProps) {
-  const [collapsed, setCollapsed] = useState(false);
   const [dataCollapsed, setDataCollapsed] = useState(false);
+  const [rulesOpen, setRulesOpen] = useState(false);
 
   return (
     <>
-      <div className="pointer-events-none absolute top-[calc(var(--stage-bar-height,56px)_+_4.5rem)] bottom-[6.5rem] left-6">
+      <div className="pointer-events-none absolute top-[calc(var(--stage-bar-height,56px)_+_4.5rem)] right-6">
         <section
-          ref={telemetryRef}
-          data-slot="traffic-telemetry"
-          className={
-            dataCollapsed
-              ? 'glass pointer-events-auto p-1'
-              : 'glass pointer-events-auto h-fit max-h-full w-[248px] overflow-y-auto p-3'
-          }
+          ref={rulesRef}
+          data-slot="traffic-rules"
+          data-open={rulesOpen}
+          className="pointer-events-auto flex flex-col items-end"
         >
-          {dataCollapsed ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label="Show data"
-              onClick={() => setDataCollapsed(false)}
-            >
-              <ChevronRight />
-            </Button>
-          ) : (
-            <TrafficReadout
-              speed={speed}
-              slow={slow}
-              cars={cars}
-              history={history}
-              onCollapse={() => setDataCollapsed(true)}
-            />
-          )}
-        </section>
-      </div>
-
-      <div className="pointer-events-none absolute top-[calc(var(--stage-bar-height,56px)_+_4.5rem)] right-6 bottom-[6.5rem]">
-        <section
-          ref={panelRef}
-          data-slot="parameter-dock"
-          className={
-            collapsed
-              ? 'glass pointer-events-auto p-1'
-              : 'glass pointer-events-auto flex h-fit max-h-full w-[320px] flex-col gap-3 overflow-y-auto p-2'
-          }
-        >
-          {collapsed ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label="Show controls"
-              onClick={() => setCollapsed(false)}
-            >
-              <ChevronLeft />
-            </Button>
-          ) : (
-            <>
+          {rulesOpen ? (
+            <div id="traffic-rules-desktop" className="glass flex w-[320px] flex-col gap-3 p-2">
               <div className="flex items-center justify-between gap-2">
                 <p className="font-display text-[0.6875rem] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
-                  Controls
+                  Road rules
                 </p>
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon-sm"
                   aria-label="Hide controls"
-                  onClick={() => setCollapsed(true)}
+                  onClick={() => setRulesOpen(false)}
                 >
                   <ChevronRight />
                 </Button>
               </div>
               <SliderList controls={controls} params={params} onParam={onParam} />
               <PresetList presets={presets} onPreset={onPreset} />
-            </>
+            </div>
+          ) : (
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              aria-expanded={false}
+              aria-controls="traffic-rules-desktop"
+              onClick={() => setRulesOpen(true)}
+            >
+              <SlidersHorizontal />
+              Road rules
+            </Button>
           )}
         </section>
       </div>
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center">
-        <div
-          ref={transportRef}
-          data-slot="traffic-transport"
-          className="glass pointer-events-auto flex items-center gap-2 p-1.5"
+      <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center px-6">
+        <section
+          ref={dashRef}
+          data-slot="traffic-dash"
+          className="glass pointer-events-auto flex max-w-[calc(100vw-3rem)] flex-wrap items-center justify-center gap-2 p-2"
         >
           <ActionRow
             playing={playing}
@@ -134,7 +99,16 @@ export function DesktopTraffic({
             onReset={onReset}
             onBrake={onBrake}
           />
-        </div>
+          <span className="mx-0.5 h-8 w-px bg-border" aria-hidden="true" />
+          <TrafficReadout
+            speed={speed}
+            slow={slow}
+            cars={cars}
+            history={history}
+            collapsed={dataCollapsed}
+            onToggleCollapse={() => setDataCollapsed((value) => !value)}
+          />
+        </section>
       </div>
     </>
   );

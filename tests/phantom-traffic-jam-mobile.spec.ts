@@ -8,25 +8,33 @@ import {
 
 test.describe.configure({ timeout: 120_000 });
 
-test('keeps the phone chip clear and edits controls in the sheet', async ({ page }) => {
+test('keeps the speed board clear and edits controls in the sheet', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/sim/phantom-traffic-jam');
   await waitForStageReady(page);
 
-  const chip = page.locator('[data-slot="traffic-readout"]');
-  await expect(chip).toBeVisible();
-  await expect(chip).toContainText('km/h');
+  const readout = page.locator('[data-slot="traffic-readout"]');
+  await expect(readout).toBeVisible();
+  await expect(readout).toContainText('km/h');
+  await expect(readout).toContainText('Slow');
+  await expect(readout.getByRole('group', { name: 'Live traffic' })).toBeVisible();
   const tray = page.locator('[data-slot="mobile-controls"]');
   await expect(tray).toBeVisible();
   await expect(tray.getByRole('button', { name: /^(Play|Pause)$/ })).toBeVisible();
   await expect(tray.getByRole('button', { name: 'Brake a car' })).toBeVisible();
-  await expect(page.getByRole('button', { name: /Mute sound|Unmute sound/ })).toBeVisible();
+  await expect(tray.getByRole('button', { name: 'Controls' })).toBeVisible();
+  await expect(tray.getByRole('button', { name: /Mute sound|Unmute sound/ })).toBeVisible();
 
-  const chipBox = await chip.boundingBox();
+  const readoutBox = await readout.boundingBox();
   const trayBox = await tray.boundingBox();
-  if (!chipBox || !trayBox) throw new Error('mobile chrome boxes not found');
-  expect(chipBox.y + chipBox.height).toBeLessThan(trayBox.y);
-  expect(Math.abs(chipBox.x + chipBox.width / 2 - 195)).toBeLessThan(2);
+  const previousBox = await page.getByRole('button', { name: 'Previous simulation' }).boundingBox();
+  const nextBox = await page.getByRole('button', { name: 'Next simulation' }).boundingBox();
+  if (!readoutBox || !trayBox || !previousBox || !nextBox) {
+    throw new Error('mobile chrome boxes not found');
+  }
+  expect(readoutBox.y + readoutBox.height).toBeLessThan(trayBox.y);
+  expect(readoutBox.x).toBeGreaterThanOrEqual(previousBox.x + previousBox.width + 8);
+  expect(readoutBox.x + readoutBox.width).toBeLessThanOrEqual(nextBox.x - 8);
 
   await waitForBottomInset(page);
   const debug = await stageDebug(page);
@@ -64,4 +72,9 @@ test('fits the loop between the chrome on a landscape phone', async ({ page }) =
   expect(value.box.right).toBeLessThanOrEqual(844 - debug.insets.right + 0.5);
   expect(value.box.top).toBeGreaterThanOrEqual(debug.insets.top - 0.5);
   expect(value.box.bottom).toBeLessThanOrEqual(390 - debug.insets.bottom + 0.5);
+  const readout = await page.locator('[data-slot="traffic-readout"]').boundingBox();
+  const tray = await page.locator('[data-slot="mobile-controls"]').boundingBox();
+  if (!readout || !tray) throw new Error('mobile chrome boxes not found');
+  expect(readout.y + readout.height).toBeLessThan(tray.y);
+  expect(tray.y + tray.height).toBeLessThanOrEqual(390);
 });
