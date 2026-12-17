@@ -1,6 +1,12 @@
 import { CanvasTexture, LinearFilter, SRGBColorSpace } from 'three';
-import { readToken } from '../../../design/readToken';
-import { FORCED_PHRASES, JAM_PHRASES, type ReactionReason } from './reactions';
+import { readToken } from '../../design/readToken';
+
+export type BubbleTone = 'accent' | 'warning';
+
+export interface BubbleEntry {
+  tone: BubbleTone;
+  text: string;
+}
 
 export const BUBBLE_HEIGHT = 32;
 const FONT_SIZE = 12;
@@ -32,26 +38,26 @@ export interface BubbleTexture {
 }
 
 export interface BubbleAtlas {
-  get(reason: ReactionReason, text: string): BubbleTexture | undefined;
-  size(reason: ReactionReason, text: string): { width: number; height: number } | undefined;
+  get(tone: BubbleTone, text: string): BubbleTexture | undefined;
+  size(tone: BubbleTone, text: string): { width: number; height: number } | undefined;
   dispose(): void;
 }
 
-function drawBubble(text: string, reason: ReactionReason, palette: BubblePalette): BubbleTexture {
+function drawBubble(text: string, tone: BubbleTone, palette: BubblePalette): BubbleTexture {
   const measure = document.createElement('canvas').getContext('2d');
-  if (!measure) throw new Error('2D canvas unavailable for traffic bubbles');
+  if (!measure) throw new Error('2D canvas unavailable for speech bubbles');
   measure.font = `600 ${FONT_SIZE * SCALE}px "Space Grotesk Variable", system-ui, sans-serif`;
   const width = Math.ceil(measure.measureText(text).width / SCALE + PADDING_X * 2);
   const canvas = document.createElement('canvas');
   canvas.width = Math.ceil(width * SCALE);
   canvas.height = Math.ceil(BUBBLE_HEIGHT * SCALE);
   const context = canvas.getContext('2d');
-  if (!context) throw new Error('2D canvas unavailable for traffic bubbles');
+  if (!context) throw new Error('2D canvas unavailable for speech bubbles');
 
   context.scale(SCALE, SCALE);
   context.font = FONT;
   context.fillStyle = palette.surface;
-  context.strokeStyle = reason === 'forced-brake' ? palette.warning : palette.accent;
+  context.strokeStyle = tone === 'warning' ? palette.warning : palette.accent;
   context.lineWidth = 1.25;
   context.beginPath();
   context.roundRect(0.625, 0.625, width - 1.25, BUBBLE_HEIGHT - 1.25, RADIUS);
@@ -71,20 +77,21 @@ function drawBubble(text: string, reason: ReactionReason, palette: BubblePalette
 }
 
 /** Pre-renders every phrase up front so update only selects a texture. */
-export function createBubbleAtlas(palette: BubblePalette): BubbleAtlas {
+export function createBubbleAtlas(
+  entries: readonly BubbleEntry[],
+  palette: BubblePalette,
+): BubbleAtlas {
   const textures = new Map<string, BubbleTexture>();
-  for (const reason of ['forced-brake', 'jam'] as const) {
-    const phrases = reason === 'forced-brake' ? FORCED_PHRASES : JAM_PHRASES;
-    for (const text of phrases) {
-      textures.set(`${reason}:${text}`, drawBubble(text, reason, palette));
-    }
+  for (const entry of entries) {
+    const key = `${entry.tone}:${entry.text}`;
+    if (!textures.has(key)) textures.set(key, drawBubble(entry.text, entry.tone, palette));
   }
   return {
-    get(reason, text) {
-      return textures.get(`${reason}:${text}`);
+    get(tone, text) {
+      return textures.get(`${tone}:${text}`);
     },
-    size(reason, text) {
-      const item = textures.get(`${reason}:${text}`);
+    size(tone, text) {
+      const item = textures.get(`${tone}:${text}`);
       return item ? { width: item.width, height: item.height } : undefined;
     },
     dispose() {

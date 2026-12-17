@@ -1,17 +1,19 @@
 import { Color, Group, Vector3 } from 'three';
 import type { PerspectiveCamera, Scene } from 'three';
-import { createBubbleSlot, type BubbleDraw, type RenderedBubble } from './bubbleSlot';
+import { createBubbleSlot, type BubbleDraw, type RenderedBubble } from './slot';
 import {
   createBubbleAtlas,
   readBubblePalette,
   type BubbleAtlas,
+  type BubbleEntry,
   type BubblePalette,
-} from './bubbleTexture';
-import type { ReactionReason } from './reactions';
+  type BubbleTone,
+} from './texture';
 
 const SLOT_COUNT = 2;
 
-export type { BubbleDraw, RenderedBubble } from './bubbleSlot';
+export type { BubbleDraw, RenderedBubble } from './slot';
+export type { BubbleEntry, BubbleTone } from './texture';
 
 export interface BubbleNodes {
   draw(
@@ -20,18 +22,18 @@ export interface BubbleNodes {
     width: number,
     height: number,
   ): void;
-  size(reason: ReactionReason, text: string): { width: number; height: number } | undefined;
+  size(tone: BubbleTone, text: string): { width: number; height: number } | undefined;
   snapshot(): RenderedBubble[];
   setTheme(): void;
   dispose(): void;
 }
 
-export function createBubbleNodes(scene: Scene): BubbleNodes {
+export function createBubbleNodes(scene: Scene, entries: readonly BubbleEntry[]): BubbleNodes {
   const group = new Group();
   scene.add(group);
 
   let palette: BubblePalette = readBubblePalette();
-  let atlas: BubbleAtlas = createBubbleAtlas(palette);
+  let atlas: BubbleAtlas = createBubbleAtlas(entries, palette);
   const toneColors = {
     warning: new Color(palette.warning),
     accent: new Color(palette.accent),
@@ -60,20 +62,20 @@ export function createBubbleNodes(scene: Scene): BubbleNodes {
         slot.hide();
         continue;
       }
-      const texture = atlas.get(command.reason, command.text);
+      const texture = atlas.get(command.tone, command.text);
       if (!texture) {
         slot.hide();
         continue;
       }
-      const tone = command.reason === 'forced-brake' ? toneColors.warning : toneColors.accent;
+      const tone = command.tone === 'warning' ? toneColors.warning : toneColors.accent;
       slot.update(command, texture, camera, safeWidth, safeHeight, worldPerPixel, tone);
     }
   }
 
   return {
     draw,
-    size(reason, text) {
-      return atlas.size(reason, text);
+    size(tone, text) {
+      return atlas.size(tone, text);
     },
     snapshot() {
       const list: RenderedBubble[] = [];
@@ -85,7 +87,7 @@ export function createBubbleNodes(scene: Scene): BubbleNodes {
     setTheme() {
       atlas.dispose();
       palette = readBubblePalette();
-      atlas = createBubbleAtlas(palette);
+      atlas = createBubbleAtlas(entries, palette);
       toneColors.warning.set(palette.warning);
       toneColors.accent.set(palette.accent);
       for (const slot of slots) slot.resetTexture();

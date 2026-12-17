@@ -1,14 +1,30 @@
 import { Vector3 } from 'three';
 import type { PerspectiveCamera, Scene } from 'three';
+import {
+  createBubbleNodes,
+  type BubbleDraw,
+  type BubbleEntry,
+  type BubbleTone,
+  type RenderedBubble as EngineBubble,
+} from '../../../engine/bubbles/nodes';
 import type { ViewInsets } from '../../../engine/viewInsets';
 import { clamp } from '../../../lib/math';
 import { bubbleCapacity, freeStageRect, placeBubble } from './bubbleLayout';
-import { createBubbleNodes, type BubbleDraw, type RenderedBubble } from './bubbleNodes';
 import type { TrafficState } from './model';
 import { loopPose } from './path';
-import type { ActiveBubble } from './reactions';
+import { FORCED_PHRASES, JAM_PHRASES, type ActiveBubble, type ReactionReason } from './reactions';
 
-export type { RenderedBubble } from './bubbleNodes';
+export interface RenderedBubble {
+  id: number;
+  car: number;
+  text: string;
+  reason: ReactionReason;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  opacity: number;
+}
 
 export interface TrafficBubbles {
   capacity(width: number): number;
@@ -24,12 +40,21 @@ export interface TrafficBubbles {
   dispose(): void;
 }
 
+const entries: BubbleEntry[] = [
+  ...FORCED_PHRASES.map((text) => ({ tone: 'warning' as const, text })),
+  ...JAM_PHRASES.map((text) => ({ tone: 'accent' as const, text })),
+];
+
+function toneFor(reason: ReactionReason): BubbleTone {
+  return reason === 'forced-brake' ? 'warning' : 'accent';
+}
+
 function emptyDraw(): BubbleDraw {
   return {
     id: 0,
-    car: 0,
+    subject: 0,
     text: '',
-    reason: 'jam',
+    tone: 'accent',
     centerX: 0,
     centerY: 0,
     anchorX: 0,
@@ -41,8 +66,22 @@ function emptyDraw(): BubbleDraw {
   };
 }
 
+function toTrafficBubble(bubble: EngineBubble): RenderedBubble {
+  return {
+    id: bubble.id,
+    car: bubble.subject,
+    text: bubble.text,
+    reason: bubble.tone === 'warning' ? 'forced-brake' : 'jam',
+    x: bubble.x,
+    y: bubble.y,
+    width: bubble.width,
+    height: bubble.height,
+    opacity: bubble.opacity,
+  };
+}
+
 export function createTrafficBubbles(scene: Scene, camera: PerspectiveCamera): TrafficBubbles {
-  const nodes = createBubbleNodes(scene);
+  const nodes = createBubbleNodes(scene, entries);
   const draws: BubbleDraw[] = [emptyDraw(), emptyDraw()];
   const usedDraws: BubbleDraw[] = [];
   const pose = { x: 0, z: 0, yaw: 0 };
@@ -78,7 +117,8 @@ export function createTrafficBubbles(scene: Scene, camera: PerspectiveCamera): T
     for (let index = 0; index < draws.length; index += 1) {
       const bubble = bubbles[index];
       if (!bubble || bubble.car < 0 || bubble.car >= state.count) continue;
-      const size = nodes.size(bubble.reason, bubble.text);
+      const tone = toneFor(bubble.reason);
+      const size = nodes.size(tone, bubble.text);
       if (!size) continue;
       loopPose(state.positions[bubble.car]!, pose);
       projected.set(pose.x, 0.1, pose.z).project(camera);
@@ -90,9 +130,9 @@ export function createTrafficBubbles(scene: Scene, camera: PerspectiveCamera): T
       const popProgress = clamp(bubble.age / 0.16, 0, 1);
       const draw = draws[usedDraws.length]!;
       draw.id = bubble.id;
-      draw.car = bubble.car;
+      draw.subject = bubble.car;
       draw.text = bubble.text;
-      draw.reason = bubble.reason;
+      draw.tone = tone;
       draw.centerX = center.x;
       draw.centerY = center.y;
       draw.anchorX = anchor.x;
@@ -112,7 +152,7 @@ export function createTrafficBubbles(scene: Scene, camera: PerspectiveCamera): T
     },
     update,
     snapshot() {
-      return nodes.snapshot();
+      return nodes.snapshot().map(toTrafficBubble);
     },
     setTheme() {
       nodes.setTheme();

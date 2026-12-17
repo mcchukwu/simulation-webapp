@@ -10,16 +10,15 @@ import {
   Vector3,
 } from 'three';
 import type { PerspectiveCamera } from 'three';
-import type { BubbleTexture } from './bubbleTexture';
-import type { ReactionReason } from './reactions';
+import type { BubbleTexture, BubbleTone } from './texture';
 
 const LINE_OPACITY = 0.75;
 
 export interface BubbleDraw {
   id: number;
-  car: number;
+  subject: number;
   text: string;
-  reason: ReactionReason;
+  tone: BubbleTone;
   centerX: number;
   centerY: number;
   anchorX: number;
@@ -32,9 +31,9 @@ export interface BubbleDraw {
 
 export interface RenderedBubble {
   id: number;
-  car: number;
+  subject: number;
   text: string;
-  reason: ReactionReason;
+  tone: BubbleTone;
   x: number;
   y: number;
   width: number;
@@ -91,9 +90,9 @@ export function createBubbleSlot(group: Group): BubbleSlot {
     visible: false,
     rendered: {
       id: 0,
-      car: 0,
+      subject: 0,
       text: '',
-      reason: 'jam',
+      tone: 'accent',
       x: 0,
       y: 0,
       width: 0,
@@ -132,9 +131,9 @@ export function createBubbleSlot(group: Group): BubbleSlot {
       slot.visible = true;
       const rendered = slot.rendered;
       rendered.id = draw.id;
-      rendered.car = draw.car;
+      rendered.subject = draw.subject;
       rendered.text = draw.text;
-      rendered.reason = draw.reason;
+      rendered.tone = draw.tone;
       rendered.x = draw.centerX;
       rendered.y = draw.centerY;
       rendered.width = draw.width;
