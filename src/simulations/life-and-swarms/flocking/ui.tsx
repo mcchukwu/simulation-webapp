@@ -22,47 +22,43 @@ export default function FlockingInterface({
 }: SimUiProps) {
   const desktop = useMediaQuery('(min-width: 1100px)');
   const { order, spread, birds, history, clearHistory } = useFlockReadout(read);
-  const telemetryRef = useRef<HTMLElement>(null);
-  const panelRef = useRef<HTMLElement>(null);
-  const transportRef = useRef<HTMLDivElement>(null);
-  const trayRef = useRef<HTMLDivElement>(null);
-  const chipRef = useRef<HTMLDivElement>(null);
+  const rulesRef = useRef<HTMLElement>(null);
+  const compassRef = useRef<HTMLElement>(null);
+  const chipRef = useRef<HTMLElement>(null);
+  const stripRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (desktop) {
-      const telemetry = telemetryRef.current;
-      const panel = panelRef.current;
-      const transport = transportRef.current;
-      if (!telemetry || !panel || !transport) return;
+      const rules = rulesRef.current;
+      const compass = compassRef.current;
+      if (!rules || !compass) return;
       const measure = () => {
         reportInsets({
-          left: Math.ceil(telemetry.getBoundingClientRect().width + 24),
-          right: Math.ceil(panel.getBoundingClientRect().width + 24),
-          bottom: Math.ceil(transport.getBoundingClientRect().height + 28),
+          left: Math.ceil(rules.getBoundingClientRect().width + 24),
+          right: Math.ceil(compass.getBoundingClientRect().width + 24),
         });
       };
       measure();
       const observer = new ResizeObserver(measure);
-      observer.observe(telemetry);
-      observer.observe(panel);
-      observer.observe(transport);
+      observer.observe(rules);
+      observer.observe(compass);
       return () => observer.disconnect();
     }
     const chip = chipRef.current;
-    const tray = trayRef.current;
-    if (!chip || !tray) return;
+    const strip = stripRef.current;
+    if (!chip || !strip) return;
     const measure = () => {
       const chipHeight = chip.getBoundingClientRect().height;
-      const trayHeight = tray.getBoundingClientRect().height;
+      const stripHeight = strip.getBoundingClientRect().height;
       reportInsets({
         top: Math.max(0, Math.ceil(chipHeight + 12 + 8 - 28)),
-        bottom: Math.ceil(trayHeight + 32),
+        bottom: Math.ceil(stripHeight + 32),
       });
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(chip);
-    observer.observe(tray);
+    observer.observe(strip);
     return () => observer.disconnect();
   }, [desktop, reportInsets]);
 
@@ -93,7 +89,7 @@ export default function FlockingInterface({
         playing={playing}
         tier={tier}
         chipRef={chipRef}
-        trayRef={trayRef}
+        stripRef={stripRef}
         onTogglePlay={togglePlay}
         onReset={handleReset}
         onStartle={() => action('startle')}
@@ -113,9 +109,8 @@ export default function FlockingInterface({
       birds={birds}
       history={history}
       playing={playing}
-      telemetryRef={telemetryRef}
-      panelRef={panelRef}
-      transportRef={transportRef}
+      rulesRef={rulesRef}
+      compassRef={compassRef}
       onTogglePlay={togglePlay}
       onReset={handleReset}
       onStartle={() => action('startle')}

@@ -10,12 +10,12 @@ import {
   SheetFooter,
   SheetHeader,
   SheetTitle,
-  SheetTrigger,
 } from '@/components/ui/sheet';
 import { SoundControl } from '../../../app/SoundControl';
 import type { ControlSpec, ParamValue, Preset } from '../../../engine/contract';
 import type { QualityTier } from '../../../engine/quality';
 import { ActionRow, ControlFields, PresetList } from './FlockFields';
+import { OrderDial } from './OrderDial';
 
 interface MobileFlockProps {
   title: string;
@@ -26,8 +26,8 @@ interface MobileFlockProps {
   spread: number;
   playing: boolean;
   tier: QualityTier;
-  chipRef: RefObject<HTMLDivElement | null>;
-  trayRef: RefObject<HTMLDivElement | null>;
+  chipRef: RefObject<HTMLElement | null>;
+  stripRef: RefObject<HTMLElement | null>;
   onTogglePlay(): void;
   onReset(): void;
   onStartle(): void;
@@ -45,7 +45,7 @@ export function MobileFlock({
   playing,
   tier,
   chipRef,
-  trayRef,
+  stripRef,
   onTogglePlay,
   onReset,
   onStartle,
@@ -53,32 +53,30 @@ export function MobileFlock({
   onPreset,
 }: MobileFlockProps) {
   const [sheetOpen, setSheetOpen] = useState(false);
-  const percent = Math.round(order * 100);
 
   return (
     <>
-      <div
+      <section
         ref={chipRef}
         data-slot="flock-readout"
-        className="pointer-events-none absolute top-[calc(var(--stage-bar-height,56px)_+_0.75rem)] left-1/2 flex h-11 -translate-x-1/2 items-center gap-2.5 rounded-full border border-border/70 bg-background/85 px-3.5 whitespace-nowrap shadow-sm backdrop-blur-md"
+        role="group"
+        aria-label="Live flock"
+        className="glass pointer-events-none absolute top-[calc(var(--stage-bar-height,56px)_+_0.75rem)] left-[4.5rem] flex items-center gap-2 px-2 py-1.5 sm:left-[8rem]"
       >
-        <span className="relative flex size-2" aria-hidden="true">
-          <span className="absolute inline-flex size-full rounded-full bg-accent opacity-60 motion-safe:animate-ping" />
-          <span className="relative inline-flex size-2 rounded-full bg-accent" />
-        </span>
-        <span className="font-display text-base leading-none tabular-nums">
-          {percent}
-          <span className="ml-0.5 text-[0.6875rem] font-normal text-muted-foreground">%</span>
-        </span>
-        <span className="h-4 w-px bg-border" aria-hidden="true" />
-        <span className="text-[0.6875rem] font-semibold tracking-[0.1em] text-muted-foreground uppercase">
-          Spread
-        </span>
-        <span className="text-sm font-semibold tabular-nums">{spread.toFixed(1)}</span>
-      </div>
+        <OrderDial order={order} compact />
+        <div className="grid gap-0.5 whitespace-nowrap">
+          <p className="text-[0.625rem] leading-none font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+            Spread
+          </p>
+          <p className="font-display text-lg leading-none tabular-nums">
+            {spread.toFixed(1)}
+            <span className="ml-0.5 text-[0.6875rem] font-normal text-muted-foreground">u</span>
+          </p>
+        </div>
+      </section>
 
-      <div
-        ref={trayRef}
+      <section
+        ref={stripRef}
         className="pointer-events-none absolute inset-x-4 bottom-3 sm:inset-x-6 sm:flex sm:justify-center"
       >
         <div
@@ -92,41 +90,39 @@ export function MobileFlock({
             onReset={onReset}
             onStartle={onStartle}
           />
-          <span className="mx-0.5 h-6 w-px bg-border" aria-hidden="true" />
-          <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-            <SheetTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                aria-label="Controls"
-                className="min-w-11 px-2.5"
-              >
-                <SlidersHorizontal />
-                <span className="hidden min-[390px]:inline">Controls</span>
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="bottom" className="max-h-[85dvh]">
-              <SheetHeader className="pr-10">
-                <Badge variant="neutral" className="w-fit">
-                  Quality: {tier.shortLabel}
-                </Badge>
-                <SheetTitle>Flock controls</SheetTitle>
-                <SheetDescription>Tune {title}. Changes apply while it runs.</SheetDescription>
-              </SheetHeader>
-              <div className="grid min-h-0 flex-1 gap-3 overflow-y-auto px-4 pb-4">
-                <ControlFields controls={controls} params={params} onParam={onParam} />
-                <PresetList presets={presets} onPreset={onPreset} />
-              </div>
-              <SheetFooter className="pb-[calc(1rem_+_env(safe-area-inset-bottom,0px))]">
-                <SheetClose asChild>
-                  <Button variant="secondary">Done</Button>
-                </SheetClose>
-              </SheetFooter>
-            </SheetContent>
-          </Sheet>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="Controls"
+            onClick={() => setSheetOpen(true)}
+          >
+            <SlidersHorizontal />
+          </Button>
           <SoundControl className="ml-auto sm:hidden" />
         </div>
-      </div>
+      </section>
+
+      <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+        <SheetContent side="bottom" className="max-h-[85dvh]">
+          <SheetHeader className="pr-10">
+            <Badge variant="neutral" className="w-fit">
+              Quality: {tier.shortLabel}
+            </Badge>
+            <SheetTitle>Flock controls</SheetTitle>
+            <SheetDescription>Tune {title}. Changes apply while it runs.</SheetDescription>
+          </SheetHeader>
+          <div className="grid min-h-0 flex-1 gap-3 overflow-y-auto px-4 pb-4">
+            <ControlFields controls={controls} params={params} onParam={onParam} />
+            <PresetList presets={presets} onPreset={onPreset} />
+          </div>
+          <SheetFooter className="pb-[calc(1rem_+_env(safe-area-inset-bottom,0px))]">
+            <SheetClose asChild>
+              <Button variant="secondary">Done</Button>
+            </SheetClose>
+          </SheetFooter>
+        </SheetContent>
+      </Sheet>
     </>
   );
 }

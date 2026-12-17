@@ -1,8 +1,8 @@
 import { useState, type RefObject } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { ControlSpec, ParamValue, Preset } from '../../../engine/contract';
-import { ActionRow, ControlFields, PresetList } from './FlockFields';
+import { ControlFields, PresetList } from './FlockFields';
 import { FlockReadout } from './FlockReadout';
 
 interface DesktopFlockProps {
@@ -14,9 +14,8 @@ interface DesktopFlockProps {
   birds: number;
   history: readonly number[];
   playing: boolean;
-  telemetryRef: RefObject<HTMLElement | null>;
-  panelRef: RefObject<HTMLElement | null>;
-  transportRef: RefObject<HTMLDivElement | null>;
+  rulesRef: RefObject<HTMLElement | null>;
+  compassRef: RefObject<HTMLElement | null>;
   onTogglePlay(): void;
   onReset(): void;
   onStartle(): void;
@@ -33,9 +32,8 @@ export function DesktopFlock({
   birds,
   history,
   playing,
-  telemetryRef,
-  panelRef,
-  transportRef,
+  rulesRef,
+  compassRef,
   onTogglePlay,
   onReset,
   onStartle,
@@ -49,44 +47,12 @@ export function DesktopFlock({
     <>
       <div className="pointer-events-none absolute top-[calc(var(--stage-bar-height,56px)_+_4.5rem)] bottom-4 left-6">
         <section
-          ref={telemetryRef}
-          data-slot="flock-telemetry"
-          className={
-            dataCollapsed
-              ? 'glass pointer-events-auto p-1'
-              : 'glass pointer-events-auto h-fit max-h-full w-[248px] overflow-y-auto p-3'
-          }
-        >
-          {dataCollapsed ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label="Show data"
-              onClick={() => setDataCollapsed(false)}
-            >
-              <ChevronRight />
-            </Button>
-          ) : (
-            <FlockReadout
-              order={order}
-              spread={spread}
-              birds={birds}
-              history={history}
-              onCollapse={() => setDataCollapsed(true)}
-            />
-          )}
-        </section>
-      </div>
-
-      <div className="pointer-events-none absolute top-[calc(var(--stage-bar-height,56px)_+_4.5rem)] right-6 bottom-4">
-        <section
-          ref={panelRef}
-          data-slot="parameter-dock"
+          ref={rulesRef}
+          data-slot="flock-rules"
           className={
             collapsed
               ? 'glass pointer-events-auto p-1'
-              : 'glass pointer-events-auto flex h-fit max-h-full w-[320px] flex-col gap-3 overflow-y-auto p-2'
+              : 'glass pointer-events-auto flex h-fit max-h-full w-[320px] flex-col gap-2 overflow-y-auto p-2'
           }
         >
           {collapsed ? (
@@ -94,47 +60,101 @@ export function DesktopFlock({
               type="button"
               variant="ghost"
               size="icon"
-              aria-label="Show controls"
+              aria-label="Show rules"
               onClick={() => setCollapsed(false)}
             >
-              <ChevronLeft />
+              <ChevronRight />
             </Button>
           ) : (
             <>
               <div className="flex items-center justify-between gap-2">
                 <p className="font-display text-[0.6875rem] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
-                  Controls
+                  Flock rules
                 </p>
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon-sm"
-                  aria-label="Hide controls"
+                  aria-label="Hide rules"
                   onClick={() => setCollapsed(true)}
                 >
-                  <ChevronRight />
+                  <ChevronLeft />
                 </Button>
               </div>
               <ControlFields controls={controls} params={params} onParam={onParam} />
               <PresetList presets={presets} onPreset={onPreset} />
+              <p className="text-xs leading-snug text-muted-foreground">
+                Press Startle to scatter the flock.
+              </p>
             </>
           )}
         </section>
       </div>
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center">
-        <div
-          ref={transportRef}
-          data-slot="flock-transport"
-          className="glass pointer-events-auto flex items-center gap-2 p-1.5"
+      <div className="pointer-events-none absolute top-[calc(var(--stage-bar-height,56px)_+_4.5rem)] right-6">
+        <section
+          ref={compassRef}
+          data-slot="flock-compass"
+          className={
+            dataCollapsed
+              ? 'glass pointer-events-auto flex flex-col gap-1 p-1'
+              : 'glass pointer-events-auto w-[248px] p-3'
+          }
         >
-          <ActionRow
-            playing={playing}
-            onTogglePlay={onTogglePlay}
-            onReset={onReset}
-            onStartle={onStartle}
-          />
-        </div>
+          {dataCollapsed ? (
+            <>
+              <Button
+                type="button"
+                variant="secondary"
+                size="icon-lg"
+                aria-label={playing ? 'Pause' : 'Play'}
+                onClick={onTogglePlay}
+              >
+                {playing ? <Pause /> : <Play />}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label="Reset"
+                data-sfx="reset"
+                onClick={onReset}
+              >
+                <RotateCcw />
+              </Button>
+              <Button
+                type="button"
+                variant="default"
+                size="icon-lg"
+                aria-label="Startle"
+                onClick={onStartle}
+              >
+                <Zap />
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label="Show data"
+                onClick={() => setDataCollapsed(false)}
+              >
+                <ChevronLeft />
+              </Button>
+            </>
+          ) : (
+            <FlockReadout
+              order={order}
+              spread={spread}
+              birds={birds}
+              history={history}
+              playing={playing}
+              onTogglePlay={onTogglePlay}
+              onReset={onReset}
+              onStartle={onStartle}
+              onCollapse={() => setDataCollapsed(true)}
+            />
+          )}
+        </section>
       </div>
     </>
   );

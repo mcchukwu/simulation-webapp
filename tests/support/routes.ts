@@ -38,6 +38,7 @@ export const ROUTES: RouteCheck[] = [
     path: '/sim/flocking',
     title: 'Flocking | Twirlab',
     simulation: true,
+    bespoke: true,
   },
   {
     name: 'ripple tank',

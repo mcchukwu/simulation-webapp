@@ -77,10 +77,7 @@ export function PresetList({ presets, onPreset }: PresetListProps) {
   if (presets.length === 0) return null;
   return (
     <div className="grid gap-2">
-      <p
-        id={labelId}
-        className="text-[0.6875rem] font-semibold tracking-[0.12em] text-muted-foreground uppercase"
-      >
+      <p id={labelId} className="sr-only">
         Presets
       </p>
       <div role="group" aria-labelledby={labelId} className="flex flex-wrap gap-1.5">
@@ -142,7 +139,7 @@ export function ActionRow({
         variant="default"
         size="sm"
         aria-label="Startle"
-        className={compact ? 'px-2.5' : undefined}
+        className={compact ? 'min-w-11 px-2.5' : undefined}
         onClick={onStartle}
       >
         <Zap />

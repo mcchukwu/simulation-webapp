@@ -40,36 +40,43 @@ test('mounts flocking without console errors', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('shows live flock telemetry, controls, transport and presets', async ({ page }) => {
+test('shows rules on the left, an order compass on the right and applies presets', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/sim/flocking');
   await waitForStageReady(page);
   await revealHud(page);
 
-  const telemetry = page.locator('[data-slot="flock-telemetry"]');
-  const dock = page.locator('[data-slot="parameter-dock"]');
-  const transport = page.locator('[data-slot="flock-transport"]');
-  await expect(telemetry).toBeVisible();
-  await expect(dock).toBeVisible();
-  await expect(transport).toBeVisible();
-  await expect(telemetry.getByText('Live flock')).toBeVisible();
-  await expect(telemetry).toContainText('Order');
-  await expect(telemetry).toContainText('Spread');
-  await expect(telemetry).toContainText('Birds');
+  const rules = page.locator('[data-slot="flock-rules"]');
+  const compass = page.locator('[data-slot="flock-compass"]');
+  await expect(rules).toBeVisible();
+  await expect(compass).toBeVisible();
+  await expect(page.locator('[data-slot="parameter-dock"]')).toHaveCount(0);
+  await expect(page.locator('[data-slot="flock-telemetry"]')).toHaveCount(0);
+  await expect(page.locator('[data-slot="flock-transport"]')).toHaveCount(0);
+  await expect(rules.getByText('Flock rules')).toBeVisible();
+  await expect(compass.getByText('Live flock')).toBeVisible();
+  await expect(compass.getByRole('img', { name: /Flock order \d+ percent/ })).toBeVisible();
+  await expect(compass).toContainText('Spread');
+  await expect(compass).toContainText('Birds');
   await expect(
-    telemetry.getByRole('img', { name: /Flock order over the last six seconds/ }),
+    compass.getByRole('img', { name: /Flock order over the last six seconds/ }),
   ).toBeVisible();
-  await expect(telemetry.getByText(/Move the pointer to scare or feed/)).toBeVisible();
+  await expect(compass.getByText(/Move the pointer to scare or feed/)).toBeVisible();
+  await expect(compass.getByRole('button', { name: /^(Play|Pause)$/ })).toBeVisible();
+  await expect(compass.getByRole('button', { name: 'Reset' })).toBeVisible();
+  await expect(compass.getByRole('button', { name: 'Startle' })).toBeVisible();
 
-  const separation = dock.getByLabel('Separation value');
-  const alignment = dock.getByLabel('Alignment value');
-  const cohesion = dock.getByLabel('Cohesion value');
-  const speed = dock.getByLabel('Speed value');
+  const separation = rules.getByLabel('Separation value');
+  const alignment = rules.getByLabel('Alignment value');
+  const cohesion = rules.getByLabel('Cohesion value');
+  const speed = rules.getByLabel('Speed value');
   await expect(separation).toHaveValue('1.5');
   await expect(alignment).toHaveValue('1');
   await expect(cohesion).toHaveValue('1.2');
   await expect(speed).toHaveValue('1');
-  const pointer = dock.getByRole('group', { name: 'Pointer' });
+  const pointer = rules.getByRole('group', { name: 'Pointer' });
   await expect(pointer.getByRole('button', { name: 'Predator' })).toHaveAttribute(
     'aria-pressed',
     'true',
@@ -78,22 +85,18 @@ test('shows live flock telemetry, controls, transport and presets', async ({ pag
     'aria-pressed',
     'false',
   );
-  await expect(transport.getByRole('button', { name: 'Startle' })).toBeVisible();
 
-  const telemetryBox = await telemetry.boundingBox();
-  const dockBox = await dock.boundingBox();
-  const transportBox = await transport.boundingBox();
-  if (!telemetryBox || !dockBox || !transportBox) throw new Error('panel boxes not found');
-  expect(telemetryBox.x + telemetryBox.width).toBeLessThan(dockBox.x);
-  expect(telemetryBox.x + telemetryBox.width).toBeLessThan(transportBox.x);
-  expect(transportBox.x + transportBox.width).toBeLessThan(dockBox.x);
-  expect(telemetryBox.y + telemetryBox.height).toBeLessThanOrEqual(785);
-  expect(dockBox.y + dockBox.height).toBeLessThanOrEqual(785);
+  const rulesBox = await rules.boundingBox();
+  const compassBox = await compass.boundingBox();
+  if (!rulesBox || !compassBox) throw new Error('panel boxes not found');
+  expect(rulesBox.x + rulesBox.width).toBeLessThan(compassBox.x);
+  expect(rulesBox.y + rulesBox.height).toBeLessThanOrEqual(785);
+  expect(compassBox.y + compassBox.height).toBeLessThanOrEqual(785);
 
   const debug = await stageDebug(page);
-  expect(debug.insets.left).toBeGreaterThanOrEqual(telemetryBox.width);
-  expect(debug.insets.right).toBeGreaterThanOrEqual(dockBox.width);
-  expect(debug.insets.bottom).toBeGreaterThanOrEqual(transportBox.height);
+  expect(debug.insets.left).toBeGreaterThanOrEqual(rulesBox.width);
+  expect(debug.insets.right).toBeGreaterThanOrEqual(compassBox.width);
+
   const initial = await snapshot(page);
   expect(initial.order).toBeGreaterThan(0);
   expect(initial.spread).toBeGreaterThan(0);
@@ -107,7 +110,7 @@ test('shows live flock telemetry, controls, transport and presets', async ({ pag
   );
   await pointer.getByRole('button', { name: 'Predator' }).click();
 
-  const presets = dock.getByRole('group', { name: 'Presets' });
+  const presets = rules.getByRole('group', { name: 'Presets' });
   await presets.getByRole('button', { name: 'Feeding' }).click();
   await expect(speed).toHaveValue('0.8');
   await expect(pointer.getByRole('button', { name: 'Food' })).toHaveAttribute(
@@ -129,7 +132,7 @@ test('shows live flock telemetry, controls, transport and presets', async ({ pag
   await expect(speed).toHaveValue('0.7');
 
   const before = await snapshot(page);
-  await transport.getByRole('button', { name: 'Startle' }).click();
+  await compass.getByRole('button', { name: 'Startle' }).click();
   await expect.poll(async () => (await snapshot(page)).startles).toBe(before.startles + 1);
   await expect.poll(async () => (await snapshot(page)).pulses).toBe(before.pulses + 1);
 
@@ -149,34 +152,38 @@ test('shows live flock telemetry, controls, transport and presets', async ({ pag
   expect((await snapshot(page)).startles).toBe(before.startles + 1);
 });
 
-test('folds telemetry and controls and refits insets', async ({ page }) => {
+test('folds rules and the compass and refits insets', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/sim/flocking');
   await waitForStageReady(page);
   await revealHud(page);
 
   const before = await stageDebug(page);
-  const telemetry = page.locator('[data-slot="flock-telemetry"]');
-  const dock = page.locator('[data-slot="parameter-dock"]');
-  await telemetry.getByRole('button', { name: 'Hide data' }).click();
-  await expect(telemetry.getByRole('button', { name: 'Show data' })).toBeVisible();
+  const rules = page.locator('[data-slot="flock-rules"]');
+  const compass = page.locator('[data-slot="flock-compass"]');
+  await rules.getByRole('button', { name: 'Hide rules' }).click();
+  await expect(rules.getByRole('button', { name: 'Show rules' })).toBeVisible();
+  await expect(rules.getByLabel('Separation value')).toHaveCount(0);
   await expect
     .poll(async () => (await stageDebug(page)).insets.left)
-    .toBeLessThan(before.insets.left - 150);
-  await revealHud(page);
-  await telemetry.getByRole('button', { name: 'Show data' }).click();
-
-  await revealHud(page);
-  await dock.getByRole('button', { name: 'Hide controls' }).click();
-  await expect(dock.getByRole('button', { name: 'Show controls' })).toBeVisible();
-  await expect
-    .poll(async () => (await stageDebug(page)).insets.right)
-    .toBeLessThan(before.insets.right - 200);
-  await revealHud(page);
-  await dock.getByRole('button', { name: 'Show controls' }).click();
+    .toBeLessThan(before.insets.left - 200);
+  await rules.getByRole('button', { name: 'Show rules' }).click();
+  await expect(rules.getByLabel('Separation value')).toHaveValue('1.5');
   await expect
     .poll(async () => (await stageDebug(page)).insets.left)
     .toBeGreaterThanOrEqual(before.insets.left - 1);
+
+  await revealHud(page);
+  await compass.getByRole('button', { name: 'Hide data' }).click();
+  await expect(compass.getByRole('button', { name: 'Show data' })).toBeVisible();
+  await expect(compass.getByText('Live flock')).toHaveCount(0);
+  await expect(compass.getByRole('button', { name: 'Startle' })).toBeVisible();
+  await expect
+    .poll(async () => (await stageDebug(page)).insets.right)
+    .toBeLessThan(before.insets.right - 150);
+  await revealHud(page);
+  await compass.getByRole('button', { name: 'Show data' }).click();
+  await expect(compass.getByRole('button', { name: 'Hide data' })).toBeVisible();
   await expect
     .poll(async () => (await stageDebug(page)).insets.right)
     .toBeGreaterThanOrEqual(before.insets.right - 1);

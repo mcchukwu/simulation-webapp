@@ -17,26 +17,33 @@ async function snapshot(page: Page): Promise<FlockSnapshot> {
   return page.evaluate(() => (window as unknown as FlockWindow).__flocking!.snapshot());
 }
 
-test('keeps the phone chip clear and edits controls in the sheet', async ({ page }) => {
+test('keeps the compass clear and edits rules in the sheet', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/sim/flocking');
   await waitForStageReady(page);
 
-  const chip = page.locator('[data-slot="flock-readout"]');
-  await expect(chip).toBeVisible();
-  await expect(chip).toContainText('%');
-  await expect(chip).toContainText('Spread');
+  const readout = page.locator('[data-slot="flock-readout"]');
+  await expect(readout).toBeVisible();
+  await expect(readout).toContainText('%');
+  await expect(readout).toContainText('Spread');
+  await expect(readout.getByRole('img', { name: /Flock order \d+ percent/ })).toBeVisible();
   const tray = page.locator('[data-slot="mobile-controls"]');
   await expect(tray).toBeVisible();
   await expect(tray.getByRole('button', { name: /^(Play|Pause)$/ })).toBeVisible();
   await expect(tray.getByRole('button', { name: 'Startle' })).toBeVisible();
-  await expect(page.getByRole('button', { name: /Mute sound|Unmute sound/ })).toBeVisible();
+  await expect(tray.getByRole('button', { name: 'Controls' })).toBeVisible();
+  await expect(tray.getByRole('button', { name: /Mute sound|Unmute sound/ })).toBeVisible();
 
-  const chipBox = await chip.boundingBox();
+  const readoutBox = await readout.boundingBox();
   const trayBox = await tray.boundingBox();
-  if (!chipBox || !trayBox) throw new Error('mobile chrome boxes not found');
-  expect(chipBox.y + chipBox.height).toBeLessThan(trayBox.y);
-  expect(Math.abs(chipBox.x + chipBox.width / 2 - 195)).toBeLessThan(2);
+  const previousBox = await page.getByRole('button', { name: 'Previous simulation' }).boundingBox();
+  const nextBox = await page.getByRole('button', { name: 'Next simulation' }).boundingBox();
+  if (!readoutBox || !trayBox || !previousBox || !nextBox) {
+    throw new Error('mobile chrome boxes not found');
+  }
+  expect(readoutBox.y + readoutBox.height).toBeLessThan(trayBox.y);
+  expect(readoutBox.x).toBeGreaterThanOrEqual(previousBox.x + previousBox.width + 8);
+  expect(readoutBox.x + readoutBox.width).toBeLessThanOrEqual(nextBox.x - 8);
 
   const before = await snapshot(page);
   await page.touchscreen.tap(195, 430);
@@ -70,17 +77,21 @@ test('keeps the phone chip clear and edits controls in the sheet', async ({ page
   ).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('fits the chip and tray on a landscape phone', async ({ page }) => {
+test('fits the compass and strip on a landscape phone', async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });
   await page.goto('/sim/flocking');
   await waitForStageReady(page);
 
-  const chip = await page.locator('[data-slot="flock-readout"]').boundingBox();
+  const readout = await page.locator('[data-slot="flock-readout"]').boundingBox();
   const tray = await page.locator('[data-slot="mobile-controls"]').boundingBox();
-  if (!chip || !tray) throw new Error('mobile chrome boxes not found');
-  expect(chip.x).toBeGreaterThanOrEqual(0);
-  expect(chip.x + chip.width).toBeLessThanOrEqual(844);
-  expect(chip.y + chip.height).toBeLessThan(tray.y);
+  const previous = await page.getByRole('button', { name: 'Previous simulation' }).boundingBox();
+  const next = await page.getByRole('button', { name: 'Next simulation' }).boundingBox();
+  if (!readout || !tray || !previous || !next) throw new Error('mobile chrome boxes not found');
+  expect(readout.x).toBeGreaterThanOrEqual(previous.x + previous.width + 8);
+  expect(readout.x + readout.width).toBeLessThanOrEqual(next.x - 8);
+  expect(readout.y + readout.height).toBeLessThan(tray.y);
+  expect(tray.x).toBeGreaterThanOrEqual(0);
+  expect(tray.x + tray.width).toBeLessThanOrEqual(844);
   expect(tray.y + tray.height).toBeLessThanOrEqual(390);
   const overflow = await page
     .locator('[data-slot="mobile-controls"]')
