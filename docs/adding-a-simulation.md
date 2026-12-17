@@ -217,7 +217,7 @@ export default function Interface({
 - Use tokens and shared shadcn primitives, make it reflow on phones with 44 px targets, keep it usable by keyboard and screen reader, and follow light and dark. A fixed panel needs `reportInsets` so the camera keeps the subject visible.
 - `index.ts` and `ui.tsx` count together under the 60 KB simulation budget. `pnpm check` runs the source guards; add a Playwright spec for custom interactions like you would for pointer behaviour.
 
-The default scaffold does not create `ui.tsx`. The six live simulations (Lorenz, Flocking, Ripple tank, Phantom traffic jam, Orbit sandbox and Zipper merge) ship custom interfaces as worked examples; new simple parameter scenes can still use the generated controls. Zipper merge keeps its readout in a road-report sign and its actions in one bottom console instead of copying the side cards, so use it as the example when your scene needs a different shape.
+The default scaffold does not create `ui.tsx`. The six live simulations (Lorenz, Flocking, Ripple tank, Phantom traffic jam, Orbit sandbox and Zipper merge) ship different custom interfaces as worked examples; new simple parameter scenes can still use the generated controls. Lorenz uses a bottom flight strip, Flocking a rules rail and order compass, Ripple tank a lab bench and side gauge, Phantom traffic jam a dashboard and road rules panel, Orbit sandbox a mission tape and launch rail, and Zipper merge a road-report sign and road console. Pick the worked example that matches the shape your scene needs instead of copying the side cards.
 
 ## 6. Sound
 

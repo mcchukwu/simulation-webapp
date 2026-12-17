@@ -20,8 +20,9 @@ Eight categories, one or two simulations each:
 - **Math and probability**: Galton board, 3D random walks
 
 Six are live: the Lorenz attractor, 3D flocking, the ripple tank, Phantom traffic jam,
-Orbit sandbox and Zipper merge. More are on the way. Each one is a small, self-contained
-folder, so adding another is easy.
+Orbit sandbox and Zipper merge. More are on the way. Each live scene has its own interface
+and direct manipulation rather than one shared panel template, and each is a small,
+self-contained folder, so adding another is easy.
 
 ## Run it locally
 
