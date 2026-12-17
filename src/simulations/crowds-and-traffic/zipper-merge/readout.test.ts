@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mergePointLabel, readMergeSnapshot } from './readout';
+import { mergePointLabel, mergePointPhrase, readMergeSnapshot } from './readout';
 
 describe('merge readout', () => {
   it('reads typed fields from the simulation snapshot', () => {
@@ -49,5 +49,11 @@ describe('merge readout', () => {
     expect(mergePointLabel(74)).toBe('Mid-way');
     expect(mergePointLabel(75)).toBe('At the cones');
     expect(mergePointLabel(100)).toBe('At the cones');
+  });
+
+  it('reads as a phrase on the road sign', () => {
+    expect(mergePointPhrase(0)).toBe('Early merge');
+    expect(mergePointPhrase(50)).toBe('Mid-way merge');
+    expect(mergePointPhrase(100)).toBe('Merge at the cones');
   });
 });

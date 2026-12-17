@@ -1,6 +1,6 @@
 import { TrafficCone } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { mergePointLabel } from './readout';
+import { mergePointPhrase } from './readout';
 
 interface MergeSignProps {
   flow: number;
@@ -76,7 +76,7 @@ export function MergeSign({
           Road report
         </span>
         <span className="ml-auto text-xs whitespace-nowrap text-muted-foreground">
-          {mergePointLabel(mergeAt)} merge · {takeTurns ? 'Taking turns' : 'Free-for-all'}
+          {mergePointPhrase(mergeAt)} · {takeTurns ? 'Taking turns' : 'Free-for-all'}
         </span>
       </div>
       <div className="grid grid-cols-3 divide-x divide-border/60">

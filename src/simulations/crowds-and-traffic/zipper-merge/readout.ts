@@ -33,3 +33,8 @@ export function mergePointLabel(mergeAt: number): string {
   if (mergeAt >= 75) return 'At the cones';
   return 'Mid-way';
 }
+
+export function mergePointPhrase(mergeAt: number): string {
+  const label = mergePointLabel(mergeAt);
+  return label === 'At the cones' ? 'Merge at the cones' : `${label} merge`;
+}

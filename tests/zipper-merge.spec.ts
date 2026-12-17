@@ -28,7 +28,7 @@ test('mounts with a road report, console and clear framing', async ({ page }) =>
   await expect(sign).toContainText('Flow');
   await expect(sign).toContainText('Delay');
   await expect(sign).toContainText('Conflicts');
-  await expect(sign).toContainText('At the cones merge');
+  await expect(sign).toContainText('Merge at the cones');
   await expect(sign).toContainText('Drag the cones. Tap a car to wave it in.');
   await expect(consoleBar.getByRole('button', { name: 'Pause' })).toBeVisible();
   await expect(consoleBar.getByRole('button', { name: 'Reset' })).toBeVisible();
@@ -125,7 +125,7 @@ test('applies the three presets and resets the merge state', async ({ page }) =>
   const zipper = consoleBar.getByRole('button', { name: 'Zipper merge' });
   await zipper.click();
   await expect(zipper).toHaveAttribute('aria-pressed', 'true');
-  await expect(sign).toContainText('At the cones merge · Taking turns');
+  await expect(sign).toContainText('Merge at the cones · Taking turns');
   await expect.poll(async () => (await snapshot(page)).mergeAt).toBe(100);
   await expect.poll(async () => (await snapshot(page)).mergePointZ).toBe(8);
   expect((await snapshot(page)).takeTurns).toBe(true);
