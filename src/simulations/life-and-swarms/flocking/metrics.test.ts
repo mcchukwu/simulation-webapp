@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { makeRng } from '../../../engine/rng';
+import { polarisation, spread, startle } from './metrics';
 import {
   MAX_SPEED,
   MIN_SPEED,
   createFlock,
-  polarisation,
-  spread,
-  startle,
   stepFlock,
   type FlockParams,
   type FlockState,

@@ -1,7 +1,8 @@
 import type { PerspectiveCamera } from 'three';
 import { playWorldSfx } from '../../../engine/audio/context';
 import type { BoidField } from './boidsMesh';
-import { startle, type FlockState, type Predator } from './model';
+import { startle } from './metrics';
+import type { FlockState, Predator } from './model';
 import type { StartleRing } from './startleRing';
 
 const SFX_COOLDOWN = 0.35;

@@ -14,14 +14,13 @@ import { initialConfig } from './config';
 import { attachDevSnapshot } from './dev';
 import { FRAMING_FOV } from './framing';
 import { definition } from './meta';
+import { polarisation, spread } from './metrics';
 import {
   WORLD_LIMIT,
   averageSpeed,
   createFlock,
   fillFromFlock,
-  polarisation,
   seedFlock,
-  spread,
   stepFlock,
   type FlockParams,
   type PointerMode,
