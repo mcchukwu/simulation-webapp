@@ -7,7 +7,6 @@ import type {
   SimulationDefinition,
 } from '../../../engine/contract';
 import { readToken } from '../../../design/readToken';
-import { playWorldSfx } from '../../../engine/audio/context';
 import { makeRng } from '../../../engine/rng';
 import type { ViewInsets } from '../../../engine/viewInsets';
 import { attachDevSnapshot } from './dev';
@@ -22,7 +21,6 @@ import {
   spread,
   type LorenzParams,
 } from './model';
-import { createWingReactions } from './reactions';
 import { createTrails } from './trails';
 
 const TRAJECTORIES = 6;
@@ -97,8 +95,6 @@ function create(ctx: SimContext): SimInstance {
   trails.clearUpdateRanges();
   trails.refresh(visibleTail());
 
-  const reactions = createWingReactions(trajectories);
-
   function rebuild(seed: number): void {
     currentSeed = seed;
     const fresh = createTrajectories(makeRng(seed), TRAJECTORIES);
@@ -111,7 +107,6 @@ function create(ctx: SimContext): SimInstance {
     trails.reset();
     trails.push(trajectories, WARM_UP_STEPS, SUBSTEP, params);
     trails.refresh(visibleTail());
-    reactions.reset(trajectories);
   }
 
   let detachDev = () => {};
@@ -119,7 +114,6 @@ function create(ctx: SimContext): SimInstance {
     detachDev = attachDevSnapshot(
       () => trajectories,
       () => params,
-      () => reactions.wings,
       () => currentSeed,
     );
   }
@@ -130,7 +124,6 @@ function create(ctx: SimContext): SimInstance {
       const substeps = Math.max(1, Math.ceil(scaled / SUBSTEP));
       trails.push(trajectories, substeps, scaled / substeps, params);
       trails.refresh(visibleTail());
-      if (reactions.step(trajectories, dt)) playWorldSfx('wing');
       controls.update(dt);
     },
     resize(nextWidth: number, nextHeight: number) {

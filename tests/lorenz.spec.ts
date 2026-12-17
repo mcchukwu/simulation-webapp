@@ -7,7 +7,6 @@ interface LorenzSnapshot {
   spread: number;
   flow: number;
   regime: 'origin' | 'settling' | 'chaos';
-  wings: number;
   seed: number;
 }
 
@@ -147,28 +146,4 @@ test('folds telemetry and controls and refits the insets', async ({ page }) => {
   await expect
     .poll(async () => (await stageDebug(page)).insets.right)
     .toBeGreaterThanOrEqual(before.insets.right - 1);
-});
-
-test('counts wing crossings while running and stays silent before a gesture', async ({ page }) => {
-  await page.addInitScript(() => {
-    const Original = window.AudioContext;
-    let created = 0;
-    class Counting extends Original {
-      constructor(options?: AudioContextOptions) {
-        super(options);
-        created += 1;
-        (window as Window & { __audioContexts?: number }).__audioContexts = created;
-      }
-    }
-    window.AudioContext = Counting as typeof AudioContext;
-  });
-  await page.goto('/sim/lorenz');
-  await waitForStageReady(page);
-  await expect
-    .poll(async () => (await snapshot(page)).wings, { timeout: 20_000 })
-    .toBeGreaterThan(0);
-  const contexts = await page.evaluate(
-    () => (window as Window & { __audioContexts?: number }).__audioContexts ?? 0,
-  );
-  expect(contexts).toBe(0);
 });

@@ -92,34 +92,28 @@ describe('world event sounds', () => {
     }
   });
 
-  it('gives each scene event its own character', () => {
+  it('makes the drop a splash rather than a high beep', () => {
     const horn = renderWorldSfx('horn', RATE);
-    const wing = renderWorldSfx('wing', RATE);
-    const flutter = renderWorldSfx('flutter', RATE);
     const drop = renderWorldSfx('drop', RATE);
+    expect(WORLD_SFX_SPECS.drop.noise).toBeGreaterThan(1);
+    expect(roughness(drop)).toBeGreaterThan(roughness(horn) * 2);
+    expect(toneMagnitude(drop, 160, 0.01, 0.2)).toBeGreaterThan(
+      toneMagnitude(drop, 1140, 0.01, 0.2) * 2,
+    );
+  });
+
+  it('gives fire and flight their own low character', () => {
     const launch = renderWorldSfx('launch', RATE);
     const impact = renderWorldSfx('impact', RATE);
-
-    expect(toneMagnitude(wing, 196, 0.04, 0.25)).toBeGreaterThan(
-      toneMagnitude(wing, 70, 0.04, 0.25) * 3,
-    );
-    expect(toneMagnitude(drop, 760, 0.01, 0.15)).toBeGreaterThan(
-      toneMagnitude(drop, 300, 0.01, 0.15) * 3,
-    );
     expect(toneMagnitude(launch, 90, 0.05, 0.35)).toBeGreaterThan(
       toneMagnitude(launch, 400, 0.05, 0.35) * 2,
     );
     expect(toneMagnitude(impact, 70, 0.01, 0.2)).toBeGreaterThan(
       toneMagnitude(impact, 400, 0.01, 0.2) * 2,
     );
-    expect(roughness(flutter)).toBeGreaterThan(roughness(horn) * 2);
-    expect(specTonesDistinct()).toBe(true);
+    const pairs = KINDS.map(
+      (kind) => `${WORLD_SFX_SPECS[kind].tones[0]}-${WORLD_SFX_SPECS[kind].tones[1]}`,
+    );
+    expect(new Set(pairs).size).toBe(pairs.length);
   });
 });
-
-function specTonesDistinct(): boolean {
-  const pairs = KINDS.map(
-    (kind) => `${WORLD_SFX_SPECS[kind].tones[0]}-${WORLD_SFX_SPECS[kind].tones[1]}`,
-  );
-  return new Set(pairs).size === pairs.length;
-}

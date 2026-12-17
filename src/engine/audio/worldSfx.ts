@@ -9,29 +9,13 @@ export const WORLD_SFX_SPECS = {
     noise: 0,
     noiseDecay: 18,
   },
-  wing: {
-    duration: 0.34,
-    tones: [196, 294] as const,
-    attack: 0.035,
-    release: 0.16,
-    noise: 0.12,
-    noiseDecay: 9,
-  },
-  flutter: {
-    duration: 0.42,
-    tones: [520, 780] as const,
-    attack: 0.025,
-    release: 0.2,
-    noise: 0.85,
-    noiseDecay: 11,
-  },
   drop: {
-    duration: 0.22,
-    tones: [760, 1140] as const,
+    duration: 0.32,
+    tones: [160, 240] as const,
     attack: 0.004,
-    release: 0.1,
-    noise: 0.18,
-    noiseDecay: 30,
+    release: 0.18,
+    noise: 2.4,
+    noiseDecay: 10,
   },
   launch: {
     duration: 0.55,
@@ -83,6 +67,7 @@ export function renderWorldSfx(kind: WorldSfxKind, sampleRate: number): Float32A
   const length = Math.max(1, Math.round(spec.duration * rate));
   const samples = new Float32Array(length);
   let noiseSeed = seedFor(kind);
+  let smoothed = 0;
 
   for (let index = 0; index < length; index += 1) {
     const time = index / rate;
@@ -95,7 +80,9 @@ export function renderWorldSfx(kind: WorldSfxKind, sampleRate: number): Float32A
     if (spec.noise > 0) {
       noiseSeed = (Math.imul(noiseSeed, 1664525) + 1013904223) >>> 0;
       const raw = (noiseSeed / 0xffffffff) * 2 - 1;
-      noise = raw * spec.noise * Math.exp(-spec.noiseDecay * time);
+      smoothed += (raw - smoothed) * 0.35;
+      const shaped = raw * 0.35 + smoothed * 0.65;
+      noise = shaped * spec.noise * Math.exp(-spec.noiseDecay * time);
     }
     samples[index] = attack * release * (tone + noise);
   }
