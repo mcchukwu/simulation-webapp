@@ -10,12 +10,13 @@ import {
   SheetFooter,
   SheetHeader,
   SheetTitle,
-  SheetTrigger,
 } from '@/components/ui/sheet';
 import { SoundControl } from '../../../app/SoundControl';
 import type { ControlSpec, ParamValue, Preset } from '../../../engine/contract';
 import type { QualityTier } from '../../../engine/quality';
+import type { OrbitStatus } from './model';
 import { ActionRow, PresetList, SliderList } from './OrbitFields';
+import { OrbitCompactReadout } from './OrbitReadout';
 
 interface MobileOrbitProps {
   title: string;
@@ -24,10 +25,11 @@ interface MobileOrbitProps {
   params: Readonly<Record<string, ParamValue>>;
   altitude: number;
   speed: number;
+  status: OrbitStatus;
   playing: boolean;
   tier: QualityTier;
-  chipRef: RefObject<HTMLDivElement | null>;
-  trayRef: RefObject<HTMLDivElement | null>;
+  chipRef: RefObject<HTMLElement | null>;
+  stripRef: RefObject<HTMLElement | null>;
   onTogglePlay(): void;
   onReset(): void;
   onLaunch(): void;
@@ -42,10 +44,11 @@ export function MobileOrbit({
   params,
   altitude,
   speed,
+  status,
   playing,
   tier,
   chipRef,
-  trayRef,
+  stripRef,
   onTogglePlay,
   onReset,
   onLaunch,
@@ -56,28 +59,16 @@ export function MobileOrbit({
 
   return (
     <>
-      <div
+      <section
         ref={chipRef}
         data-slot="orbit-readout"
-        className="pointer-events-none absolute top-[calc(var(--stage-bar-height,56px)_+_0.75rem)] left-1/2 flex h-11 -translate-x-1/2 items-center gap-2.5 rounded-full border border-border/70 bg-background/85 px-3.5 whitespace-nowrap shadow-sm backdrop-blur-md"
+        className="glass pointer-events-none absolute top-[calc(var(--stage-bar-height,56px)_+_0.75rem)] left-[4.5rem] w-[168px] p-2 sm:left-[8rem]"
       >
-        <span className="relative flex size-2" aria-hidden="true">
-          <span className="absolute inline-flex size-full rounded-full bg-accent opacity-60 motion-safe:animate-ping" />
-          <span className="relative inline-flex size-2 rounded-full bg-accent" />
-        </span>
-        <span className="font-display text-base leading-none tabular-nums">
-          {Math.round(altitude).toLocaleString('en-US')}
-          <span className="ml-1 text-[0.6875rem] font-normal text-muted-foreground">km</span>
-        </span>
-        <span className="h-4 w-px bg-border" aria-hidden="true" />
-        <span className="text-[0.6875rem] font-semibold tracking-[0.1em] text-muted-foreground uppercase">
-          Speed
-        </span>
-        <span className="text-sm font-semibold tabular-nums">{speed.toFixed(2)} km/s</span>
-      </div>
+        <OrbitCompactReadout altitude={altitude} speed={speed} status={status} />
+      </section>
 
-      <div
-        ref={trayRef}
+      <section
+        ref={stripRef}
         className="pointer-events-none absolute inset-x-4 bottom-3 sm:inset-x-6 sm:flex sm:justify-center"
       >
         <div
@@ -91,41 +82,39 @@ export function MobileOrbit({
             onReset={onReset}
             onLaunch={onLaunch}
           />
-          <span className="mx-0.5 h-6 w-px bg-border" aria-hidden="true" />
-          <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-            <SheetTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                aria-label="Controls"
-                className="min-w-11 px-2.5"
-              >
-                <SlidersHorizontal />
-                <span className="hidden min-[390px]:inline">Controls</span>
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="bottom" className="max-h-[85dvh]">
-              <SheetHeader className="pr-10">
-                <Badge variant="neutral" className="w-fit">
-                  Quality: {tier.shortLabel}
-                </Badge>
-                <SheetTitle>Orbit controls</SheetTitle>
-                <SheetDescription>Tune {title}. Changes apply while it runs.</SheetDescription>
-              </SheetHeader>
-              <div className="grid min-h-0 flex-1 gap-3 overflow-y-auto px-4 pb-4">
-                <SliderList controls={controls} params={params} onParam={onParam} />
-                <PresetList presets={presets} onPreset={onPreset} />
-              </div>
-              <SheetFooter className="pb-[calc(1rem_+_env(safe-area-inset-bottom,0px))]">
-                <SheetClose asChild>
-                  <Button variant="secondary">Done</Button>
-                </SheetClose>
-              </SheetFooter>
-            </SheetContent>
-          </Sheet>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="Controls"
+            onClick={() => setSheetOpen(true)}
+          >
+            <SlidersHorizontal />
+          </Button>
           <SoundControl className="ml-auto sm:hidden" />
         </div>
-      </div>
+      </section>
+
+      <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+        <SheetContent side="bottom" className="max-h-[85dvh]">
+          <SheetHeader className="pr-10">
+            <Badge variant="neutral" className="w-fit">
+              Quality: {tier.shortLabel}
+            </Badge>
+            <SheetTitle>Orbit controls</SheetTitle>
+            <SheetDescription>Tune {title}. Changes apply while it runs.</SheetDescription>
+          </SheetHeader>
+          <div className="grid min-h-0 flex-1 gap-3 overflow-y-auto px-4 pb-4">
+            <SliderList controls={controls} params={params} onParam={onParam} />
+            <PresetList presets={presets} onPreset={onPreset} />
+          </div>
+          <SheetFooter className="pb-[calc(1rem_+_env(safe-area-inset-bottom,0px))]">
+            <SheetClose asChild>
+              <Button variant="secondary">Done</Button>
+            </SheetClose>
+          </SheetFooter>
+        </SheetContent>
+      </Sheet>
     </>
   );
 }

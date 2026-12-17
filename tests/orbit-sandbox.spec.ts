@@ -46,47 +46,45 @@ test('mounts the orbit sandbox without console errors', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('shows telemetry, controls, transport and applies the three presets', async ({ page }) => {
+test('shows a mission tape and launch rail and applies the three presets', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/sim/orbit-sandbox');
   await waitForStageReady(page);
   await revealHud(page);
 
-  const telemetry = page.locator('[data-slot="orbit-telemetry"]');
-  const dock = page.locator('[data-slot="parameter-dock"]');
-  const transport = page.locator('[data-slot="orbit-transport"]');
-  await expect(telemetry).toBeVisible();
-  await expect(dock).toBeVisible();
-  await expect(transport).toBeVisible();
-  await expect(telemetry.getByText('Live flight')).toBeVisible();
-  await expect(telemetry).toContainText('Orbit');
-  await expect(
-    telemetry.getByRole('img', { name: /Speed over the last six seconds/ }),
-  ).toBeVisible();
-  await expect(telemetry.getByText(/Drag from the cannon to aim and fire/)).toBeVisible();
+  const mission = page.locator('[data-slot="orbit-mission"]');
+  const rail = page.locator('[data-slot="orbit-rail"]');
+  await expect(mission).toBeVisible();
+  await expect(rail).toBeVisible();
+  await expect(page.locator('[data-slot="parameter-dock"]')).toHaveCount(0);
+  await expect(page.locator('[data-slot="orbit-telemetry"]')).toHaveCount(0);
+  await expect(page.locator('[data-slot="orbit-transport"]')).toHaveCount(0);
+  await expect(mission.getByText('Live flight')).toBeVisible();
+  await expect(mission).toContainText('Orbit');
+  await expect(mission).toContainText('km');
+  await expect(mission.getByRole('img', { name: /Speed over the last six seconds/ })).toBeVisible();
+  await expect(mission.getByText(/Drag from the cannon to aim and fire/)).toBeVisible();
 
-  const speed = dock.getByLabel('Launch speed value');
-  const direction = dock.getByLabel('Direction value');
+  const speed = rail.getByLabel('Launch speed value');
+  const direction = rail.getByLabel('Direction value');
   await expect(speed).toHaveValue('6.8');
   await expect(direction).toHaveValue('0');
-  const presets = dock.getByRole('group', { name: 'Presets' });
+  const presets = rail.getByRole('group', { name: 'Presets' });
   await expect(presets.getByRole('button', { name: 'Circular' })).toBeVisible();
   await expect(presets.getByRole('button', { name: 'Ellipse' })).toBeVisible();
   await expect(presets.getByRole('button', { name: 'Escape' })).toBeVisible();
-  await expect(transport.getByRole('button', { name: 'Launch' })).toBeVisible();
+  await expect(rail.getByRole('button', { name: 'Launch' })).toBeVisible();
 
-  const telemetryBox = await telemetry.boundingBox();
-  const dockBox = await dock.boundingBox();
-  const transportBox = await transport.boundingBox();
-  if (!telemetryBox || !dockBox || !transportBox) throw new Error('panel boxes not found');
-  expect(telemetryBox.x + telemetryBox.width).toBeLessThan(dockBox.x);
-  expect(telemetryBox.y + telemetryBox.height).toBeLessThan(transportBox.y);
-  expect(transportBox.x + transportBox.width / 2).toBeCloseTo(640, 0);
+  const missionBox = await mission.boundingBox();
+  const railBox = await rail.boundingBox();
+  if (!missionBox || !railBox) throw new Error('panel boxes not found');
+  expect(missionBox.x + missionBox.width).toBeLessThan(railBox.x);
+  expect(Math.abs(railBox.x + railBox.width / 2 - 640)).toBeLessThanOrEqual(1);
+  expect(railBox.y + railBox.height).toBeLessThanOrEqual(800 - 12);
 
   const debug = await stageDebug(page);
-  expect(debug.insets.left).toBeGreaterThanOrEqual(telemetryBox.width);
-  expect(debug.insets.right).toBeGreaterThanOrEqual(dockBox.width);
-  expect(debug.insets.bottom).toBeGreaterThanOrEqual(transportBox.height);
+  expect(debug.insets.left).toBeGreaterThanOrEqual(missionBox.width);
+  expect(debug.insets.bottom).toBeGreaterThanOrEqual(railBox.height);
   const framed = await orbitSnapshot(page);
   expect(framed.box.left).toBeGreaterThanOrEqual(debug.insets.left - 0.5);
   expect(framed.box.right).toBeLessThanOrEqual(1280 - debug.insets.right + 0.5);
@@ -100,7 +98,7 @@ test('shows telemetry, controls, transport and applies the three presets', async
   expect(framed.speed).toBeGreaterThan(6.5);
   expect(framed.speed).toBeLessThan(7);
 
-  await transport.getByRole('button', { name: 'Launch' }).click();
+  await rail.getByRole('button', { name: 'Launch' }).click();
   await expect.poll(async () => (await orbitSnapshot(page)).launches).toBe(2);
 
   await presets.getByRole('button', { name: 'Ellipse' }).click();
@@ -113,7 +111,7 @@ test('shows telemetry, controls, transport and applies the three presets', async
   await expect(speed).toHaveValue('9.8');
   await expect.poll(async () => (await orbitSnapshot(page)).status).toBe('escape');
   await expect.poll(async () => (await orbitSnapshot(page)).launches).toBe(4);
-  await expect(telemetry).toContainText('Escape');
+  await expect(mission).toContainText('Escape');
 
   await presets.getByRole('button', { name: 'Circular' }).click();
   await expect(speed).toHaveValue('6.8');

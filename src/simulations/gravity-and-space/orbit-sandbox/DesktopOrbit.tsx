@@ -1,5 +1,5 @@
 import { useState, type RefObject } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { ControlSpec, ParamValue, Preset } from '../../../engine/contract';
 import type { OrbitStatus } from './model';
@@ -16,9 +16,8 @@ interface DesktopOrbitProps {
   status: OrbitStatus;
   history: readonly number[];
   playing: boolean;
-  telemetryRef: RefObject<HTMLElement | null>;
-  panelRef: RefObject<HTMLElement | null>;
-  transportRef: RefObject<HTMLDivElement | null>;
+  missionRef: RefObject<HTMLElement | null>;
+  railRef: RefObject<HTMLElement | null>;
   onTogglePlay(): void;
   onReset(): void;
   onLaunch(): void;
@@ -36,28 +35,27 @@ export function DesktopOrbit({
   status,
   history,
   playing,
-  telemetryRef,
-  panelRef,
-  transportRef,
+  missionRef,
+  railRef,
   onTogglePlay,
   onReset,
   onLaunch,
   onParam,
   onPreset,
 }: DesktopOrbitProps) {
-  const [collapsed, setCollapsed] = useState(false);
   const [dataCollapsed, setDataCollapsed] = useState(false);
+  const [controlsCollapsed, setControlsCollapsed] = useState(false);
 
   return (
     <>
-      <div className="pointer-events-none absolute top-[calc(var(--stage-bar-height,56px)_+_4.5rem)] bottom-[6.5rem] left-6">
+      <div className="pointer-events-none absolute top-[calc(var(--stage-bar-height,56px)_+_4.5rem)] left-6">
         <section
-          ref={telemetryRef}
-          data-slot="orbit-telemetry"
+          ref={missionRef}
+          data-slot="orbit-mission"
           className={
             dataCollapsed
               ? 'glass pointer-events-auto p-1'
-              : 'glass pointer-events-auto h-fit max-h-full w-[248px] overflow-y-auto p-3'
+              : 'glass pointer-events-auto w-[196px] p-3'
           }
         >
           {dataCollapsed ? (
@@ -68,7 +66,7 @@ export function DesktopOrbit({
               aria-label="Show data"
               onClick={() => setDataCollapsed(false)}
             >
-              <ChevronRight />
+              <ChevronLeft />
             </Button>
           ) : (
             <OrbitReadout
@@ -83,62 +81,56 @@ export function DesktopOrbit({
         </section>
       </div>
 
-      <div className="pointer-events-none absolute top-[calc(var(--stage-bar-height,56px)_+_4.5rem)] right-6 bottom-[6.5rem]">
+      <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center px-6">
         <section
-          ref={panelRef}
-          data-slot="parameter-dock"
-          className={
-            collapsed
-              ? 'glass pointer-events-auto p-1'
-              : 'glass pointer-events-auto flex h-fit max-h-full w-[320px] flex-col gap-3 overflow-y-auto p-2'
-          }
+          ref={railRef}
+          data-slot="orbit-rail"
+          className="pointer-events-auto flex max-w-[calc(100vw-3rem)] flex-col items-center gap-2"
         >
-          {collapsed ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label="Show controls"
-              onClick={() => setCollapsed(false)}
-            >
-              <ChevronLeft />
-            </Button>
+          {controlsCollapsed ? (
+            <div className="glass flex items-center gap-2 p-1.5">
+              <ActionRow
+                playing={playing}
+                onTogglePlay={onTogglePlay}
+                onReset={onReset}
+                onLaunch={onLaunch}
+              />
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label="Show controls"
+                onClick={() => setControlsCollapsed(false)}
+              >
+                <ChevronUp />
+              </Button>
+            </div>
           ) : (
-            <>
-              <div className="flex items-center justify-between gap-2">
-                <p className="font-display text-[0.6875rem] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
-                  Controls
-                </p>
+            <div className="glass flex w-[min(820px,calc(100vw-3rem))] flex-col gap-2 p-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <ActionRow
+                  playing={playing}
+                  onTogglePlay={onTogglePlay}
+                  onReset={onReset}
+                  onLaunch={onLaunch}
+                />
+                <span className="mx-0.5 h-8 w-px bg-border" aria-hidden="true" />
+                <PresetList presets={presets} onPreset={onPreset} />
                 <Button
                   type="button"
                   variant="ghost"
-                  size="icon-sm"
+                  size="icon"
+                  className="ml-auto"
                   aria-label="Hide controls"
-                  onClick={() => setCollapsed(true)}
+                  onClick={() => setControlsCollapsed(true)}
                 >
-                  <ChevronRight />
+                  <ChevronDown />
                 </Button>
               </div>
-              <SliderList controls={controls} params={params} onParam={onParam} />
-              <PresetList presets={presets} onPreset={onPreset} />
-            </>
+              <SliderList controls={controls} params={params} columns={2} onParam={onParam} />
+            </div>
           )}
         </section>
-      </div>
-
-      <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center">
-        <div
-          ref={transportRef}
-          data-slot="orbit-transport"
-          className="glass pointer-events-auto flex items-center gap-2 p-1.5"
-        >
-          <ActionRow
-            playing={playing}
-            onTogglePlay={onTogglePlay}
-            onReset={onReset}
-            onLaunch={onLaunch}
-          />
-        </div>
       </div>
     </>
   );

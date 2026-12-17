@@ -24,26 +24,34 @@ async function waitForBottomInset(page: import('@playwright/test').Page): Promis
   });
 }
 
-test('keeps the phone chip clear and edits controls in the sheet', async ({ page }) => {
+test('keeps the mission tape clear and edits controls in the sheet', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/sim/orbit-sandbox');
   await waitForStageReady(page);
 
-  const chip = page.locator('[data-slot="orbit-readout"]');
-  await expect(chip).toBeVisible();
-  await expect(chip).toContainText('km');
-  await expect(chip).toContainText('km/s');
+  const readout = page.locator('[data-slot="orbit-readout"]');
+  await expect(readout).toBeVisible();
+  await expect(readout).toContainText('km');
+  await expect(readout).toContainText('km/s');
+  await expect(readout).toContainText('Orbit');
+  await expect(readout.getByRole('group', { name: 'Live flight' })).toBeVisible();
   const tray = page.locator('[data-slot="mobile-controls"]');
   await expect(tray).toBeVisible();
   await expect(tray.getByRole('button', { name: /^(Play|Pause)$/ })).toBeVisible();
   await expect(tray.getByRole('button', { name: 'Launch' })).toBeVisible();
-  await expect(page.getByRole('button', { name: /Mute sound|Unmute sound/ })).toBeVisible();
+  await expect(tray.getByRole('button', { name: 'Controls' })).toBeVisible();
+  await expect(tray.getByRole('button', { name: /Mute sound|Unmute sound/ })).toBeVisible();
 
-  const chipBox = await chip.boundingBox();
+  const readoutBox = await readout.boundingBox();
   const trayBox = await tray.boundingBox();
-  if (!chipBox || !trayBox) throw new Error('mobile chrome boxes not found');
-  expect(chipBox.y + chipBox.height).toBeLessThan(trayBox.y);
-  expect(Math.abs(chipBox.x + chipBox.width / 2 - 195)).toBeLessThan(2);
+  const previousBox = await page.getByRole('button', { name: 'Previous simulation' }).boundingBox();
+  const nextBox = await page.getByRole('button', { name: 'Next simulation' }).boundingBox();
+  if (!readoutBox || !trayBox || !previousBox || !nextBox) {
+    throw new Error('mobile chrome boxes not found');
+  }
+  expect(readoutBox.y + readoutBox.height).toBeLessThan(trayBox.y);
+  expect(readoutBox.x).toBeGreaterThanOrEqual(previousBox.x + previousBox.width + 8);
+  expect(readoutBox.x + readoutBox.width).toBeLessThanOrEqual(nextBox.x - 8);
 
   await waitForBottomInset(page);
   const debug = await stageDebug(page);
@@ -82,9 +90,9 @@ test('fits the orbit view between the chrome on a landscape phone', async ({ pag
   expect(shot.box.top).toBeGreaterThanOrEqual(debug.insets.top - 0.5);
   expect(shot.box.bottom).toBeLessThanOrEqual(390 - debug.insets.bottom + 0.5);
 
-  const chip = await page.locator('[data-slot="orbit-readout"]').boundingBox();
+  const readout = await page.locator('[data-slot="orbit-readout"]').boundingBox();
   const tray = await page.locator('[data-slot="mobile-controls"]').boundingBox();
-  if (!chip || !tray) throw new Error('mobile chrome boxes not found');
-  expect(chip.y + chip.height).toBeLessThanOrEqual(shot.box.top);
-  expect(tray.y).toBeGreaterThanOrEqual(shot.box.bottom - 0.5);
+  if (!readout || !tray) throw new Error('mobile chrome boxes not found');
+  expect(readout.y + readout.height).toBeLessThan(tray.y);
+  expect(tray.y + tray.height).toBeLessThanOrEqual(390);
 });

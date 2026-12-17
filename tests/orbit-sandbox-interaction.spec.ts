@@ -102,48 +102,49 @@ test('rotates the camera all the way around the globe', async ({ page }) => {
   expect(turned.camera.z).not.toBeCloseTo(below.camera.z, 1);
 });
 
-test('folds the controls and reframes the orbit box', async ({ page }) => {
+test('folds the launch rail and mission tape and reframes the orbit box', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/sim/orbit-sandbox');
   await waitForStageReady(page);
   await revealHud(page);
 
-  const dock = page.locator('[data-slot="parameter-dock"]');
+  const rail = page.locator('[data-slot="orbit-rail"]');
+  const mission = page.locator('[data-slot="orbit-mission"]');
   const before = await stageDebug(page);
-  await dock.getByRole('button', { name: 'Hide controls' }).click();
-  const show = dock.getByRole('button', { name: 'Show controls' });
+  await rail.getByRole('button', { name: 'Hide controls' }).click();
+  const show = rail.getByRole('button', { name: 'Show controls' });
   await expect(show).toBeVisible();
-  await expect(dock.getByLabel('Launch speed value')).toHaveCount(0);
+  await expect(rail.getByLabel('Launch speed value')).toHaveCount(0);
 
   await expect
-    .poll(async () => (await stageDebug(page)).insets.right)
-    .toBeLessThan(before.insets.right - 200);
-  const debug = await stageDebug(page);
-  const framed = await snapshot(page);
-  expect(framed.box.right).toBeLessThanOrEqual(1280 - debug.insets.right + 0.5);
+    .poll(async () => (await stageDebug(page)).insets.bottom)
+    .toBeLessThan(before.insets.bottom - 60);
+  const foldedDebug = await stageDebug(page);
+  const folded = await snapshot(page);
+  expect(folded.box.bottom).toBeLessThanOrEqual(800 - foldedDebug.insets.bottom + 0.5);
 
   await revealHud(page);
   await show.click();
-  await expect(dock.getByRole('button', { name: 'Hide controls' })).toBeVisible();
-  await expect(dock.getByLabel('Launch speed value')).toHaveValue('6.8');
+  await expect(rail.getByRole('button', { name: 'Hide controls' })).toBeVisible();
+  await expect(rail.getByLabel('Launch speed value')).toHaveValue('6.8');
   await expect
-    .poll(async () => (await stageDebug(page)).insets.right)
-    .toBeGreaterThanOrEqual(before.insets.right - 1);
+    .poll(async () => (await stageDebug(page)).insets.bottom)
+    .toBeGreaterThanOrEqual(before.insets.bottom - 1);
 
-  const telemetry = page.locator('[data-slot="orbit-telemetry"]');
-  await telemetry.getByRole('button', { name: 'Hide data' }).click();
-  const showData = telemetry.getByRole('button', { name: 'Show data' });
+  await revealHud(page);
+  await mission.getByRole('button', { name: 'Hide data' }).click();
+  const showData = mission.getByRole('button', { name: 'Show data' });
   await expect(showData).toBeVisible();
-  await expect(telemetry.getByText('Live flight')).toHaveCount(0);
+  await expect(mission.getByText('Live flight')).toHaveCount(0);
   await expect
     .poll(async () => (await stageDebug(page)).insets.left)
-    .toBeLessThan(before.insets.left - 150);
+    .toBeLessThan(before.insets.left - 100);
   const dataDebug = await stageDebug(page);
   const reframed = await snapshot(page);
   expect(reframed.box.left).toBeGreaterThanOrEqual(dataDebug.insets.left - 0.5);
   await revealHud(page);
   await showData.click();
-  await expect(telemetry.getByRole('button', { name: 'Hide data' })).toBeVisible();
+  await expect(mission.getByRole('button', { name: 'Hide data' })).toBeVisible();
   await expect
     .poll(async () => (await stageDebug(page)).insets.left)
     .toBeGreaterThanOrEqual(before.insets.left - 1);
