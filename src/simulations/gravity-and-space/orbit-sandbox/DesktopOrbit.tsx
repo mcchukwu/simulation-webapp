@@ -55,7 +55,7 @@ export function DesktopOrbit({
           className={
             dataCollapsed
               ? 'glass pointer-events-auto p-1'
-              : 'glass pointer-events-auto w-[196px] p-3'
+              : 'glass pointer-events-auto w-[204px] p-3'
           }
         >
           {dataCollapsed ? (

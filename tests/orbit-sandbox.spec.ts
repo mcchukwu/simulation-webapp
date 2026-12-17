@@ -64,6 +64,11 @@ test('shows a mission tape and launch rail and applies the three presets', async
   await expect(mission).toContainText('km');
   await expect(mission.getByRole('img', { name: /Speed over the last six seconds/ })).toBeVisible();
   await expect(mission.getByText(/Drag from the cannon to aim and fire/)).toBeVisible();
+  const missionOverflow = await mission.evaluate((element) => {
+    const root = element.firstElementChild;
+    return root ? root.scrollWidth - root.clientWidth : Infinity;
+  });
+  expect(missionOverflow).toBeLessThanOrEqual(0);
 
   const speed = rail.getByLabel('Launch speed value');
   const direction = rail.getByLabel('Direction value');

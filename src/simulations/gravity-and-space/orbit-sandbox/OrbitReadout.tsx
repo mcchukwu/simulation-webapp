@@ -46,13 +46,13 @@ export function OrbitReadout({
 
   return (
     <div className="grid gap-3">
-      <div className="flex items-center justify-between gap-2">
-        <p className="flex items-center gap-1.5 text-[0.625rem] font-semibold tracking-[0.14em] whitespace-nowrap text-muted-foreground uppercase">
+      <div className="flex items-center justify-between gap-1">
+        <p className="flex items-center gap-1.5 text-[0.625rem] font-semibold tracking-[0.1em] whitespace-nowrap text-muted-foreground uppercase">
           <LiveDot />
           Live flight
         </p>
         <div className="flex items-center gap-1">
-          <span className="text-[0.625rem] font-semibold tracking-[0.1em] text-muted-foreground uppercase">
+          <span className="text-[0.625rem] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
             {STATUS_LABEL[status]}
           </span>
           <Button
