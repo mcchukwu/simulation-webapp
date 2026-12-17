@@ -1,18 +1,26 @@
 import { useId } from 'react';
 import { Pause, Play, RotateCcw, Shuffle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import type { ControlSpec, ParamValue, Preset } from '../../../engine/contract';
 import { NumberSlider } from '../../../ui/NumberSlider';
 
 interface SliderListProps {
   controls: readonly ControlSpec[];
   params: Readonly<Record<string, ParamValue>>;
+  columns?: 1 | 2 | 3;
   onParam(id: string, value: ParamValue): void;
 }
 
-export function SliderList({ controls, params, onParam }: SliderListProps) {
+export function SliderList({ controls, params, columns = 1, onParam }: SliderListProps) {
   return (
-    <div className="grid gap-2">
+    <div
+      className={cn(
+        'grid gap-2',
+        columns === 2 && 'grid-cols-2 gap-x-4 gap-y-3',
+        columns === 3 && 'grid-cols-2 gap-x-4 gap-y-3 xl:grid-cols-3',
+      )}
+    >
       {controls.map((control) => {
         if (control.kind !== 'range') return null;
         const current = params[control.id];
@@ -42,10 +50,10 @@ export function PresetList({ presets, onPreset }: PresetListProps) {
   const labelId = useId();
   if (presets.length === 0) return null;
   return (
-    <div className="grid gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <p
         id={labelId}
-        className="text-[0.6875rem] font-semibold tracking-[0.12em] text-muted-foreground uppercase"
+        className="text-[0.625rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase"
       >
         Presets
       </p>

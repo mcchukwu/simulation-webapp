@@ -31,6 +31,7 @@ export const ROUTES: RouteCheck[] = [
     path: '/sim/lorenz',
     title: 'Lorenz attractor | Twirlab',
     simulation: true,
+    bespoke: true,
   },
   {
     name: 'flocking',

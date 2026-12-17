@@ -38,63 +38,64 @@ test('mounts the Lorenz attractor without console errors', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('shows live telemetry, controls, transport and applies presets', async ({ page }) => {
+test('shows a flight strip, tune deck and applies presets', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/sim/lorenz');
   await waitForStageReady(page);
   await revealHud(page);
 
-  const telemetry = page.locator('[data-slot="lorenz-telemetry"]');
-  const dock = page.locator('[data-slot="parameter-dock"]');
-  const transport = page.locator('[data-slot="lorenz-transport"]');
-  await expect(telemetry).toBeVisible();
-  await expect(dock).toBeVisible();
-  await expect(transport).toBeVisible();
-  await expect(telemetry.getByText('Live flow')).toBeVisible();
-  await expect(telemetry).toContainText('Chaos');
-  await expect(telemetry).toContainText('Flow speed');
+  const strip = page.locator('[data-slot="lorenz-strip"]');
+  const readout = strip.locator('[data-slot="lorenz-readout"]');
+  await expect(strip).toBeVisible();
+  await expect(readout).toBeVisible();
+  await expect(page.locator('[data-slot="parameter-dock"]')).toHaveCount(0);
+  await expect(page.locator('[data-slot="lorenz-telemetry"]')).toHaveCount(0);
+  await expect(page.locator('[data-slot="lorenz-transport"]')).toHaveCount(0);
+  await expect(readout.getByText('Live flow')).toBeVisible();
+  await expect(readout).toContainText('Chaos');
+  await expect(readout).toContainText('Flow speed');
   await expect(
-    telemetry.getByRole('img', { name: /Trajectory spread over the last six seconds/ }),
+    readout.getByRole('img', { name: /Trajectory spread over the last six seconds/ }),
   ).toBeVisible();
-  await expect(telemetry.getByText(/Change rho past the threshold/)).toBeVisible();
 
-  const sigma = dock.getByLabel('Sigma value');
-  const rho = dock.getByLabel('Rho value');
-  const beta = dock.getByLabel('Beta value');
-  const trail = dock.getByLabel('Trail length value');
-  const speed = dock.getByLabel('Speed value');
+  const stripBox = await strip.boundingBox();
+  if (!stripBox) throw new Error('flight strip not found');
+  expect(Math.abs(stripBox.x + stripBox.width / 2 - 640)).toBeLessThanOrEqual(1);
+  expect(stripBox.y + stripBox.height).toBeLessThanOrEqual(800 - 12);
+
+  const debug = await stageDebug(page);
+  expect(debug.insets.bottom).toBeGreaterThanOrEqual(stripBox.height);
+  expect(debug.insets.left).toBe(0);
+  expect(debug.insets.right).toBe(0);
+
+  const tune = page.getByRole('button', { name: 'Tune' });
+  await expect(tune).toHaveAttribute('aria-expanded', 'false');
+  await tune.click();
+  const deck = page.locator('[data-slot="lorenz-tune"]');
+  await expect(deck).toBeVisible();
+  await expect(deck.getByText(/Change rho past the threshold/)).toBeVisible();
+  const sigma = deck.getByLabel('Sigma value');
+  const rho = deck.getByLabel('Rho value');
+  const beta = deck.getByLabel('Beta value');
+  const trail = deck.getByLabel('Trail length value');
+  const speed = deck.getByLabel('Speed value');
   await expect(sigma).toHaveValue('10');
   await expect(rho).toHaveValue('28');
   await expect(beta).toHaveValue('2.67');
   await expect(trail).toHaveValue('1800');
   await expect(speed).toHaveValue('1');
 
-  const telemetryBox = await telemetry.boundingBox();
-  const dockBox = await dock.boundingBox();
-  const transportBox = await transport.boundingBox();
-  if (!telemetryBox || !dockBox || !transportBox) throw new Error('panel boxes not found');
-  expect(telemetryBox.x + telemetryBox.width).toBeLessThan(dockBox.x);
-  expect(telemetryBox.x + telemetryBox.width).toBeLessThan(transportBox.x);
-  expect(transportBox.x + transportBox.width).toBeLessThan(dockBox.x);
-  expect(telemetryBox.y + telemetryBox.height).toBeLessThanOrEqual(785);
-  expect(dockBox.y + dockBox.height).toBeLessThanOrEqual(785);
-
-  const debug = await stageDebug(page);
-  expect(debug.insets.left).toBeGreaterThanOrEqual(telemetryBox.width);
-  expect(debug.insets.right).toBeGreaterThanOrEqual(dockBox.width);
-  expect(debug.insets.bottom).toBeGreaterThanOrEqual(transportBox.height);
-
   const initial = await snapshot(page);
   expect(initial.regime).toBe('chaos');
   expect(initial.spread).toBeGreaterThan(0);
   expect(initial.seed).toBe(1);
 
-  const presets = dock.getByRole('group', { name: 'Presets' });
+  const presets = deck.getByRole('group', { name: 'Presets' });
   await presets.getByRole('button', { name: 'Settling point' }).click();
   await expect(rho).toHaveValue('0.5');
   await expect(trail).toHaveValue('800');
   await expect.poll(async () => (await snapshot(page)).regime).toBe('origin');
-  await expect(telemetry).toContainText('Origin');
+  await expect(readout).toContainText('Origin');
 
   await presets.getByRole('button', { name: 'Classic' }).click();
   await expect(rho).toHaveValue('28');
@@ -109,41 +110,47 @@ test('shows live telemetry, controls, transport and applies presets', async ({ p
   await expect(speed).toHaveValue('4');
   await expect(trail).toHaveValue('1200');
 
-  const reseed = transport.getByRole('button', { name: 'New paths' });
+  const reseed = strip.getByRole('button', { name: 'New paths' });
   await reseed.click();
   await expect.poll(async () => (await snapshot(page)).seed).toBe(2);
   await reseed.click();
   await expect.poll(async () => (await snapshot(page)).seed).toBe(3);
-  await transport.getByRole('button', { name: 'Reset' }).click();
+  await strip.getByRole('button', { name: 'Reset' }).click();
   await expect.poll(async () => (await snapshot(page)).seed).toBe(1);
 });
 
-test('folds telemetry and controls and refits the insets', async ({ page }) => {
+test('folds data and toggles the tune deck with inset refits', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/sim/lorenz');
   await waitForStageReady(page);
   await revealHud(page);
 
   const before = await stageDebug(page);
-  const telemetry = page.locator('[data-slot="lorenz-telemetry"]');
-  const dock = page.locator('[data-slot="parameter-dock"]');
-  await telemetry.getByRole('button', { name: 'Hide data' }).click();
-  await expect(telemetry.getByRole('button', { name: 'Show data' })).toBeVisible();
+  const readout = page.locator('[data-slot="lorenz-readout"]');
+  await readout.getByRole('button', { name: 'Hide data' }).click();
+  await expect(readout.getByRole('button', { name: 'Show data' })).toBeVisible();
+  await expect(readout.getByRole('img')).toHaveCount(0);
   await expect
-    .poll(async () => (await stageDebug(page)).insets.left)
-    .toBeLessThan(before.insets.left - 150);
-  await telemetry.getByRole('button', { name: 'Show data' }).click();
+    .poll(async () => (await stageDebug(page)).insets.bottom)
+    .toBeLessThan(before.insets.bottom - 20);
+  await readout.getByRole('button', { name: 'Show data' }).click();
+  await expect(
+    readout.getByRole('img', { name: /Trajectory spread over the last six seconds/ }),
+  ).toBeVisible();
+  await expect
+    .poll(async () => (await stageDebug(page)).insets.bottom)
+    .toBeGreaterThanOrEqual(before.insets.bottom - 1);
 
-  await dock.getByRole('button', { name: 'Hide controls' }).click();
-  await expect(dock.getByRole('button', { name: 'Show controls' })).toBeVisible();
+  const tune = page.getByRole('button', { name: 'Tune' });
+  await tune.click();
+  const deck = page.locator('[data-slot="lorenz-tune"]');
+  await expect(deck).toBeVisible();
   await expect
-    .poll(async () => (await stageDebug(page)).insets.right)
-    .toBeLessThan(before.insets.right - 200);
-  await dock.getByRole('button', { name: 'Show controls' }).click();
+    .poll(async () => (await stageDebug(page)).insets.bottom)
+    .toBeGreaterThan(before.insets.bottom + 100);
+  await tune.click();
+  await expect(deck).toHaveCount(0);
   await expect
-    .poll(async () => (await stageDebug(page)).insets.left)
-    .toBeGreaterThanOrEqual(before.insets.left - 1);
-  await expect
-    .poll(async () => (await stageDebug(page)).insets.right)
-    .toBeGreaterThanOrEqual(before.insets.right - 1);
+    .poll(async () => (await stageDebug(page)).insets.bottom)
+    .toBeLessThanOrEqual(before.insets.bottom + 1);
 });

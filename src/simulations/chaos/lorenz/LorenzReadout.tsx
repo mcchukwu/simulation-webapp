@@ -1,4 +1,4 @@
-import { ChevronLeft } from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sparkline } from '../../../playground/Sparkline';
 import type { LorenzRegime } from './model';
@@ -9,7 +9,8 @@ export interface LorenzReadoutProps {
   flow: number;
   regime: LorenzRegime;
   history: readonly number[];
-  onCollapse?: () => void;
+  collapsed?: boolean;
+  onToggle?(): void;
 }
 
 const REGIME_LABEL: Record<LorenzRegime, string> = {
@@ -33,76 +34,91 @@ function LiveDot() {
   );
 }
 
-export function LorenzReadout({ spread, flow, regime, history, onCollapse }: LorenzReadoutProps) {
+export function LorenzReadout({
+  spread,
+  flow,
+  regime,
+  history,
+  collapsed = false,
+  onToggle,
+}: LorenzReadoutProps) {
   return (
-    <div className="grid gap-3">
-      <div className="flex items-center justify-between gap-2">
-        <p className="font-display text-[0.6875rem] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
+    <div
+      data-slot="lorenz-readout"
+      className="flex items-center gap-4 whitespace-nowrap"
+      aria-label="Live flow"
+      role="group"
+    >
+      <div className="grid gap-0.5">
+        <p className="flex items-center gap-1.5 text-[0.625rem] leading-none font-semibold tracking-[0.14em] text-muted-foreground uppercase">
+          <LiveDot />
           Live flow
         </p>
-        <div className="flex items-center gap-1">
-          <span className="flex items-center gap-1.5 text-[0.6875rem] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
-            <LiveDot />
-            Live
-          </span>
-          {onCollapse ? (
+        <p className="font-display text-3xl leading-none tracking-tight tabular-nums">
+          {spread.toFixed(1)}
+          <span className="ml-1 text-sm font-normal tracking-normal text-muted-foreground">u</span>
+        </p>
+      </div>
+
+      {collapsed ? (
+        <div className="flex items-center gap-2">
+          <p className={`font-display text-lg leading-none ${REGIME_TONE[regime]}`}>
+            {REGIME_LABEL[regime]}
+          </p>
+          {onToggle ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Show data"
+              onClick={onToggle}
+            >
+              <ChevronUp />
+            </Button>
+          ) : null}
+        </div>
+      ) : (
+        <>
+          <div className="grid gap-0.5">
+            <p className="text-[0.625rem] leading-none font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+              Regime
+            </p>
+            <p className={`font-display text-lg leading-none ${REGIME_TONE[regime]}`}>
+              {REGIME_LABEL[regime]}
+            </p>
+          </div>
+          <div className="grid gap-0.5">
+            <p className="text-[0.625rem] leading-none font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+              Flow speed
+            </p>
+            <p className="font-display text-lg leading-none tabular-nums">
+              {Math.round(flow)}
+              <span className="ml-1 text-xs font-normal text-muted-foreground">u/s</span>
+            </p>
+          </div>
+          <div className="w-[176px] shrink-0">
+            <Sparkline
+              title="Spread history"
+              windowLabel="last 6 s"
+              values={history}
+              sampleCount={CHART_SAMPLES}
+              max={SPREAD_SCALE}
+              ariaLabel={`Trajectory spread over the last six seconds, now ${spread.toFixed(1)} units`}
+            />
+          </div>
+          {onToggle ? (
             <Button
               type="button"
               variant="ghost"
               size="icon-sm"
               aria-label="Hide data"
-              onClick={onCollapse}
+              onClick={onToggle}
             >
-              <ChevronLeft />
+              <ChevronDown />
             </Button>
           ) : null}
-        </div>
-      </div>
-
-      <div className="grid gap-1">
-        <p className="text-[0.6875rem] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
-          Spread
-        </p>
-        <p className="font-display text-5xl leading-none tracking-tight tabular-nums">
-          {spread.toFixed(1)}
-          <span className="ml-1.5 text-base font-normal tracking-normal text-muted-foreground">
-            u
-          </span>
-        </p>
-      </div>
-
-      <div className="grid grid-cols-2 gap-2">
-        <div className="rounded-lg border border-border/70 px-2.5 py-2">
-          <p className="text-[0.6875rem] leading-tight font-semibold tracking-[0.1em] text-muted-foreground uppercase">
-            Regime
-          </p>
-          <p className={`font-display text-2xl leading-tight ${REGIME_TONE[regime]}`}>
-            {REGIME_LABEL[regime]}
-          </p>
-        </div>
-        <div className="rounded-lg border border-border/70 px-2.5 py-2">
-          <p className="text-[0.6875rem] leading-tight font-semibold tracking-[0.1em] text-muted-foreground uppercase">
-            Flow speed
-          </p>
-          <p className="font-display text-2xl leading-tight tabular-nums">
-            {Math.round(flow)}
-            <span className="ml-1 text-xs font-normal text-muted-foreground">u/s</span>
-          </p>
-        </div>
-      </div>
-
-      <Sparkline
-        title="Spread history"
-        windowLabel="last 6 s"
-        values={history}
-        sampleCount={CHART_SAMPLES}
-        max={SPREAD_SCALE}
-        ariaLabel={`Trajectory spread over the last six seconds, now ${spread.toFixed(1)} units`}
-      />
-
-      <p className="text-xs leading-snug text-muted-foreground">
-        Drag to orbit. Change rho past the threshold to settle the flow or stir chaos.
-      </p>
+        </>
+      )}
     </div>
   );
 }

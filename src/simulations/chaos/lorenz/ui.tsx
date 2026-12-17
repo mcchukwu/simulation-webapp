@@ -22,47 +22,19 @@ export default function LorenzInterface({
 }: SimUiProps) {
   const desktop = useMediaQuery('(min-width: 1100px)');
   const { spread, flow, regime, history, clearHistory } = useLorenzReadout(read);
-  const telemetryRef = useRef<HTMLElement>(null);
-  const panelRef = useRef<HTMLElement>(null);
-  const transportRef = useRef<HTMLDivElement>(null);
-  const trayRef = useRef<HTMLDivElement>(null);
-  const chipRef = useRef<HTMLDivElement>(null);
+  const stripRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    if (desktop) {
-      const telemetry = telemetryRef.current;
-      const panel = panelRef.current;
-      const transport = transportRef.current;
-      if (!telemetry || !panel || !transport) return;
-      const measure = () => {
-        reportInsets({
-          left: Math.ceil(telemetry.getBoundingClientRect().width + 24),
-          right: Math.ceil(panel.getBoundingClientRect().width + 24),
-          bottom: Math.ceil(transport.getBoundingClientRect().height + 28),
-        });
-      };
-      measure();
-      const observer = new ResizeObserver(measure);
-      observer.observe(telemetry);
-      observer.observe(panel);
-      observer.observe(transport);
-      return () => observer.disconnect();
-    }
-    const chip = chipRef.current;
-    const tray = trayRef.current;
-    if (!chip || !tray) return;
+    const strip = stripRef.current;
+    if (!strip) return;
     const measure = () => {
-      const chipHeight = chip.getBoundingClientRect().height;
-      const trayHeight = tray.getBoundingClientRect().height;
       reportInsets({
-        top: Math.max(0, Math.ceil(chipHeight + 12 + 8 - 28)),
-        bottom: Math.ceil(trayHeight + 32),
+        bottom: Math.ceil(strip.getBoundingClientRect().height + (desktop ? 28 : 32)),
       });
     };
     measure();
     const observer = new ResizeObserver(measure);
-    observer.observe(chip);
-    observer.observe(tray);
+    observer.observe(strip);
     return () => observer.disconnect();
   }, [desktop, reportInsets]);
 
@@ -94,11 +66,11 @@ export default function LorenzInterface({
         presets={presets}
         params={params}
         spread={spread}
+        flow={flow}
         regime={regime}
         playing={playing}
         tier={tier}
-        chipRef={chipRef}
-        trayRef={trayRef}
+        stripRef={stripRef}
         onTogglePlay={togglePlay}
         onReset={handleReset}
         onReseed={handleReseed}
@@ -118,9 +90,7 @@ export default function LorenzInterface({
       regime={regime}
       history={history}
       playing={playing}
-      telemetryRef={telemetryRef}
-      panelRef={panelRef}
-      transportRef={transportRef}
+      stripRef={stripRef}
       onTogglePlay={togglePlay}
       onReset={handleReset}
       onReseed={handleReseed}

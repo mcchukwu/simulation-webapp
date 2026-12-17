@@ -23,8 +23,8 @@ for (const viewport of VIEWPORTS) {
       page.locator('[data-slot="hud-top"]').boundingBox(),
       heading.locator('..').boundingBox(),
       viewport.width >= 1100
-        ? page.locator('[data-slot="lorenz-telemetry"]').boundingBox()
-        : page.locator('[data-slot="lorenz-readout"]').boundingBox(),
+        ? page.locator('[data-slot="lorenz-strip"]').boundingBox()
+        : page.locator('[data-slot="mobile-controls"]').boundingBox(),
     ]);
 
     if (!stageBox || !barBox || !cardBox || !chromeBox) {
@@ -59,17 +59,12 @@ test('keeps the custom panels inside a very short stage', async ({ page }) => {
   const heading = page.getByRole('heading', { name: 'Lorenz attractor' });
   await expect(heading).toBeVisible();
 
-  const [telemetry, dock, transport] = await Promise.all([
-    page.locator('[data-slot="lorenz-telemetry"]').boundingBox(),
-    page.locator('[data-slot="parameter-dock"]').boundingBox(),
-    page.locator('[data-slot="lorenz-transport"]').boundingBox(),
-  ]);
-  if (!telemetry || !dock || !transport) throw new Error('panel boxes not found');
-  expect(telemetry.y + telemetry.height).toBeLessThanOrEqual(200);
-  expect(dock.y + dock.height).toBeLessThanOrEqual(200);
-  expect(transport.y + transport.height).toBeLessThanOrEqual(200);
-  expect(telemetry.x + telemetry.width).toBeLessThan(dock.x);
-  expect(transport.x + transport.width).toBeLessThan(dock.x);
+  const strip = await page.locator('[data-slot="lorenz-strip"]').boundingBox();
+  if (!strip) throw new Error('panel box not found');
+  expect(strip.y).toBeGreaterThanOrEqual(0);
+  expect(strip.y + strip.height).toBeLessThanOrEqual(200);
+  expect(strip.x).toBeGreaterThanOrEqual(0);
+  expect(strip.x + strip.width).toBeLessThanOrEqual(1280);
 });
 
 test('mounts the Lorenz attractor without errors', async ({ page }) => {

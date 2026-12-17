@@ -32,7 +32,7 @@ export function Sparkline({
 
   return (
     <div className="grid gap-1.5">
-      <div className="flex items-center justify-between text-[0.6875rem] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+      <div className="flex items-center justify-between gap-2 text-[0.6875rem] font-semibold tracking-[0.12em] text-muted-foreground uppercase whitespace-nowrap">
         <span>{title}</span>
         <span className="normal-case tracking-normal">{windowLabel}</span>
       </div>

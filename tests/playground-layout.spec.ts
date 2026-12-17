@@ -1,24 +1,27 @@
 import { expect, test } from '@playwright/test';
 
-test('collapses and restores the desktop panels', async ({ page }) => {
+test('opens the tune deck and folds the readout on desktop', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/sim/lorenz');
   await expect(page.getByRole('heading', { name: 'Lorenz attractor' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Hide controls' }).click();
-  await expect(page.getByRole('button', { name: 'Show controls' })).toBeVisible();
-  await expect(page.getByText('Controls', { exact: true })).toHaveCount(0);
+  const tune = page.getByRole('button', { name: 'Tune' });
+  await tune.click();
+  const deck = page.locator('[data-slot="lorenz-tune"]');
+  await expect(deck).toBeVisible();
+  await expect(deck.getByLabel('Speed value')).toHaveValue('1');
+  await tune.click();
+  await expect(deck).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Show controls' }).click();
-  await expect(page.getByRole('button', { name: 'Hide controls' })).toBeVisible();
+  const readout = page.locator('[data-slot="lorenz-readout"]');
+  await readout.getByRole('button', { name: 'Hide data' }).click();
+  await expect(readout.getByRole('button', { name: 'Show data' })).toBeVisible();
+  await expect(readout.getByRole('img')).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Hide data' }).click();
-  await expect(page.getByRole('button', { name: 'Show data' })).toBeVisible();
-  await expect(page.getByText('Live flow', { exact: true })).toHaveCount(0);
-
-  await page.getByRole('button', { name: 'Show data' }).click();
-  await expect(page.getByRole('button', { name: 'Hide data' })).toBeVisible();
+  await readout.getByRole('button', { name: 'Show data' }).click();
+  await expect(readout.getByRole('button', { name: 'Hide data' })).toBeVisible();
+  await expect(readout.getByRole('img')).toBeVisible();
 });
 
 test('edits the same controls from the phone tray', async ({ page }) => {
@@ -47,10 +50,11 @@ test('edits the same controls from the phone tray', async ({ page }) => {
   ).toHaveValue('2');
 });
 
-test('keeps dock slider tracks between 220 and 300px wide', async ({ page }) => {
+test('keeps tune deck slider tracks between 220 and 300px wide', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/sim/lorenz');
-  const dock = page.locator('[data-slot="parameter-dock"]');
+  await page.getByRole('button', { name: 'Tune' }).click();
+  const dock = page.locator('[data-slot="lorenz-tune"]');
   await expect(dock).toBeVisible();
   const widths = await dock
     .locator('[data-slot="number-slider-track"]')

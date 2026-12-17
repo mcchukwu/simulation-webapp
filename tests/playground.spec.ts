@@ -30,10 +30,10 @@ test('mounts the full playground HUD', async ({ page }) => {
   await expect(page.locator('footer')).toHaveCount(0);
   await expect(page.locator('[data-slot="hud-top"]')).toBeVisible();
   await expect(page.locator('[data-slot="quality"]')).toBeVisible();
-  await expect(page.locator('[data-slot="lorenz-telemetry"]')).toBeVisible();
-  await expect(page.locator('[data-slot="lorenz-transport"]')).toBeVisible();
-  await expect(page.locator('[data-slot="parameter-dock"]')).toBeVisible();
-  await expect(page.getByText('Controls', { exact: true })).toBeVisible();
+  await expect(page.locator('[data-slot="lorenz-strip"]')).toBeVisible();
+  await expect(page.locator('[data-slot="lorenz-readout"]')).toBeVisible();
+  await expect(page.locator('[data-slot="parameter-dock"]')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Tune' })).toBeVisible();
   expect(await page.title()).toBe('Lorenz attractor | Twirlab');
   expect(errors).toEqual([]);
 });
@@ -72,6 +72,7 @@ test('applies a preset from the controls dock', async ({ page }) => {
   await expect(page.locator('[data-slot="stage"]')).toHaveAttribute('data-status', 'ready');
   await page.mouse.move(640, 400);
   await expect(page.locator('[data-hud-visible]')).toHaveAttribute('data-hud-visible', 'true');
+  await page.getByRole('button', { name: 'Tune' }).click();
   const presets = page.getByRole('group', { name: 'Presets' });
   await presets.getByRole('button', { name: /Slow trace/ }).click();
 

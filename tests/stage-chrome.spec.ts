@@ -47,25 +47,24 @@ for (const viewport of [
     expect(await page.locator('footer').count()).toBe(0);
 
     if (viewport.width >= 1100) {
-      const showDock = page.getByRole('button', { name: 'Show controls' });
-      if ((await showDock.count()) > 0) {
-        await showDock.click();
-      }
-
       const quality = await page.locator('[data-slot="quality"]').boundingBox();
-      const dock = await page.locator('[data-slot="parameter-dock"]').boundingBox();
-      const telemetry = await page.locator('[data-slot="lorenz-telemetry"]').boundingBox();
-      if (!quality || !dock || !telemetry) {
-        throw new Error('desktop panels or quality not found');
+      const strip = await page.locator('[data-slot="lorenz-strip"]').boundingBox();
+      const readout = await page.locator('[data-slot="lorenz-readout"]').boundingBox();
+      if (!quality || !strip || !readout) {
+        throw new Error('flight strip or quality not found');
       }
 
       expect(title.x + title.width).toBeLessThan(quality.x);
-      expect(previous.y + previous.height + 8).toBeLessThanOrEqual(dock.y);
-      expect(telemetry.y).toBeGreaterThanOrEqual(previous.y + previous.height + 8);
-      expect(telemetry.x + telemetry.width).toBeLessThan(dock.x);
-      expect(telemetry.y + telemetry.height).toBeLessThanOrEqual(viewport.height - 15);
-      expect(dock.y + dock.height).toBeLessThanOrEqual(viewport.height - 15);
-      expect(dock.x).toBeGreaterThan(transport.x + transport.width + 23);
+      expect(previous.y + previous.height + 8).toBeLessThanOrEqual(strip.y);
+      expect(strip.x).toBeGreaterThanOrEqual(24);
+      expect(strip.x + strip.width).toBeLessThanOrEqual(viewport.width - 24);
+      expect(Math.abs(strip.x + strip.width / 2 - viewport.width / 2)).toBeLessThanOrEqual(1);
+      expect(strip.y + strip.height).toBeLessThanOrEqual(viewport.height - 12);
+      expect(readout.y).toBeGreaterThanOrEqual(strip.y);
+      expect(readout.y + readout.height).toBeLessThanOrEqual(strip.y + strip.height);
+      expect(transport.y).toBeGreaterThanOrEqual(strip.y);
+      expect(transport.y + transport.height).toBeLessThanOrEqual(strip.y + strip.height);
+      expect(await page.locator('[data-slot="parameter-dock"]').count()).toBe(0);
       expect(await page.getByRole('button', { name: 'Parameters', exact: true }).count()).toBe(0);
       expect(await page.locator('[data-slot="stage-hint"]').count()).toBe(0);
     } else {
@@ -76,9 +75,10 @@ for (const viewport of [
         .getByRole('button', { name: 'Controls', exact: true })
         .boundingBox();
       const info = await page.getByRole('button', { name: 'Info', exact: true }).boundingBox();
-      const chip = await page.locator('[data-slot="lorenz-readout"]').boundingBox();
+      const readoutLocator = trayLocator.locator('[data-slot="lorenz-readout"]');
+      const chip = await readoutLocator.boundingBox();
       if (!tray || !controls || !info || !chip) {
-        throw new Error('phone tray, controls, chip or info not found');
+        throw new Error('phone tray, controls, readout or info not found');
       }
 
       const sound = trayLocator.getByRole('button', { name: 'Mute sound' });
@@ -110,9 +110,10 @@ for (const viewport of [
         expect(Math.abs(tray.x + tray.width / 2 - viewport.width / 2)).toBeLessThanOrEqual(1);
       }
       expect(tray.y + tray.height).toBeLessThanOrEqual(viewport.height - 12);
-      expect(chip.y).toBeGreaterThanOrEqual(top.y + top.height);
-      expect(chip.x).toBeGreaterThanOrEqual(gutter);
-      expect(chip.x + chip.width).toBeLessThanOrEqual(viewport.width - gutter);
+      expect(chip.y).toBeGreaterThanOrEqual(tray.y);
+      expect(chip.y + chip.height).toBeLessThanOrEqual(tray.y + tray.height);
+      expect(chip.x).toBeGreaterThanOrEqual(tray.x);
+      expect(chip.x + chip.width).toBeLessThanOrEqual(tray.x + tray.width);
       expect(transport.y).toBeGreaterThanOrEqual(tray.y);
       expect(transport.y + transport.height).toBeLessThanOrEqual(tray.y + tray.height);
       expect(controls.y).toBeGreaterThanOrEqual(tray.y);

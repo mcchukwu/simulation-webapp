@@ -14,26 +14,32 @@ async function snapshot(page: Page): Promise<LorenzSnapshot> {
   return page.evaluate(() => (window as unknown as LorenzWindow).__lorenz!.snapshot());
 }
 
-test('keeps the phone chip clear and edits controls in the sheet', async ({ page }) => {
+test('keeps the readout in the bottom strip and edits controls in the sheet', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/sim/lorenz');
   await waitForStageReady(page);
 
-  const chip = page.locator('[data-slot="lorenz-readout"]');
-  await expect(chip).toBeVisible();
-  await expect(chip).toContainText('Chaos');
-  await expect(chip).toContainText('u');
+  const readout = page.locator('[data-slot="lorenz-readout"]');
+  await expect(readout).toBeVisible();
+  await expect(readout).toContainText('Chaos');
+  await expect(readout).toContainText('u');
+  await expect(readout).toContainText('u/s');
   const tray = page.locator('[data-slot="mobile-controls"]');
   await expect(tray).toBeVisible();
+  await expect(tray.locator('[data-slot="lorenz-readout"]')).toBeVisible();
   await expect(tray.getByRole('button', { name: /^(Play|Pause)$/ })).toBeVisible();
   await expect(tray.getByRole('button', { name: 'New paths' })).toBeVisible();
-  await expect(page.getByRole('button', { name: /Mute sound|Unmute sound/ })).toBeVisible();
+  await expect(tray.getByRole('button', { name: 'Controls' })).toBeVisible();
+  await expect(tray.getByRole('button', { name: /Mute sound|Unmute sound/ })).toBeVisible();
 
-  const chipBox = await chip.boundingBox();
+  const readoutBox = await readout.boundingBox();
   const trayBox = await tray.boundingBox();
-  if (!chipBox || !trayBox) throw new Error('mobile chrome boxes not found');
-  expect(chipBox.y + chipBox.height).toBeLessThan(trayBox.y);
-  expect(Math.abs(chipBox.x + chipBox.width / 2 - 195)).toBeLessThan(2);
+  if (!readoutBox || !trayBox) throw new Error('mobile chrome boxes not found');
+  expect(readoutBox.y).toBeGreaterThan(trayBox.y);
+  expect(readoutBox.y + readoutBox.height).toBeLessThanOrEqual(trayBox.y + trayBox.height);
+  expect(trayBox.x).toBeGreaterThanOrEqual(16);
+  expect(trayBox.x + trayBox.width).toBeLessThanOrEqual(390 - 16);
+  expect(trayBox.y + trayBox.height).toBeLessThanOrEqual(844 - 12);
 
   await tray.getByRole('button', { name: 'New paths' }).click();
   await expect.poll(async () => (await snapshot(page)).seed).toBe(2);
@@ -48,21 +54,22 @@ test('keeps the phone chip clear and edits controls in the sheet', async ({ page
   await expect.poll(async () => (await snapshot(page)).regime).toBe('origin');
   await sheet.getByRole('button', { name: 'Done' }).click();
   await expect(sheet).toBeHidden();
-  await expect(chip).toContainText('Origin');
+  await expect(readout).toContainText('Origin');
 });
 
-test('fits the chip and tray on a landscape phone', async ({ page }) => {
+test('fits the strip on a landscape phone', async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });
   await page.goto('/sim/lorenz');
   await waitForStageReady(page);
 
-  const chip = await page.locator('[data-slot="lorenz-readout"]').boundingBox();
   const tray = await page.locator('[data-slot="mobile-controls"]').boundingBox();
-  if (!chip || !tray) throw new Error('mobile chrome boxes not found');
-  expect(chip.x).toBeGreaterThanOrEqual(0);
-  expect(chip.x + chip.width).toBeLessThanOrEqual(844);
-  expect(chip.y + chip.height).toBeLessThan(tray.y);
+  const readout = await page.locator('[data-slot="lorenz-readout"]').boundingBox();
+  if (!tray || !readout) throw new Error('mobile chrome boxes not found');
+  expect(tray.x).toBeGreaterThanOrEqual(0);
+  expect(tray.x + tray.width).toBeLessThanOrEqual(844);
   expect(tray.y + tray.height).toBeLessThanOrEqual(390);
+  expect(readout.y).toBeGreaterThanOrEqual(tray.y);
+  expect(readout.y + readout.height).toBeLessThanOrEqual(tray.y + tray.height);
   const overflow = await page
     .locator('[data-slot="mobile-controls"]')
     .evaluate((element) => element.scrollWidth - element.clientWidth);
