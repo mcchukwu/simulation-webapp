@@ -1,5 +1,4 @@
-import { Color, Plane, Raycaster, Vector2, Vector3 } from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { Color } from 'three';
 import { readToken } from '../../../design/readToken';
 import type {
   ParamValue,
@@ -9,7 +8,10 @@ import type {
   SimulationDefinition,
 } from '../../../engine/contract';
 import { makeRng } from '../../../engine/rng';
+import type { ViewInsets } from '../../../engine/viewInsets';
 import { BOID_COUNT, createBoidField } from './boidsMesh';
+import { initialConfig } from './config';
+import { attachDevSnapshot } from './dev';
 import { FRAMING_FOV } from './framing';
 import { definition } from './meta';
 import {
@@ -17,93 +19,71 @@ import {
   averageSpeed,
   createFlock,
   fillFromFlock,
+  polarisation,
   seedFlock,
+  spread,
   stepFlock,
   type FlockParams,
   type PointerMode,
   type Predator,
 } from './model';
-import { followFlock, recentreView, setCameraFrame } from './view';
+import { createPointerTool } from './pointer';
+import { createScareController } from './scare';
+import { createStartleRing } from './startleRing';
+import { createView } from './view';
 
 const WARM_UP_STEPS = 30;
 const POINTER_LIMIT = WORLD_LIMIT * 0.72;
-
-function controlNumber(id: string, fallback: number): number {
-  const control = definition.controls.find((candidate) => candidate.id === id);
-  return control?.kind === 'range' ? control.default : fallback;
-}
-
-function controlChoice(id: string, fallback: PointerMode): PointerMode {
-  const control = definition.controls.find((candidate) => candidate.id === id);
-  if (control?.kind !== 'choice') return fallback;
-  return control.default === 'food' || control.default === 'predator' ? control.default : fallback;
-}
+const EMPTY_INSETS: ViewInsets = { top: 0, right: 0, bottom: 0, left: 0 };
 
 function create(ctx: SimContext): SimInstance {
   ctx.camera.fov = FRAMING_FOV;
   ctx.camera.updateProjectionMatrix();
 
   const state = createFlock(BOID_COUNT, ctx.rng);
-  const params: FlockParams = {
-    separation: controlNumber('separation', 1.5),
-    alignment: controlNumber('alignment', 1),
-    cohesion: controlNumber('cohesion', 1.2),
-    pointerMode: controlChoice('pointer', 'predator'),
-  };
-  let speed = controlNumber('speed', 1);
+  const config = initialConfig();
+  const params: FlockParams = config.params;
+  let speed = config.speed;
   let predator: Predator | null = null;
   let elapsed = 0;
+  let width = ctx.width;
+  let height = ctx.height;
+  let insets: ViewInsets = EMPTY_INSETS;
 
   const field = createBoidField(ctx.scene);
+  const ring = createStartleRing(ctx.scene);
+  const scareTool = createScareController(state, () => visibleCount, field, ring, ctx.camera);
 
   function applyTheme(): void {
     ctx.renderer.setClearColor(new Color(readToken('bg')), 1);
     field.setTheme(params.pointerMode);
+    ring.setTheme();
   }
 
   applyTheme();
 
-  ctx.camera.up.set(0, 1, 0);
-  const orbit = new OrbitControls(ctx.camera, ctx.renderer.domElement);
-  orbit.target.set(0, 0, 0);
-  orbit.enableDamping = true;
-  orbit.enablePan = false;
-  orbit.autoRotate = true;
-  orbit.autoRotateSpeed = 0.45;
-  orbit.minDistance = 18;
-  orbit.maxDistance = 170;
-
-  let userMoved = false;
-  orbit.addEventListener('start', () => {
-    userMoved = true;
-  });
-
-  setCameraFrame(ctx.camera, orbit);
+  const view = createView(ctx.camera, ctx.renderer.domElement);
+  view.frame(width, height, insets);
 
   let visibleCount = Math.max(1, Math.round(BOID_COUNT * ctx.quality.detail));
   field.setCount(visibleCount);
 
-  const raycaster = new Raycaster();
-  const pointerNdc = new Vector2();
-  const hit = new Vector3();
-  const cameraDirection = new Vector3();
-  const pointerPlane = new Plane();
-
-  function handlePointer(event: PointerInfo): void {
-    if (event.type === 'leave' || event.type === 'cancel') {
+  const tool = createPointerTool({
+    camera: ctx.camera,
+    orbit: view.orbit,
+    limit: POINTER_LIMIT,
+    onMove(point) {
+      predator = point;
+      field.placeMarker(point);
+    },
+    onLeave() {
       predator = null;
       field.placeMarker(null);
-      return;
-    }
-    pointerNdc.set(event.ndcX, event.ndcY);
-    raycaster.setFromCamera(pointerNdc, ctx.camera);
-    ctx.camera.getWorldDirection(cameraDirection);
-    pointerPlane.setFromNormalAndCoplanarPoint(cameraDirection, orbit.target);
-    if (!raycaster.ray.intersectPlane(pointerPlane, hit)) return;
-    if (hit.length() > POINTER_LIMIT) hit.setLength(POINTER_LIMIT);
-    predator = { x: hit.x, y: hit.y, z: hit.z };
-    field.placeMarker(predator);
-  }
+    },
+    onStartle(point) {
+      scareTool.scare(point);
+    },
+  });
 
   function warmUp(steps: number): void {
     for (let step = 0; step < steps; step += 1) {
@@ -114,17 +94,37 @@ function create(ctx: SimContext): SimInstance {
   warmUp(WARM_UP_STEPS);
   field.refresh(state, visibleCount);
 
+  let detachDev = () => {};
+  if (import.meta.env.DEV) {
+    detachDev = attachDevSnapshot({
+      getOrder: () => polarisation(state, visibleCount),
+      getSpread: () => spread(state, visibleCount),
+      getBirds: () => visibleCount,
+      getStartles: () => scareTool.startles,
+      getPulses: () => ring.total(),
+    });
+  }
+
   return {
     update(dt: number) {
       elapsed += dt;
+      scareTool.update(dt);
       stepFlock(state, Math.max(0, dt) * speed, params, predator, visibleCount);
       field.refresh(state, visibleCount);
       field.pulse(elapsed);
-      followFlock(orbit, ctx.camera, state, visibleCount, dt);
-      orbit.update(dt);
+      ring.update(dt);
+      view.follow(state, visibleCount, dt);
+      view.orbit.update(dt);
     },
-    resize() {
-      if (!userMoved) setCameraFrame(ctx.camera, orbit);
+    resize(nextWidth: number, nextHeight: number) {
+      if (nextWidth <= 0 || nextHeight <= 0) return;
+      width = nextWidth;
+      height = nextHeight;
+      view.frame(width, height, insets);
+    },
+    setInsets(next: ViewInsets) {
+      insets = next;
+      view.frame(width, height, insets);
     },
     setParam(id: string, value: ParamValue) {
       if (id === 'pointer' && typeof value === 'string') {
@@ -144,8 +144,9 @@ function create(ctx: SimContext): SimInstance {
     reset(seed: number) {
       seedFlock(state, makeRng(seed));
       warmUp(WARM_UP_STEPS);
-      recentreView(orbit, ctx.camera, state, visibleCount);
-      if (!userMoved) setCameraFrame(ctx.camera, orbit);
+      view.recentre(state, visibleCount);
+      view.frame(width, height, insets);
+      scareTool.reset();
       field.refresh(state, visibleCount);
     },
     setQuality(tier) {
@@ -161,13 +162,27 @@ function create(ctx: SimContext): SimInstance {
       applyTheme();
     },
     pointer(event: PointerInfo) {
-      handlePointer(event);
+      tool.handle(event);
+    },
+    action(id: string) {
+      if (id !== 'startle') return;
+      const point = tool.point();
+      scareTool.scare(point === null ? null : { x: point.x, y: point.y, z: point.z });
+    },
+    read() {
+      return {
+        order: polarisation(state, visibleCount),
+        spread: spread(state, visibleCount),
+        birds: visibleCount,
+      };
     },
     energy() {
       return averageSpeed(state, visibleCount);
     },
     dispose() {
-      orbit.dispose();
+      detachDev();
+      ring.dispose();
+      view.dispose();
       field.dispose();
     },
   };

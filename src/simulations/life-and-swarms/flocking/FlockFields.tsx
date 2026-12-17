@@ -1,0 +1,153 @@
+import { useId } from 'react';
+import { Pause, Play, RotateCcw, Zap } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import type { ControlSpec, ParamValue, Preset } from '../../../engine/contract';
+import { NumberSlider } from '../../../ui/NumberSlider';
+
+interface ControlFieldsProps {
+  controls: readonly ControlSpec[];
+  params: Readonly<Record<string, ParamValue>>;
+  onParam(id: string, value: ParamValue): void;
+}
+
+export function ControlFields({ controls, params, onParam }: ControlFieldsProps) {
+  const baseId = useId();
+  return (
+    <div className="grid gap-2">
+      {controls.map((control) => {
+        const current = params[control.id];
+        if (control.kind === 'range') {
+          return (
+            <NumberSlider
+              key={control.id}
+              label={control.label}
+              value={typeof current === 'number' ? current : control.default}
+              min={control.min}
+              max={control.max}
+              step={control.step}
+              unit={control.unit}
+              onChange={(value) => onParam(control.id, value)}
+            />
+          );
+        }
+        if (control.kind !== 'choice') return null;
+        const selected = typeof current === 'string' ? current : control.default;
+        const labelId = `${baseId}-${control.id}`;
+        return (
+          <div key={control.id} className="grid gap-2">
+            <p id={labelId} className="text-sm font-semibold">
+              {control.label}
+            </p>
+            <div role="group" aria-labelledby={labelId} className="grid grid-cols-2 gap-1.5">
+              {control.options.map((option) => {
+                const active = option.value === selected;
+                return (
+                  <Button
+                    key={option.value}
+                    type="button"
+                    size="sm"
+                    variant={active ? 'secondary' : 'outline'}
+                    aria-pressed={active}
+                    className={cn(
+                      active &&
+                        'border-primary/45 bg-[color-mix(in_oklch,var(--accent)_12%,var(--glass))] font-semibold text-primary',
+                    )}
+                    onClick={() => onParam(control.id, option.value)}
+                  >
+                    {option.label}
+                  </Button>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+interface PresetListProps {
+  presets: readonly Preset[];
+  onPreset(preset: Preset): void;
+}
+
+export function PresetList({ presets, onPreset }: PresetListProps) {
+  const labelId = useId();
+  if (presets.length === 0) return null;
+  return (
+    <div className="grid gap-2">
+      <p
+        id={labelId}
+        className="text-[0.6875rem] font-semibold tracking-[0.12em] text-muted-foreground uppercase"
+      >
+        Presets
+      </p>
+      <div role="group" aria-labelledby={labelId} className="flex flex-wrap gap-1.5">
+        {presets.map((preset) => (
+          <Button
+            key={preset.id}
+            type="button"
+            variant="outline"
+            size="xs"
+            onClick={() => onPreset(preset)}
+          >
+            {preset.label}
+          </Button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+interface ActionRowProps {
+  playing: boolean;
+  compact?: boolean;
+  onTogglePlay(): void;
+  onReset(): void;
+  onStartle(): void;
+}
+
+export function ActionRow({
+  playing,
+  compact = false,
+  onTogglePlay,
+  onReset,
+  onStartle,
+}: ActionRowProps) {
+  return (
+    <>
+      <Button
+        type="button"
+        variant="secondary"
+        size="icon-lg"
+        aria-label={playing ? 'Pause' : 'Play'}
+        onClick={onTogglePlay}
+      >
+        {playing ? <Pause /> : <Play />}
+      </Button>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        data-sfx="reset"
+        aria-label="Reset"
+        onClick={onReset}
+      >
+        <RotateCcw />
+      </Button>
+      <span className="mx-0.5 h-6 w-px bg-border" aria-hidden="true" />
+      <Button
+        type="button"
+        variant="default"
+        size="sm"
+        aria-label="Startle"
+        className={compact ? 'px-2.5' : undefined}
+        onClick={onStartle}
+      >
+        <Zap />
+        <span className={compact ? 'hidden min-[390px]:inline' : undefined}>Startle</span>
+      </Button>
+    </>
+  );
+}

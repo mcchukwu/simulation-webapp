@@ -1,16 +1,67 @@
 import { Vector3, type PerspectiveCamera } from 'three';
-import type { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { framingDistance, framingRadius } from './framing';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import type { ViewInsets } from '../../../engine/viewInsets';
+import { FRAMING_FOV, framingDistance, framingDistanceInArea, framingRadius } from './framing';
 import type { FlockState } from './model';
 
 const VIEW_DIRECTION = new Vector3(0.6, -1, 0.32).normalize();
 const centre = new Vector3();
 
-export function setCameraFrame(camera: PerspectiveCamera, orbit: OrbitControls): void {
+export function setCameraFrame(
+  camera: PerspectiveCamera,
+  orbit: OrbitControls,
+  width?: number,
+  height?: number,
+  insets?: ViewInsets,
+): void {
   const radius = framingRadius(camera.aspect);
-  const distance = framingDistance(camera.fov, camera.aspect, radius);
+  const distance =
+    width !== undefined && height !== undefined && insets !== undefined
+      ? framingDistanceInArea(FRAMING_FOV, width, height, insets, radius)
+      : framingDistance(camera.fov, camera.aspect, radius);
   camera.position.copy(orbit.target).addScaledVector(VIEW_DIRECTION, distance);
   orbit.update();
+}
+
+export interface FlockView {
+  orbit: OrbitControls;
+  frame(width: number, height: number, insets: ViewInsets): void;
+  recentre(state: FlockState, count: number): void;
+  follow(state: FlockState, count: number, dt: number): void;
+  dispose(): void;
+}
+
+export function createView(camera: PerspectiveCamera, dom: HTMLElement): FlockView {
+  camera.up.set(0, 1, 0);
+  const orbit = new OrbitControls(camera, dom);
+  orbit.target.set(0, 0, 0);
+  orbit.enableDamping = true;
+  orbit.enablePan = false;
+  orbit.autoRotate = true;
+  orbit.autoRotateSpeed = 0.45;
+  orbit.minDistance = 18;
+  orbit.maxDistance = 170;
+  let userMoved = false;
+  orbit.addEventListener('start', () => {
+    userMoved = true;
+  });
+
+  return {
+    orbit,
+    frame(width, height, insets) {
+      if (userMoved) return;
+      setCameraFrame(camera, orbit, width, height, insets);
+    },
+    recentre(state, count) {
+      recentreView(orbit, camera, state, count);
+    },
+    follow(state, count, dt) {
+      followFlock(orbit, camera, state, count, dt);
+    },
+    dispose() {
+      orbit.dispose();
+    },
+  };
 }
 
 function flockCentre(state: FlockState, count: number, out: Vector3): Vector3 {

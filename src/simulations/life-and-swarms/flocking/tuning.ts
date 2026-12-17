@@ -20,3 +20,5 @@ export const PREDATOR_RADIUS = 14;
 export const PREDATOR_FORCE = 60;
 export const FOOD_RADIUS = 12;
 export const FOOD_FORCE = 30;
+
+export const STARTLE_IMPULSE = 7;
